@@ -86,9 +86,9 @@
 
   .btn-header-canal {
     text-decoration: none;
-    padding: 8px 13px;
+    padding: 8px 14px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     background-color: #5e0775;
     color: #f3dcff;
@@ -308,7 +308,7 @@
     margin-top: 3px;
   }
 
-  /* 5. ID, VERIFICACION DE LINEA, QR Y COMPRA WHATSAPP */
+  /* 5. ZONA DE PEDIDO */
   .zona-comprar {
     display: none;
     max-width: 680px;
@@ -379,9 +379,42 @@
     transition: background-color 0.2s ease, transform 0.15s ease;
   }
 
-  .btn-linea:hover {
+  .btn-linea:hover:not(:disabled) {
     background-color: #b422de;
     transform: scale(1.015);
+  }
+
+  .btn-linea:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .barra-cargando-wrap {
+    display: none;
+    margin-top: 9px;
+    background-color: #2d0238;
+    border: 1px solid #c75ce6;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+  }
+
+  .barra-cargando-wrap.activa {
+    display: block;
+  }
+
+  .barra-cargando-fill {
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, #9b15c2, #e4bef2, #9b15c2);
+    border-radius: 999px;
+    animation: moverBarra 1.1s infinite ease-in-out;
+  }
+
+  @keyframes moverBarra {
+    0% { transform: translateX(-80%); }
+    50% { transform: translateX(130%); }
+    100% { transform: translateX(-80%); }
   }
 
   .estado-linea {
@@ -396,13 +429,13 @@
     background-color: #56066b;
     border: 1px solid #c75ce6;
     border-radius: 11px;
-    padding: 12px;
+    padding: 14px 12px;
     margin-bottom: 14px;
   }
 
   .pagos-titulo {
     color: #f6e4ff;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     margin-bottom: 6px;
   }
@@ -410,24 +443,24 @@
   .pagos-nota {
     color: #e4bef2;
     font-size: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     line-height: 1.35;
   }
 
   .pagos-logos {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 14px;
     align-items: center;
     flex-wrap: wrap;
   }
 
   .pagos-logos img {
-    height: 44px;
+    height: 88px;
     width: auto;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #e8cef2;
-    padding: 3px;
+    padding: 5px;
     display: block;
   }
 
@@ -514,6 +547,10 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
+    .pagos-logos img {
+      height: 76px;
+    }
+
     .footer-contenedor {
       grid-template-columns: 1fr;
       text-align: center;
@@ -532,7 +569,7 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO -->
+  <!-- ENCABEZADO (WhatsApp Directo siempre activo) -->
   <header class="header-redfox">
     <div class="header-contenedor">
       <div class="marca-bloque">
@@ -544,7 +581,6 @@
       </div>
       <div class="header-accesos">
         <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-header-canal">WhatsApp Directo</a>
-        <a href="https://t.me/redfoxoficial_bot" target="_blank" rel="noopener noreferrer" class="btn-header-canal">Bot Telegram</a>
       </div>
     </div>
   </header>
@@ -611,7 +647,7 @@
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ID, VERIFICACION DE LINEA, QR Y COMPRA POR WHATSAPP -->
+    <!-- 5. ID, CONSULTA, QR Y COMPRA POR WHATSAPP -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
 
@@ -627,12 +663,15 @@
       </div>
 
       <div class="caja-paso-pedido">
-        <span class="caja-label">2) Verifica si estamos en línea:</span>
-        <button type="button" class="btn-linea" onclick="verificarEnLinea()">Verificar si estoy en línea</button>
-        <div id="estado-linea" class="estado-linea">Pulsa el botón para comprobar la atención y continuar con el pago.</div>
+        <span class="caja-label">2) Consultar disponibilidad:</span>
+        <button id="btn-consultar-linea" type="button" class="btn-linea" onclick="consultarDisponibilidad()">Consultar disponibilidad</button>
+        <div id="barra-cargando" class="barra-cargando-wrap">
+          <div class="barra-cargando-fill"></div>
+        </div>
+        <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
       </div>
 
-      <div class="pagos-box">
+      <div id="bloque-qr-pago" class="pagos-box oculto">
         <div class="pagos-titulo">3) Realiza el pago con el QR del país seleccionado</div>
         <div class="pagos-nota">Escanea o paga por el medio indicado y luego envía tu captura por WhatsApp.</div>
         <div class="pagos-logos">
@@ -642,7 +681,7 @@
         </div>
       </div>
 
-      <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws">
+      <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws oculto">
         4) IR A WHATSAPP Y ENVIAR CAPTURA
       </a>
     </section>
@@ -662,9 +701,8 @@
         <p>Bolivia: QR Simple (Bolivianos)</p>
       </div>
       <div class="footer-col">
-        <h3>Canales de Atención</h3>
+        <h3>Atención Directa</h3>
         <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 570 403</a>
-        <a href="https://t.me/redfoxoficial_bot" target="_blank" rel="noopener noreferrer">Telegram: @redfoxoficial_bot</a>
       </div>
     </div>
     <div class="footer-copy">
@@ -675,8 +713,8 @@
 <script>
   const WHATSAPP_NUMERO = "51929570403";
 
-  // Opcional: si quieres que al pulsar "Verificar si estoy en línea" te mande un aviso a un webhook/bot, pon la URL aquí.
-  const WEBHOOK_AVISO_LINEA = "";
+  // URL de tu webhook/servicio conectado a tu bot de alertas para aprobar o rechazar la consulta.
+  const ENDPOINT_CONSULTA_LINEA = "";
 
   const catalogoPaquetes = {
     arena_breakout: [
@@ -694,213 +732,4 @@
     free_fire: [
       { nombre: "100 + 10 Diamantes", peru: "S/ 4.50", bolivia: "Bs 9.00" },
       { nombre: "310 + 31 Diamantes", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "520 + 52 Diamantes", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "1060 + 106 Diamantes", peru: "S/ 42.00", bolivia: "Bs 84.00" }
-    ],
-    genshin_impact: [
-      { nombre: "60 Cristales Génesis", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "300 + 30 Cristales", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "Bendición Lunar", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "980 + 110 Cristales", peru: "S/ 64.00", bolivia: "Bs 128.00" }
-    ],
-    honor_of_kings: [
-      { nombre: "80 Tokens", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "240 Tokens", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "400 Tokens", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "800 Tokens", peru: "S/ 42.00", bolivia: "Bs 84.00" }
-    ],
-    pubg_mobile: [
-      { nombre: "60 UC", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "325 UC", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "660 UC", peru: "S/ 42.00", bolivia: "Bs 84.00" },
-      { nombre: "1800 UC", peru: "S/ 105.00", bolivia: "Bs 210.00" }
-    ],
-    wuthering_waves: [
-      { nombre: "60 Lunites", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "300 + 30 Lunites", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "Suscripción Lunite", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "980 + 110 Lunites", peru: "S/ 64.00", bolivia: "Bs 128.00" }
-    ]
-  };
-
-  let paisCodigo = "peru";
-  let paisNombre = "PERÚ";
-  let juegoId = "";
-  let juegoNombre = "";
-  let esJuegoFF = false;
-  let regionActual = "";
-  let paqueteIndice = -1;
-
-  function actualizarPagosPorPais() {
-    const imgYape = document.getElementById("pago-yape");
-    const imgPlin = document.getElementById("pago-plin");
-    const imgQr = document.getElementById("pago-qr");
-
-    if (paisCodigo === "peru") {
-      imgYape.classList.remove("oculto");
-      imgPlin.classList.remove("oculto");
-      imgQr.classList.add("oculto");
-    } else {
-      imgYape.classList.add("oculto");
-      imgPlin.classList.add("oculto");
-      imgQr.classList.remove("oculto");
-    }
-  }
-
-  function obtenerPlayerId() {
-    const input = document.getElementById("input-player-id");
-    return input ? input.value.trim() : "";
-  }
-
-  async function verificarEnLinea() {
-    const estado = document.getElementById("estado-linea");
-    const idVal = obtenerPlayerId() || "No ingresado aún";
-    const lista = catalogoPaquetes[juegoId] || [];
-    const item = lista[paqueteIndice];
-    const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Paquete por confirmar";
-    const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
-
-    estado.textContent = "Atención activa en RedFox: ya puedes realizar tu pago con el QR de abajo y luego enviar tu captura por WhatsApp.";
-
-    if (WEBHOOK_AVISO_LINEA) {
-      try {
-        await fetch(WEBHOOK_AVISO_LINEA, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            evento: "verificar_linea",
-            pais: paisNombre,
-            juego: `${juegoNombre}${regionTxt}`,
-            paquete: paqueteTxt,
-            player_id: idVal
-          })
-        });
-      } catch (e) {
-        // No bloquea al cliente si el webhook no responde
-      }
-    }
-  }
-
-  function actualizarEnlaceWhatsApp() {
-    const zona = document.getElementById("zona-comprar");
-    const resumen = document.getElementById("resumen-seleccion");
-    const btnWs = document.getElementById("btn-comprar-ws");
-
-    if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
-      zona.classList.remove("visible");
-      return;
-    }
-
-    const lista = catalogoPaquetes[juegoId] || [];
-    const item = lista[paqueteIndice];
-    if (!item) {
-      zona.classList.remove("visible");
-      return;
-    }
-
-    const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
-    const textoRegion = (esJuegoFF && regionActual) ? ` - Región ${regionActual}` : "";
-    const idVal = obtenerPlayerId() || "(pendiente indicar)";
-
-    resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
-
-    const mensaje = [
-      `Hola RedFox, quiero hacer una recarga:`,
-      `• País: ${paisNombre}`,
-      `• Juego: ${juegoNombre}${textoRegion}`,
-      `• Paquete: ${item.nombre} (${precio})`,
-      `• ID del jugador: ${idVal}`,
-      `Adjunto mi captura de pago para realizar la recarga.`
-    ].join("\n");
-
-    btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
-    zona.classList.add("visible");
-  }
-
-  function renderizarPaquetes() {
-    const panel = document.getElementById("panel-paquetes");
-    const titulo = document.getElementById("titulo-paquetes");
-    const grid = document.getElementById("grid-paquetes");
-
-    if (!juegoId || (esJuegoFF && !regionActual)) {
-      panel.classList.remove("visible");
-      return;
-    }
-
-    const lista = catalogoPaquetes[juegoId] || [];
-    const subRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
-    titulo.textContent = `Paquetes — ${juegoNombre}${subRegion} (${paisNombre})`;
-
-    grid.innerHTML = "";
-    lista.forEach((item, idx) => {
-      const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-paquete" + (idx === paqueteIndice ? " seleccionado" : "");
-      btn.innerHTML = `${item.nombre}<span class="precio-paquete">${precio}</span>`;
-      btn.onclick = () => elegirPaquete(idx);
-      grid.appendChild(btn);
-    });
-
-    panel.classList.add("visible");
-  }
-
-  function seleccionarPais(codigo, nombre, boton) {
-    paisCodigo = codigo;
-    paisNombre = nombre;
-
-    document.querySelectorAll(".btn-pais").forEach(b => b.classList.remove("activo"));
-    boton.classList.add("activo");
-    document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
-
-    actualizarPagosPorPais();
-    renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
-  }
-
-  function elegirJuego(id, nombre, esFF, tarjeta) {
-    juegoId = id;
-    juegoNombre = nombre;
-    esJuegoFF = esFF;
-    regionActual = "";
-    paqueteIndice = -1;
-
-    document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado"));
-    tarjeta.classList.add("seleccionado");
-
-    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
-    const panelFF = document.getElementById("panel-regiones-ff");
-
-    if (esJuegoFF) {
-      panelFF.classList.add("visible");
-    } else {
-      panelFF.classList.remove("visible");
-    }
-
-    document.getElementById("estado-linea").textContent = 'Pulsa "Verificar si estoy en línea" para comprobar la atención y continuar con el pago.';
-    renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
-  }
-
-  function elegirRegionFF(region, tarjeta) {
-    regionActual = region;
-    paqueteIndice = -1;
-
-    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
-    tarjeta.classList.add("seleccionado");
-
-    renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
-  }
-
-  function elegirPaquete(idx) {
-    paqueteIndice = idx;
-    renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
-  }
-
-  actualizarPagosPorPais();
-</script>
-
-</body>
-</html>
+      { nombre: "520 + 52
