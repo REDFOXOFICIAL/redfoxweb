@@ -78,13 +78,7 @@
     margin-top: 2px;
   }
 
-  .header-accesos {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .btn-header-canal {
+  .btn-header-ws {
     text-decoration: none;
     padding: 8px 14px;
     border-radius: 8px;
@@ -96,7 +90,7 @@
     transition: transform 0.15s ease, background-color 0.2s ease;
   }
 
-  .btn-header-canal:hover {
+  .btn-header-ws:hover {
     transform: scale(1.02);
     background-color: #9b15c2;
   }
@@ -172,7 +166,7 @@
     margin-bottom: 12px;
   }
 
-  /* 2. CATALOGO DE 7 JUEGOS */
+  /* 2. CATALOGO DE 7 JUEGOS (4 ARRIBA + 3 CENTRADOS EN PC) */
   .grid-juegos {
     display: flex;
     flex-wrap: wrap;
@@ -599,9 +593,7 @@
           <p>Recargas digitales rápidas y seguras solo con tu ID</p>
         </div>
       </div>
-      <div class="header-accesos">
-        <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-header-canal">WhatsApp Directo</a>
-      </div>
+      <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-header-ws">WhatsApp Directo</a>
     </div>
   </header>
 
@@ -667,7 +659,7 @@
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ID, CONSULTA, MEDIOS DE PAGO Y COMPRA POR WHATSAPP -->
+    <!-- 5. ZONA DE PEDIDO -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
 
@@ -691,7 +683,6 @@
         <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
       </div>
 
-      <!-- MEDIOS DE PAGO SIEMPRE VISIBLES -->
       <div id="bloque-qr-pago" class="pagos-box">
         <div class="pagos-titulo">Medios de pago — Perú (Yape / Plin) y Bolivia (QR Simple)</div>
         <div class="pagos-nota">Recarga con tranquilidad por el medio de tu país y envía tu captura por WhatsApp.</div>
@@ -743,7 +734,7 @@
 <script>
   const WHATSAPP_NUMERO = "51929570403";
 
-  // URL de tu webhook/servicio conectado a tu bot de alertas para aprobar o rechazar la consulta.
+  // Conecta aquí la URL de tu bot/webhook cuando lo tengas listo para aprobar o rechazar consultas.
   const ENDPOINT_CONSULTA_LINEA = "";
 
   const catalogoPaquetes = {
