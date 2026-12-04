@@ -110,7 +110,7 @@
     padding: 18px 16px 28px 16px;
   }
 
-  /* 1. SELECTOR DE PAIS EN PRIMER LUGAR */
+  /* 1. SELECTOR DE PAIS */
   .paso-pais {
     background-color: #ead7f2;
     border: 2px solid #7a0b97;
@@ -172,7 +172,7 @@
     margin-bottom: 12px;
   }
 
-  /* 2. CATALOGO DE 7 JUEGOS: 4 ARRIBA + 3 CENTRADOS EN PC */
+  /* 2. CATALOGO DE 7 JUEGOS */
   .grid-juegos {
     display: flex;
     flex-wrap: wrap;
@@ -308,7 +308,7 @@
     margin-top: 3px;
   }
 
-  /* 5. ID DEL JUGADOR Y ZONA DE COMPRA */
+  /* 5. ID, VERIFICACION DE LINEA, QR Y COMPRA WHATSAPP */
   .zona-comprar {
     display: none;
     max-width: 680px;
@@ -332,16 +332,16 @@
     letter-spacing: 0.3px;
   }
 
-  .caja-id-jugador {
+  .caja-paso-pedido {
     background-color: #56066b;
     border: 1px solid #c75ce6;
     border-radius: 11px;
     padding: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     text-align: left;
   }
 
-  .caja-id-label {
+  .caja-label {
     display: block;
     color: #f6e4ff;
     font-size: 12.5px;
@@ -349,15 +349,8 @@
     margin-bottom: 7px;
   }
 
-  .fila-id-controles {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
   .input-player-id {
-    flex: 1;
-    min-width: 170px;
+    width: 100%;
     padding: 10px 12px;
     border-radius: 8px;
     border: 2px solid #c75ce6;
@@ -373,90 +366,52 @@
     font-weight: 600;
   }
 
-  .btn-verificar-id {
-    padding: 10px 14px;
-    border-radius: 8px;
+  .btn-linea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 9px;
     border: 2px solid #f0d2fc;
     background-color: #9b15c2;
     color: #f6e4ff;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.15s ease;
   }
 
-  .btn-verificar-id:hover {
+  .btn-linea:hover {
     background-color: #b422de;
-    transform: scale(1.02);
+    transform: scale(1.015);
   }
 
-  .estado-jugador {
-    margin-top: 8px;
+  .estado-linea {
+    margin-top: 9px;
     font-size: 12.5px;
     font-weight: 700;
-    color: #f0d2fc;
-    min-height: 18px;
-  }
-
-  .botones-compra-doble {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-bottom: 14px;
-  }
-
-  .btn-comprar-ws {
-    display: block;
-    width: 100%;
-    text-decoration: none;
-    background-color: #c75ce6;
-    border: 2px solid #f0d2fc;
-    color: #260330;
-    font-size: 14.5px;
-    font-weight: 900;
-    padding: 12px 16px;
-    border-radius: 9px;
-    letter-spacing: 0.4px;
-    transition: transform 0.15s ease, background-color 0.2s ease;
-  }
-
-  .btn-comprar-ws:hover {
-    transform: scale(1.015);
-    background-color: #d97ef2;
-  }
-
-  .btn-comprar-tg {
-    display: block;
-    width: 100%;
-    text-decoration: none;
-    background-color: #4a055c;
-    color: #f0d2fc;
-    border: 2px solid #c75ce6;
-    font-size: 14.5px;
-    font-weight: 800;
-    padding: 11px 16px;
-    border-radius: 9px;
-    letter-spacing: 0.4px;
-    transition: transform 0.15s ease, background-color 0.2s ease;
-  }
-
-  .btn-comprar-tg:hover {
-    transform: scale(1.015);
-    background-color: #5d0773;
+    color: #f6e4ff;
+    line-height: 1.4;
   }
 
   .pagos-box {
-    border-top: 1px solid rgba(240, 210, 252, 0.35);
-    padding-top: 12px;
+    background-color: #56066b;
+    border: 1px solid #c75ce6;
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 14px;
   }
 
   .pagos-titulo {
-    color: #f0d2fc;
+    color: #f6e4ff;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .pagos-nota {
+    color: #e4bef2;
     font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    line-height: 1.35;
   }
 
   .pagos-logos {
@@ -468,12 +423,32 @@
   }
 
   .pagos-logos img {
-    height: 36px;
+    height: 44px;
     width: auto;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #e8cef2;
     padding: 3px;
     display: block;
+  }
+
+  .btn-comprar-ws {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    background-color: #c75ce6;
+    border: 2px solid #f0d2fc;
+    color: #260330;
+    font-size: 14.5px;
+    font-weight: 900;
+    padding: 13px 16px;
+    border-radius: 10px;
+    letter-spacing: 0.4px;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+
+  .btn-comprar-ws:hover {
+    transform: scale(1.015);
+    background-color: #d97ef2;
   }
 
   .oculto {
@@ -577,7 +552,7 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="main-tienda">
 
-    <!-- 1. SELECTOR DE PAIS EN PRIMER LUGAR -->
+    <!-- 1. SELECTOR DE PAIS -->
     <section class="paso-pais">
       <div class="paso-etiqueta">1. Selecciona tu país</div>
       <div class="selector-paises">
@@ -636,38 +611,40 @@
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ID DEL JUGADOR Y COMPRA -->
+    <!-- 5. ID, VERIFICACION DE LINEA, QR Y COMPRA POR WHATSAPP -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
 
-      <div class="caja-id-jugador">
-        <label for="input-player-id" class="caja-id-label">Ingresa el ID del jugador y verifica el nombre:</label>
-        <div class="fila-id-controles">
-          <input
-            type="text"
-            id="input-player-id"
-            class="input-player-id"
-            placeholder="Ej: 123456789"
-            oninput="alCambiarId()"
-          >
-          <button type="button" class="btn-verificar-id" onclick="verificarJugador()">Verificar ID</button>
-        </div>
-        <div id="estado-jugador" class="estado-jugador">Escribe el ID y pulsa "Verificar ID" para revisar el jugador.</div>
+      <div class="caja-paso-pedido">
+        <label for="input-player-id" class="caja-label">1) Escribe tu ID del jugador:</label>
+        <input
+          type="text"
+          id="input-player-id"
+          class="input-player-id"
+          placeholder="Ej: 123456789"
+          oninput="actualizarEnlaceWhatsApp()"
+        >
       </div>
 
-      <div class="botones-compra-doble">
-        <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws">COMPRAR POR WHATSAPP</a>
-        <a id="btn-comprar-tg" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-tg">COMPRAR POR TELEGRAM</a>
+      <div class="caja-paso-pedido">
+        <span class="caja-label">2) Verifica si estamos en línea:</span>
+        <button type="button" class="btn-linea" onclick="verificarEnLinea()">Verificar si estoy en línea</button>
+        <div id="estado-linea" class="estado-linea">Pulsa el botón para comprobar la atención y continuar con el pago.</div>
       </div>
 
       <div class="pagos-box">
-        <div class="pagos-titulo">Medios de pago disponibles</div>
+        <div class="pagos-titulo">3) Realiza el pago con el QR del país seleccionado</div>
+        <div class="pagos-nota">Escanea o paga por el medio indicado y luego envía tu captura por WhatsApp.</div>
         <div class="pagos-logos">
-          <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
-          <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin">
-          <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple" class="oculto">
+          <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="QR Yape">
+          <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="QR Plin">
+          <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple Bolivia" class="oculto">
         </div>
       </div>
+
+      <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws">
+        4) IR A WHATSAPP Y ENVIAR CAPTURA
+      </a>
     </section>
 
   </main>
@@ -697,10 +674,9 @@
 
 <script>
   const WHATSAPP_NUMERO = "51929570403";
-  const TELEGRAM_BOT_URL = "https://t.me/redfoxoficial_bot";
 
-  // Si conectas un endpoint propio (backend/proxy) para consultar nombre de jugador sin exponer API keys, pon su URL aquí:
-  const ENDPOINT_VERIFICAR_ID = "";
+  // Opcional: si quieres que al pulsar "Verificar si estoy en línea" te mande un aviso a un webhook/bot, pon la URL aquí.
+  const WEBHOOK_AVISO_LINEA = "";
 
   const catalogoPaquetes = {
     arena_breakout: [
@@ -754,7 +730,6 @@
   let esJuegoFF = false;
   let regionActual = "";
   let paqueteIndice = -1;
-  let nombreJugadorDetectado = "";
 
   function actualizarPagosPorPais() {
     const imgYape = document.getElementById("pago-yape");
@@ -772,74 +747,44 @@
     }
   }
 
-  function obtenerPlayerIdLimpio() {
+  function obtenerPlayerId() {
     const input = document.getElementById("input-player-id");
     return input ? input.value.trim() : "";
   }
 
-  function alCambiarId() {
-    nombreJugadorDetectado = "";
-    const estado = document.getElementById("estado-jugador");
-    const idVal = obtenerPlayerIdLimpio();
-    if (!idVal) {
-      estado.textContent = 'Escribe el ID y pulsa "Verificar ID" para revisar el jugador.';
-    } else {
-      estado.textContent = `ID ingresado: ${idVal} — Pulsa "Verificar ID" para comprobar.`;
-    }
-    actualizarEnlacesCompra();
-  }
+  async function verificarEnLinea() {
+    const estado = document.getElementById("estado-linea");
+    const idVal = obtenerPlayerId() || "No ingresado aún";
+    const lista = catalogoPaquetes[juegoId] || [];
+    const item = lista[paqueteIndice];
+    const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Paquete por confirmar";
+    const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
 
-  async function verificarJugador() {
-    const idVal = obtenerPlayerIdLimpio();
-    const estado = document.getElementById("estado-jugador");
+    estado.textContent = "Atención activa en RedFox: ya puedes realizar tu pago con el QR de abajo y luego enviar tu captura por WhatsApp.";
 
-    if (!idVal) {
-      nombreJugadorDetectado = "";
-      estado.textContent = "Primero escribe un ID válido.";
-      actualizarEnlacesCompra();
-      return;
-    }
-
-    estado.textContent = "Consultando jugador...";
-
-    if (ENDPOINT_VERIFICAR_ID) {
+    if (WEBHOOK_AVISO_LINEA) {
       try {
-        const resp = await fetch(ENDPOINT_VERIFICAR_ID, {
+        await fetch(WEBHOOK_AVISO_LINEA, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            game: juegoId,
-            region: regionActual || null,
+            evento: "verificar_linea",
+            pais: paisNombre,
+            juego: `${juegoNombre}${regionTxt}`,
+            paquete: paqueteTxt,
             player_id: idVal
           })
         });
-        const data = await resp.json();
-        if (resp.ok && data && data.nickname) {
-          nombreJugadorDetectado = String(data.nickname);
-          estado.textContent = `Jugador detectado: ${nombreJugadorDetectado} (ID: ${idVal})`;
-        } else {
-          nombreJugadorDetectado = "";
-          estado.textContent = data && data.message ? data.message : "No se pudo confirmar el nombre del jugador.";
-        }
       } catch (e) {
-        nombreJugadorDetectado = "";
-        estado.textContent = "Error al conectar con el servicio de consulta.";
+        // No bloquea al cliente si el webhook no responde
       }
-      actualizarEnlacesCompra();
-      return;
     }
-
-    // Modo sin backend conectado aún: prepara vista previa local para revisar antes de enviar
-    nombreJugadorDetectado = "Por confirmar con el bot/panel";
-    estado.textContent = `ID listo: ${idVal} (${nombreJugadorDetectado} — conecta tu endpoint API para consulta automática en web).`;
-    actualizarEnlacesCompra();
   }
 
-  function actualizarEnlacesCompra() {
+  function actualizarEnlaceWhatsApp() {
     const zona = document.getElementById("zona-comprar");
     const resumen = document.getElementById("resumen-seleccion");
     const btnWs = document.getElementById("btn-comprar-ws");
-    const btnTg = document.getElementById("btn-comprar-tg");
 
     if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
       zona.classList.remove("visible");
@@ -855,26 +800,20 @@
 
     const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
     const textoRegion = (esJuegoFF && regionActual) ? ` - Región ${regionActual}` : "";
-    const idVal = obtenerPlayerIdLimpio();
+    const idVal = obtenerPlayerId() || "(pendiente indicar)";
 
     resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
 
-    let partesMensaje = [
-      `Hola RedFox, quiero recargar ${juegoNombre}${textoRegion}`,
-      `Paquete: ${item.nombre} (${precio})`,
-      `País: ${paisNombre}`
-    ];
-    if (idVal) {
-      partesMensaje.push(`ID: ${idVal}`);
-    }
-    if (nombreJugadorDetectado && nombreJugadorDetectado !== "Por confirmar con el bot/panel") {
-      partesMensaje.push(`Jugador: ${nombreJugadorDetectado}`);
-    }
+    const mensaje = [
+      `Hola RedFox, quiero hacer una recarga:`,
+      `• País: ${paisNombre}`,
+      `• Juego: ${juegoNombre}${textoRegion}`,
+      `• Paquete: ${item.nombre} (${precio})`,
+      `• ID del jugador: ${idVal}`,
+      `Adjunto mi captura de pago para realizar la recarga.`
+    ].join("\n");
 
-    const mensaje = partesMensaje.join(" | ");
     btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
-    btnTg.href = TELEGRAM_BOT_URL;
-
     zona.classList.add("visible");
   }
 
@@ -916,7 +855,7 @@
 
     actualizarPagosPorPais();
     renderizarPaquetes();
-    actualizarEnlacesCompra();
+    actualizarEnlaceWhatsApp();
   }
 
   function elegirJuego(id, nombre, esFF, tarjeta) {
@@ -925,7 +864,6 @@
     esJuegoFF = esFF;
     regionActual = "";
     paqueteIndice = -1;
-    nombreJugadorDetectado = "";
 
     document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
@@ -939,26 +877,26 @@
       panelFF.classList.remove("visible");
     }
 
+    document.getElementById("estado-linea").textContent = 'Pulsa "Verificar si estoy en línea" para comprobar la atención y continuar con el pago.';
     renderizarPaquetes();
-    actualizarEnlacesCompra();
+    actualizarEnlaceWhatsApp();
   }
 
   function elegirRegionFF(region, tarjeta) {
     regionActual = region;
     paqueteIndice = -1;
-    nombreJugadorDetectado = "";
 
     document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
 
     renderizarPaquetes();
-    actualizarEnlacesCompra();
+    actualizarEnlaceWhatsApp();
   }
 
   function elegirPaquete(idx) {
     paqueteIndice = idx;
     renderizarPaquetes();
-    actualizarEnlacesCompra();
+    actualizarEnlaceWhatsApp();
   }
 
   actualizarPagosPorPais();
