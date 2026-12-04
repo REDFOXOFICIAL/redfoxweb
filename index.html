@@ -426,56 +426,35 @@
   }
 
   .pagos-box {
-    background-color: #56066b;
-    border: 2px solid #e4bef2;
-    border-radius: 11px;
-    padding: 14px 12px;
+    border-top: 1px solid rgba(240, 210, 252, 0.35);
+    padding-top: 12px;
     margin-bottom: 14px;
   }
 
   .pagos-titulo {
-    color: #f6e4ff;
-    font-size: 13.5px;
-    font-weight: 900;
-    margin-bottom: 5px;
-  }
-
-  .pagos-nota {
-    color: #e4bef2;
+    color: #f0d2fc;
     font-size: 12px;
-    margin-bottom: 12px;
-    line-height: 1.35;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
   }
 
   .pagos-logos {
     display: flex;
     justify-content: center;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
     flex-wrap: wrap;
   }
 
-  .item-pago {
-    background-color: #e8cef2;
-    border: 2px solid #f0d2fc;
-    border-radius: 10px;
-    padding: 6px 10px;
-    text-align: center;
-  }
-
-  .item-pago img {
+  .pagos-logos img {
     height: 84px;
     width: auto;
-    border-radius: 7px;
+    border-radius: 8px;
+    background: #e8cef2;
+    padding: 4px;
     display: block;
-    margin: 0 auto 4px auto;
-  }
-
-  .item-pago span {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 900;
-    color: #2b0336;
   }
 
   .btn-comprar-ws {
@@ -561,7 +540,7 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
-    .item-pago img {
+    .pagos-logos img {
       height: 72px;
     }
 
@@ -683,22 +662,12 @@
         <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
       </div>
 
-      <div id="bloque-qr-pago" class="pagos-box">
-        <div class="pagos-titulo">Medios de pago — Perú (Yape / Plin) y Bolivia (QR Simple)</div>
-        <div class="pagos-nota">Recarga con tranquilidad por el medio de tu país y envía tu captura por WhatsApp.</div>
+      <div class="pagos-box">
+        <div class="pagos-titulo">Medios de pago disponibles</div>
         <div class="pagos-logos">
-          <div id="pago-yape" class="item-pago">
-            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape Perú">
-            <span>YAPE (PERÚ)</span>
-          </div>
-          <div id="pago-plin" class="item-pago">
-            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin Perú">
-            <span>PLIN (PERÚ)</span>
-          </div>
-          <div id="pago-qr" class="item-pago">
-            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple Bolivia">
-            <span>QR SIMPLE (BOLIVIA)</span>
-          </div>
+          <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
+          <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin">
+          <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple" class="oculto">
         </div>
       </div>
 
@@ -794,6 +763,22 @@
   function bajarHaciaElemento(el) {
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function actualizarPagosPorPais() {
+    const imgYape = document.getElementById("pago-yape");
+    const imgPlin = document.getElementById("pago-plin");
+    const imgQr = document.getElementById("pago-qr");
+
+    if (paisCodigo === "peru") {
+      imgYape.classList.remove("oculto");
+      imgPlin.classList.remove("oculto");
+      imgQr.classList.add("oculto");
+    } else {
+      imgYape.classList.add("oculto");
+      imgPlin.classList.add("oculto");
+      imgQr.classList.remove("oculto");
+    }
   }
 
   function obtenerPlayerId() {
@@ -953,6 +938,7 @@
     document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
 
     resetearEstadoConsulta();
+    actualizarPagosPorPais();
     renderizarPaquetes();
     actualizarEnlaceWhatsApp();
   }
@@ -1008,6 +994,8 @@
     actualizarEnlaceWhatsApp();
     bajarHaciaElemento(document.getElementById("zona-comprar"));
   }
+
+  actualizarPagosPorPais();
 </script>
 
 </body>
