@@ -184,18 +184,23 @@
 
   .card-juego {
     flex: 0 0 calc((100% - 42px) / 4);
-    border: none;
-    border-radius: 12px;
+    border: 3px solid transparent;
+    border-radius: 14px;
     overflow: hidden;
     cursor: pointer;
-    background-color: transparent;
+    background-color: #56066b;
     padding: 0;
-    transition: transform 0.18s ease;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
 
-  .card-juego:hover,
+  .card-juego:hover {
+    transform: scale(1.03);
+  }
+
   .card-juego.seleccionado {
     transform: scale(1.04);
+    border-color: #7a0b97;
+    box-shadow: 0 6px 14px rgba(122, 11, 151, 0.28);
   }
 
   .card-juego img {
@@ -203,7 +208,7 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    border-radius: 12px;
+    border-radius: 11px;
   }
 
   /* 3. REGIONES DE FREE FIRE */
@@ -224,19 +229,20 @@
   }
 
   .card-region {
-    border: none;
-    border-radius: 12px;
+    border: 3px solid transparent;
+    border-radius: 14px;
     overflow: hidden;
     cursor: pointer;
-    background-color: transparent;
+    background-color: #56066b;
     padding: 0;
     width: 100%;
-    transition: transform 0.18s ease;
+    transition: transform 0.18s ease, border-color 0.18s ease;
   }
 
   .card-region:hover,
   .card-region.seleccionado {
     transform: scale(1.04);
+    border-color: #7a0b97;
   }
 
   .card-region img {
@@ -244,7 +250,7 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    border-radius: 12px;
+    border-radius: 11px;
   }
 
   /* 4. PAQUETES Y PRECIOS */
@@ -732,4 +738,288 @@
     free_fire: [
       { nombre: "100 + 10 Diamantes", peru: "S/ 4.50", bolivia: "Bs 9.00" },
       { nombre: "310 + 31 Diamantes", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "520 + 52
+      { nombre: "520 + 52 Diamantes", peru: "S/ 21.50", bolivia: "Bs 43.00" },
+      { nombre: "1060 + 106 Diamantes", peru: "S/ 42.00", bolivia: "Bs 84.00" }
+    ],
+    genshin_impact: [
+      { nombre: "60 Cristales Génesis", peru: "S/ 4.50", bolivia: "Bs 9.00" },
+      { nombre: "300 + 30 Cristales", peru: "S/ 21.00", bolivia: "Bs 42.00" },
+      { nombre: "Bendición Lunar", peru: "S/ 21.00", bolivia: "Bs 42.00" },
+      { nombre: "980 + 110 Cristales", peru: "S/ 64.00", bolivia: "Bs 128.00" }
+    ],
+    honor_of_kings: [
+      { nombre: "80 Tokens", peru: "S/ 4.50", bolivia: "Bs 9.00" },
+      { nombre: "240 Tokens", peru: "S/ 13.00", bolivia: "Bs 26.00" },
+      { nombre: "400 Tokens", peru: "S/ 21.50", bolivia: "Bs 43.00" },
+      { nombre: "800 Tokens", peru: "S/ 42.00", bolivia: "Bs 84.00" }
+    ],
+    pubg_mobile: [
+      { nombre: "60 UC", peru: "S/ 4.50", bolivia: "Bs 9.00" },
+      { nombre: "325 UC", peru: "S/ 21.50", bolivia: "Bs 43.00" },
+      { nombre: "660 UC", peru: "S/ 42.00", bolivia: "Bs 84.00" },
+      { nombre: "1800 UC", peru: "S/ 105.00", bolivia: "Bs 210.00" }
+    ],
+    wuthering_waves: [
+      { nombre: "60 Lunites", peru: "S/ 4.50", bolivia: "Bs 9.00" },
+      { nombre: "300 + 30 Lunites", peru: "S/ 21.00", bolivia: "Bs 42.00" },
+      { nombre: "Suscripción Lunite", peru: "S/ 21.00", bolivia: "Bs 42.00" },
+      { nombre: "980 + 110 Lunites", peru: "S/ 64.00", bolivia: "Bs 128.00" }
+    ]
+  };
+
+  let paisCodigo = "peru";
+  let paisNombre = "PERÚ";
+  let juegoId = "";
+  let juegoNombre = "";
+  let esJuegoFF = false;
+  let regionActual = "";
+  let paqueteIndice = -1;
+  let disponibilidadConfirmada = false;
+
+  function bajarHaciaElemento(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function actualizarPagosPorPais() {
+    const imgYape = document.getElementById("pago-yape");
+    const imgPlin = document.getElementById("pago-plin");
+    const imgQr = document.getElementById("pago-qr");
+
+    if (paisCodigo === "peru") {
+      imgYape.classList.remove("oculto");
+      imgPlin.classList.remove("oculto");
+      imgQr.classList.add("oculto");
+    } else {
+      imgYape.classList.add("oculto");
+      imgPlin.classList.add("oculto");
+      imgQr.classList.remove("oculto");
+    }
+  }
+
+  function obtenerPlayerId() {
+    const input = document.getElementById("input-player-id");
+    return input ? input.value.trim() : "";
+  }
+
+  function resetearEstadoConsulta() {
+    disponibilidadConfirmada = false;
+    const barra = document.getElementById("barra-cargando");
+    const estado = document.getElementById("estado-linea");
+    const bloqueQr = document.getElementById("bloque-qr-pago");
+    const btnWsCaptura = document.getElementById("btn-comprar-ws");
+    const btn = document.getElementById("btn-consultar-linea");
+
+    barra.classList.remove("activa");
+    bloqueQr.classList.add("oculto");
+    btnWsCaptura.classList.add("oculto");
+    btn.disabled = false;
+    estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
+  }
+
+  async function consultarDisponibilidad() {
+    const btn = document.getElementById("btn-consultar-linea");
+    const barra = document.getElementById("barra-cargando");
+    const estado = document.getElementById("estado-linea");
+    const bloqueQr = document.getElementById("bloque-qr-pago");
+    const btnWsCaptura = document.getElementById("btn-comprar-ws");
+
+    const idVal = obtenerPlayerId() || "Sin ID aún";
+    const lista = catalogoPaquetes[juegoId] || [];
+    const item = lista[paqueteIndice];
+    const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
+    const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
+
+    disponibilidadConfirmada = false;
+    btn.disabled = true;
+    barra.classList.add("activa");
+    bloqueQr.classList.add("oculto");
+    btnWsCaptura.classList.add("oculto");
+    estado.textContent = "Consultando disponibilidad con RedFox...";
+
+    if (!ENDPOINT_CONSULTA_LINEA) {
+      await new Promise(resolve => setTimeout(resolve, 900));
+      barra.classList.remove("activa");
+      btn.disabled = false;
+      estado.textContent = "Aún no está conectado el bot de alertas. El QR y el botón de WhatsApp para enviar captura se habilitarán cuando conectes tu servicio de aprobación.";
+      return;
+    }
+
+    try {
+      const res = await fetch(ENDPOINT_CONSULTA_LINEA, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pais: paisNombre,
+          juego: `${juegoNombre}${regionTxt}`,
+          paquete: paqueteTxt,
+          player_id: idVal
+        })
+      });
+      const data = await res.json();
+
+      barra.classList.remove("activa");
+      btn.disabled = false;
+
+      if (res.ok && data && data.disponible === true) {
+        disponibilidadConfirmada = true;
+        bloqueQr.classList.remove("oculto");
+        btnWsCaptura.classList.remove("oculto");
+        actualizarEnlaceWhatsApp();
+        estado.textContent = "Atención confirmada: realiza el pago con el QR y luego pulsa el botón de WhatsApp para enviar tu captura.";
+      } else {
+        disponibilidadConfirmada = false;
+        bloqueQr.classList.add("oculto");
+        btnWsCaptura.classList.add("oculto");
+        estado.textContent = (data && data.mensaje) ? data.mensaje : "No hay disponibilidad confirmada en este momento.";
+      }
+    } catch (e) {
+      disponibilidadConfirmada = false;
+      barra.classList.remove("activa");
+      btn.disabled = false;
+      bloqueQr.classList.add("oculto");
+      btnWsCaptura.classList.add("oculto");
+      estado.textContent = "No se pudo verificar en este momento. Intenta de nuevo más tarde.";
+    }
+  }
+
+  function actualizarEnlaceWhatsApp() {
+    const zona = document.getElementById("zona-comprar");
+    const resumen = document.getElementById("resumen-seleccion");
+    const btnWsCaptura = document.getElementById("btn-comprar-ws");
+
+    if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
+      zona.classList.remove("visible");
+      return;
+    }
+
+    const lista = catalogoPaquetes[juegoId] || [];
+    const item = lista[paqueteIndice];
+    if (!item) {
+      zona.classList.remove("visible");
+      return;
+    }
+
+    const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
+    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const idVal = obtenerPlayerId() || "Por indicar";
+
+    resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
+
+    const lineasMensaje = [
+      "Hola RedFox, quiero hacer una recarga:",
+      `Juego: ${juegoNombre}${textoRegion}`,
+      `Paquete: ${item.nombre} - ${precio} (${paisNombre})`,
+      `ID: ${idVal}`,
+      "Adjunto captura de pago."
+    ];
+
+    btnWsCaptura.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(lineasMensaje.join("\n"))}`;
+    zona.classList.add("visible");
+
+    if (disponibilidadConfirmada) {
+      btnWsCaptura.classList.remove("oculto");
+    } else {
+      btnWsCaptura.classList.add("oculto");
+    }
+  }
+
+  function renderizarPaquetes() {
+    const panel = document.getElementById("panel-paquetes");
+    const titulo = document.getElementById("titulo-paquetes");
+    const grid = document.getElementById("grid-paquetes");
+
+    if (!juegoId || (esJuegoFF && !regionActual)) {
+      panel.classList.remove("visible");
+      return;
+    }
+
+    const lista = catalogoPaquetes[juegoId] || [];
+    const subRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    titulo.textContent = `Paquetes — ${juegoNombre}${subRegion} (${paisNombre})`;
+
+    grid.innerHTML = "";
+    lista.forEach((item, idx) => {
+      const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-paquete" + (idx === paqueteIndice ? " seleccionado" : "");
+      btn.innerHTML = `${item.nombre}<span class="precio-paquete">${precio}</span>`;
+      btn.onclick = () => elegirPaquete(idx);
+      grid.appendChild(btn);
+    });
+
+    panel.classList.add("visible");
+  }
+
+  function seleccionarPais(codigo, nombre, boton) {
+    paisCodigo = codigo;
+    paisNombre = nombre;
+
+    document.querySelectorAll(".btn-pais").forEach(b => b.classList.remove("activo"));
+    boton.classList.add("activo");
+    document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
+
+    resetearEstadoConsulta();
+    actualizarPagosPorPais();
+    renderizarPaquetes();
+    actualizarEnlaceWhatsApp();
+  }
+
+  function elegirJuego(id, nombre, esFF, tarjeta) {
+    juegoId = id;
+    juegoNombre = nombre;
+    esJuegoFF = esFF;
+    regionActual = "";
+    paqueteIndice = -1;
+
+    document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado"));
+    tarjeta.classList.add("seleccionado");
+
+    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
+    const panelFF = document.getElementById("panel-regiones-ff");
+    const panelPaquetes = document.getElementById("panel-paquetes");
+
+    if (esJuegoFF) {
+      panelFF.classList.add("visible");
+    } else {
+      panelFF.classList.remove("visible");
+    }
+
+    resetearEstadoConsulta();
+    renderizarPaquetes();
+    actualizarEnlaceWhatsApp();
+
+    if (esJuegoFF) {
+      bajarHaciaElemento(panelFF);
+    } else {
+      bajarHaciaElemento(panelPaquetes);
+    }
+  }
+
+  function elegirRegionFF(region, tarjeta) {
+    regionActual = region;
+    paqueteIndice = -1;
+
+    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
+    tarjeta.classList.add("seleccionado");
+
+    resetearEstadoConsulta();
+    renderizarPaquetes();
+    actualizarEnlaceWhatsApp();
+    bajarHaciaElemento(document.getElementById("panel-paquetes"));
+  }
+
+  function elegirPaquete(idx) {
+    paqueteIndice = idx;
+    resetearEstadoConsulta();
+    renderizarPaquetes();
+    actualizarEnlaceWhatsApp();
+    bajarHaciaElemento(document.getElementById("zona-comprar"));
+  }
+
+  actualizarPagosPorPais();
+</script>
+
+</body>
+</html>
