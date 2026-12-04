@@ -28,13 +28,13 @@
   .header-redfox {
     background: linear-gradient(135deg, #4b055e 0%, #7a0b97 60%, #9411b8 100%);
     color: #f6e4ff;
-    padding: 18px 16px;
+    padding: 14px 18px;
     border-bottom: 3px solid #3a0347;
-    box-shadow: 0 4px 14px rgba(58, 3, 71, 0.25);
+    box-shadow: 0 4px 12px rgba(58, 3, 71, 0.22);
   }
 
   .header-contenedor {
-    max-width: 960px;
+    max-width: 1040px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -50,45 +50,44 @@
   }
 
   .marca-insignia {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
     background-color: #9b15c2;
     border: 2px solid #e4bef2;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 18px;
+    font-size: 17px;
     color: #f6e4ff;
-    letter-spacing: 0.5px;
     flex-shrink: 0;
   }
 
   .marca-textos h1 {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 900;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     color: #f6e4ff;
     line-height: 1.1;
   }
 
   .marca-textos p {
-    font-size: 13px;
+    font-size: 12.5px;
     color: #e4bef2;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 
   .header-accesos {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
   .btn-header-canal {
     text-decoration: none;
-    padding: 9px 14px;
-    border-radius: 9px;
+    padding: 8px 13px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 800;
     background-color: #5e0775;
@@ -98,7 +97,7 @@
   }
 
   .btn-header-canal:hover {
-    transform: scale(1.03);
+    transform: scale(1.02);
     background-color: #9b15c2;
   }
 
@@ -106,54 +105,54 @@
   .main-tienda {
     flex: 1;
     width: 100%;
-    max-width: 900px;
+    max-width: 1040px;
     margin: 0 auto;
-    padding: 24px 16px 36px 16px;
+    padding: 18px 16px 28px 16px;
   }
 
-  /* PASO 1: SELECTOR DE PAIS EN PRIMER LUGAR (VARIACIONES DE MORADO) */
+  /* 1. SELECTOR DE PAIS EN PRIMER LUGAR */
   .paso-pais {
     background-color: #ead7f2;
     border: 2px solid #7a0b97;
-    border-radius: 16px;
-    padding: 18px 16px;
-    margin-bottom: 26px;
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(122, 11, 151, 0.12);
+    box-shadow: 0 3px 10px rgba(122, 11, 151, 0.1);
   }
 
   .paso-etiqueta {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.7px;
     color: #4c055e;
-    margin-bottom: 12px;
+    margin-bottom: 9px;
   }
 
   .selector-paises {
     display: flex;
     justify-content: center;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
   .btn-pais {
-    min-width: 135px;
-    padding: 12px 24px;
-    font-size: 14px;
+    min-width: 130px;
+    padding: 10px 22px;
+    font-size: 13.5px;
     font-weight: 800;
     border: 2px solid #4c055e;
     background-color: #5e0775;
     color: #e4bef2;
-    border-radius: 10px;
+    border-radius: 9px;
     cursor: pointer;
-    letter-spacing: 0.6px;
-    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
   }
 
   .btn-pais:hover {
-    transform: scale(1.03);
+    transform: scale(1.02);
     background-color: #7a0b97;
     color: #f3dcff;
   }
@@ -162,37 +161,36 @@
     background-color: #9b15c2;
     border-color: #3a0347;
     color: #f6e4ff;
-    transform: scale(1.03);
-    box-shadow: 0 4px 10px rgba(76, 5, 94, 0.28);
+    box-shadow: 0 3px 8px rgba(76, 5, 94, 0.25);
   }
 
-  /* TITULOS DE SECCION */
   .titulo-seccion {
     text-align: center;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 800;
     color: #4c055e;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
-  /* PASO 2: CATALOGO DE 7 JUEGOS */
+  /* 2. CATALOGO DE 7 JUEGOS: 4 ARRIBA + 3 CENTRADOS EN PC */
   .grid-juegos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    max-width: 680px;
-    margin: 0 auto 28px auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    max-width: 820px;
+    margin: 0 auto 20px auto;
   }
 
   .card-juego {
+    flex: 0 0 calc((100% - 42px) / 4);
     border: none;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
     background-color: transparent;
     padding: 0;
-    width: 100%;
-    transition: transform 0.2s ease;
+    transition: transform 0.18s ease;
   }
 
   .card-juego:hover,
@@ -205,14 +203,14 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
-  /* PASO 3: REGIONES DE FREE FIRE (CUADRADAS, SOLO AL TOCAR FREE FIRE) */
+  /* 3. REGIONES DE FREE FIRE */
   .panel-regiones-ff {
     display: none;
-    max-width: 680px;
-    margin: 0 auto 28px auto;
+    max-width: 620px;
+    margin: 0 auto 20px auto;
   }
 
   .panel-regiones-ff.visible {
@@ -222,18 +220,18 @@
   .grid-regiones-ff {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    gap: 14px;
   }
 
   .card-region {
     border: none;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
     background-color: transparent;
     padding: 0;
     width: 100%;
-    transition: transform 0.2s ease;
+    transition: transform 0.18s ease;
   }
 
   .card-region:hover,
@@ -246,19 +244,19 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
-  /* PASO 4: PAQUETES Y PRECIOS SIMULADOS */
+  /* 4. PAQUETES Y PRECIOS */
   .panel-paquetes {
     display: none;
-    max-width: 560px;
-    margin: 0 auto 24px auto;
+    max-width: 680px;
+    margin: 0 auto 18px auto;
     background-color: #ead7f2;
     border: 2px solid #7a0b97;
-    border-radius: 16px;
-    padding: 18px 16px;
-    box-shadow: 0 6px 16px rgba(122, 11, 151, 0.14);
+    border-radius: 14px;
+    padding: 15px 16px;
+    box-shadow: 0 4px 12px rgba(122, 11, 151, 0.12);
   }
 
   .panel-paquetes.visible {
@@ -267,24 +265,24 @@
 
   .titulo-paquetes {
     text-align: center;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: #4c055e;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .grid-paquetes {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
 
   .btn-paquete {
     background-color: #d7b2e8;
     border: 2px solid #63087a;
     color: #3c034b;
-    border-radius: 11px;
-    padding: 11px 12px;
+    border-radius: 10px;
+    padding: 10px 12px;
     cursor: pointer;
     text-align: center;
     font-weight: 800;
@@ -293,7 +291,7 @@
   }
 
   .btn-paquete:hover {
-    transform: scale(1.03);
+    transform: scale(1.02);
     background-color: #c596dc;
   }
 
@@ -301,26 +299,25 @@
     background-color: #7a0b97;
     color: #f6e4ff;
     border-color: #3a0347;
-    transform: scale(1.03);
   }
 
   .precio-paquete {
     display: block;
     font-size: 14px;
     font-weight: 800;
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
-  /* PASO 5: ZONA DE COMPRA (WHATSAPP + TELEGRAM) Y MEDIOS DE PAGO */
+  /* 5. ID DEL JUGADOR Y ZONA DE COMPRA */
   .zona-comprar {
     display: none;
-    max-width: 520px;
+    max-width: 680px;
     margin: 0 auto;
     text-align: center;
     background-color: #7a0b97;
-    padding: 20px 18px;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(76, 5, 94, 0.25);
+    padding: 18px 18px;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(76, 5, 94, 0.22);
   }
 
   .zona-comprar.visible {
@@ -329,17 +326,83 @@
 
   .resumen-seleccion {
     color: #f6e4ff;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+  }
+
+  .caja-id-jugador {
+    background-color: #56066b;
+    border: 1px solid #c75ce6;
+    border-radius: 11px;
+    padding: 12px;
     margin-bottom: 14px;
-    letter-spacing: 0.4px;
+    text-align: left;
+  }
+
+  .caja-id-label {
+    display: block;
+    color: #f6e4ff;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 7px;
+  }
+
+  .fila-id-controles {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .input-player-id {
+    flex: 1;
+    min-width: 170px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid #c75ce6;
+    background-color: #2d0238;
+    color: #f6e4ff;
+    font-size: 13.5px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .input-player-id::placeholder {
+    color: #c596dc;
+    font-weight: 600;
+  }
+
+  .btn-verificar-id {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #f0d2fc;
+    background-color: #9b15c2;
+    color: #f6e4ff;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-verificar-id:hover {
+    background-color: #b422de;
+    transform: scale(1.02);
+  }
+
+  .estado-jugador {
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f0d2fc;
+    min-height: 18px;
   }
 
   .botones-compra-doble {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 9px;
+    margin-bottom: 14px;
   }
 
   .btn-comprar-ws {
@@ -349,16 +412,16 @@
     background-color: #c75ce6;
     border: 2px solid #f0d2fc;
     color: #260330;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 900;
-    padding: 13px 16px;
-    border-radius: 10px;
-    letter-spacing: 0.5px;
+    padding: 12px 16px;
+    border-radius: 9px;
+    letter-spacing: 0.4px;
     transition: transform 0.15s ease, background-color 0.2s ease;
   }
 
   .btn-comprar-ws:hover {
-    transform: scale(1.02);
+    transform: scale(1.015);
     background-color: #d97ef2;
   }
 
@@ -369,22 +432,22 @@
     background-color: #4a055c;
     color: #f0d2fc;
     border: 2px solid #c75ce6;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
-    padding: 12px 16px;
-    border-radius: 10px;
-    letter-spacing: 0.5px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    letter-spacing: 0.4px;
     transition: transform 0.15s ease, background-color 0.2s ease;
   }
 
   .btn-comprar-tg:hover {
-    transform: scale(1.02);
+    transform: scale(1.015);
     background-color: #5d0773;
   }
 
   .pagos-box {
     border-top: 1px solid rgba(240, 210, 252, 0.35);
-    padding-top: 14px;
+    padding-top: 12px;
   }
 
   .pagos-titulo {
@@ -392,20 +455,20 @@
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     letter-spacing: 0.5px;
   }
 
   .pagos-logos {
     display: flex;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
     flex-wrap: wrap;
   }
 
   .pagos-logos img {
-    height: 38px;
+    height: 36px;
     width: auto;
     border-radius: 7px;
     background: #e8cef2;
@@ -421,35 +484,35 @@
   .footer-redfox {
     background-color: #3a0347;
     color: #e4bef2;
-    padding: 26px 16px 20px 16px;
+    padding: 20px 16px 16px 16px;
     border-top: 3px solid #7a0b97;
     margin-top: auto;
   }
 
   .footer-contenedor {
-    max-width: 960px;
+    max-width: 1040px;
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    padding-bottom: 18px;
+    gap: 16px;
+    padding-bottom: 14px;
     border-bottom: 1px solid rgba(228, 190, 242, 0.2);
   }
 
   .footer-col h3 {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     color: #f6e4ff;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
 
   .footer-col p,
   .footer-col a {
-    font-size: 13px;
+    font-size: 12.5px;
     color: #d7b2e8;
-    line-height: 1.5;
+    line-height: 1.45;
     text-decoration: none;
     display: block;
   }
@@ -459,19 +522,21 @@
   }
 
   .footer-copy {
-    max-width: 960px;
-    margin: 14px auto 0 auto;
+    max-width: 1040px;
+    margin: 12px auto 0 auto;
     text-align: center;
     font-size: 12px;
     color: #c596dc;
   }
 
-  /* ADAPTACION MOVIL */
-  @media (max-width: 600px) {
-    .grid-juegos,
+  /* MOVIL / TABLET */
+  @media (max-width: 720px) {
+    .card-juego {
+      flex: 0 0 calc((100% - 14px) / 2);
+    }
+
     .grid-regiones-ff {
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
     }
 
     .footer-contenedor {
@@ -549,7 +614,7 @@
       </div>
     </section>
 
-    <!-- 3. REGIONES DE FREE FIRE (SOLO APARECE AL TOCAR FREE FIRE) -->
+    <!-- 3. REGIONES DE FREE FIRE -->
     <section id="panel-regiones-ff" class="panel-regiones-ff">
       <h2 class="titulo-seccion">3. Elige la región de Free Fire</h2>
       <div class="grid-regiones-ff">
@@ -565,15 +630,30 @@
       </div>
     </section>
 
-    <!-- 4. PAQUETES Y PRECIOS DE MUESTRA -->
+    <!-- 4. PAQUETES Y PRECIOS -->
     <section id="panel-paquetes" class="panel-paquetes">
       <h3 id="titulo-paquetes" class="titulo-paquetes">Paquetes disponibles</h3>
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ZONA DE COMPRA Y MEDIOS DE PAGO -->
+    <!-- 5. ID DEL JUGADOR Y COMPRA -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
+
+      <div class="caja-id-jugador">
+        <label for="input-player-id" class="caja-id-label">Ingresa el ID del jugador y verifica el nombre:</label>
+        <div class="fila-id-controles">
+          <input
+            type="text"
+            id="input-player-id"
+            class="input-player-id"
+            placeholder="Ej: 123456789"
+            oninput="alCambiarId()"
+          >
+          <button type="button" class="btn-verificar-id" onclick="verificarJugador()">Verificar ID</button>
+        </div>
+        <div id="estado-jugador" class="estado-jugador">Escribe el ID y pulsa "Verificar ID" para revisar el jugador.</div>
+      </div>
 
       <div class="botones-compra-doble">
         <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws">COMPRAR POR WHATSAPP</a>
@@ -583,10 +663,8 @@
       <div class="pagos-box">
         <div class="pagos-titulo">Medios de pago disponibles</div>
         <div class="pagos-logos">
-          <!-- SOLO PERU -->
           <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
           <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin">
-          <!-- SOLO BOLIVIA -->
           <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple" class="oculto">
         </div>
       </div>
@@ -621,7 +699,9 @@
   const WHATSAPP_NUMERO = "51929570403";
   const TELEGRAM_BOT_URL = "https://t.me/redfoxoficial_bot";
 
-  // Catálogo de paquetes simulados por juego
+  // Si conectas un endpoint propio (backend/proxy) para consultar nombre de jugador sin exponer API keys, pon su URL aquí:
+  const ENDPOINT_VERIFICAR_ID = "";
+
   const catalogoPaquetes = {
     arena_breakout: [
       { nombre: "60 Bonds", peru: "S/ 5.00", bolivia: "Bs 10.00" },
@@ -674,6 +754,7 @@
   let esJuegoFF = false;
   let regionActual = "";
   let paqueteIndice = -1;
+  let nombreJugadorDetectado = "";
 
   function actualizarPagosPorPais() {
     const imgYape = document.getElementById("pago-yape");
@@ -689,6 +770,112 @@
       imgPlin.classList.add("oculto");
       imgQr.classList.remove("oculto");
     }
+  }
+
+  function obtenerPlayerIdLimpio() {
+    const input = document.getElementById("input-player-id");
+    return input ? input.value.trim() : "";
+  }
+
+  function alCambiarId() {
+    nombreJugadorDetectado = "";
+    const estado = document.getElementById("estado-jugador");
+    const idVal = obtenerPlayerIdLimpio();
+    if (!idVal) {
+      estado.textContent = 'Escribe el ID y pulsa "Verificar ID" para revisar el jugador.';
+    } else {
+      estado.textContent = `ID ingresado: ${idVal} — Pulsa "Verificar ID" para comprobar.`;
+    }
+    actualizarEnlacesCompra();
+  }
+
+  async function verificarJugador() {
+    const idVal = obtenerPlayerIdLimpio();
+    const estado = document.getElementById("estado-jugador");
+
+    if (!idVal) {
+      nombreJugadorDetectado = "";
+      estado.textContent = "Primero escribe un ID válido.";
+      actualizarEnlacesCompra();
+      return;
+    }
+
+    estado.textContent = "Consultando jugador...";
+
+    if (ENDPOINT_VERIFICAR_ID) {
+      try {
+        const resp = await fetch(ENDPOINT_VERIFICAR_ID, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            game: juegoId,
+            region: regionActual || null,
+            player_id: idVal
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok && data && data.nickname) {
+          nombreJugadorDetectado = String(data.nickname);
+          estado.textContent = `Jugador detectado: ${nombreJugadorDetectado} (ID: ${idVal})`;
+        } else {
+          nombreJugadorDetectado = "";
+          estado.textContent = data && data.message ? data.message : "No se pudo confirmar el nombre del jugador.";
+        }
+      } catch (e) {
+        nombreJugadorDetectado = "";
+        estado.textContent = "Error al conectar con el servicio de consulta.";
+      }
+      actualizarEnlacesCompra();
+      return;
+    }
+
+    // Modo sin backend conectado aún: prepara vista previa local para revisar antes de enviar
+    nombreJugadorDetectado = "Por confirmar con el bot/panel";
+    estado.textContent = `ID listo: ${idVal} (${nombreJugadorDetectado} — conecta tu endpoint API para consulta automática en web).`;
+    actualizarEnlacesCompra();
+  }
+
+  function actualizarEnlacesCompra() {
+    const zona = document.getElementById("zona-comprar");
+    const resumen = document.getElementById("resumen-seleccion");
+    const btnWs = document.getElementById("btn-comprar-ws");
+    const btnTg = document.getElementById("btn-comprar-tg");
+
+    if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
+      zona.classList.remove("visible");
+      return;
+    }
+
+    const lista = catalogoPaquetes[juegoId] || [];
+    const item = lista[paqueteIndice];
+    if (!item) {
+      zona.classList.remove("visible");
+      return;
+    }
+
+    const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
+    const textoRegion = (esJuegoFF && regionActual) ? ` - Región ${regionActual}` : "";
+    const idVal = obtenerPlayerIdLimpio();
+
+    resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
+
+    let partesMensaje = [
+      `Hola RedFox, quiero recargar ${juegoNombre}${textoRegion}`,
+      `Paquete: ${item.nombre} (${precio})`,
+      `País: ${paisNombre}`
+    ];
+    if (idVal) {
+      partesMensaje.push(`ID: ${idVal}`);
+    }
+    if (nombreJugadorDetectado && nombreJugadorDetectado !== "Por confirmar con el bot/panel") {
+      partesMensaje.push(`Jugador: ${nombreJugadorDetectado}`);
+    }
+
+    const mensaje = partesMensaje.join(" | ");
+    btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+    btnTg.href = TELEGRAM_BOT_URL;
+
+    zona.classList.add("visible");
   }
 
   function renderizarPaquetes() {
@@ -719,36 +906,6 @@
     panel.classList.add("visible");
   }
 
-  function actualizarZonaCompra() {
-    actualizarPagosPorPais();
-    const zona = document.getElementById("zona-comprar");
-    const resumen = document.getElementById("resumen-seleccion");
-    const btnWs = document.getElementById("btn-comprar-ws");
-    const btnTg = document.getElementById("btn-comprar-tg");
-
-    if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
-      zona.classList.remove("visible");
-      return;
-    }
-
-    const lista = catalogoPaquetes[juegoId] || [];
-    const item = lista[paqueteIndice];
-    if (!item) {
-      zona.classList.remove("visible");
-      return;
-    }
-
-    const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
-    const textoRegion = (esJuegoFF && regionActual) ? ` - Región ${regionActual}` : "";
-    const mensaje = `Hola RedFox, quiero recargar ${juegoNombre}${textoRegion} | ${item.nombre} (${precio}) — ${paisNombre}`;
-
-    resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
-    btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
-    btnTg.href = TELEGRAM_BOT_URL;
-
-    zona.classList.add("visible");
-  }
-
   function seleccionarPais(codigo, nombre, boton) {
     paisCodigo = codigo;
     paisNombre = nombre;
@@ -757,8 +914,9 @@
     boton.classList.add("activo");
     document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
 
+    actualizarPagosPorPais();
     renderizarPaquetes();
-    actualizarZonaCompra();
+    actualizarEnlacesCompra();
   }
 
   function elegirJuego(id, nombre, esFF, tarjeta) {
@@ -767,6 +925,7 @@
     esJuegoFF = esFF;
     regionActual = "";
     paqueteIndice = -1;
+    nombreJugadorDetectado = "";
 
     document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
@@ -781,24 +940,25 @@
     }
 
     renderizarPaquetes();
-    actualizarZonaCompra();
+    actualizarEnlacesCompra();
   }
 
   function elegirRegionFF(region, tarjeta) {
     regionActual = region;
     paqueteIndice = -1;
+    nombreJugadorDetectado = "";
 
     document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
 
     renderizarPaquetes();
-    actualizarZonaCompra();
+    actualizarEnlacesCompra();
   }
 
   function elegirPaquete(idx) {
     paqueteIndice = idx;
     renderizarPaquetes();
-    actualizarZonaCompra();
+    actualizarEnlacesCompra();
   }
 
   actualizarPagosPorPais();
