@@ -433,7 +433,7 @@
 
   .pagos-box {
     background-color: #56066b;
-    border: 1px solid #c75ce6;
+    border: 2px solid #e4bef2;
     border-radius: 11px;
     padding: 14px 12px;
     margin-bottom: 14px;
@@ -441,9 +441,9 @@
 
   .pagos-titulo {
     color: #f6e4ff;
-    font-size: 13px;
-    font-weight: 800;
-    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 900;
+    margin-bottom: 5px;
   }
 
   .pagos-nota {
@@ -461,13 +461,27 @@
     flex-wrap: wrap;
   }
 
-  .pagos-logos img {
-    height: 88px;
-    width: auto;
+  .item-pago {
+    background-color: #e8cef2;
+    border: 2px solid #f0d2fc;
     border-radius: 10px;
-    background: #e8cef2;
-    padding: 5px;
+    padding: 6px 10px;
+    text-align: center;
+  }
+
+  .item-pago img {
+    height: 84px;
+    width: auto;
+    border-radius: 7px;
     display: block;
+    margin: 0 auto 4px auto;
+  }
+
+  .item-pago span {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #2b0336;
   }
 
   .btn-comprar-ws {
@@ -553,8 +567,8 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
-    .pagos-logos img {
-      height: 76px;
+    .item-pago img {
+      height: 72px;
     }
 
     .footer-contenedor {
@@ -575,7 +589,7 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO (WhatsApp Directo siempre activo) -->
+  <!-- ENCABEZADO -->
   <header class="header-redfox">
     <div class="header-contenedor">
       <div class="marca-bloque">
@@ -653,7 +667,7 @@
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ID, CONSULTA, QR Y COMPRA POR WHATSAPP -->
+    <!-- 5. ID, CONSULTA, MEDIOS DE PAGO Y COMPRA POR WHATSAPP -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
 
@@ -677,18 +691,28 @@
         <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
       </div>
 
-      <div id="bloque-qr-pago" class="pagos-box oculto">
-        <div class="pagos-titulo">3) Realiza el pago con el QR del país seleccionado</div>
-        <div class="pagos-nota">Escanea o paga por el medio indicado y luego envía tu captura por WhatsApp.</div>
+      <!-- MEDIOS DE PAGO SIEMPRE VISIBLES -->
+      <div id="bloque-qr-pago" class="pagos-box">
+        <div class="pagos-titulo">Medios de pago — Perú (Yape / Plin) y Bolivia (QR Simple)</div>
+        <div class="pagos-nota">Recarga con tranquilidad por el medio de tu país y envía tu captura por WhatsApp.</div>
         <div class="pagos-logos">
-          <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="QR Yape">
-          <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="QR Plin">
-          <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple Bolivia" class="oculto">
+          <div id="pago-yape" class="item-pago">
+            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape Perú">
+            <span>YAPE (PERÚ)</span>
+          </div>
+          <div id="pago-plin" class="item-pago">
+            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin Perú">
+            <span>PLIN (PERÚ)</span>
+          </div>
+          <div id="pago-qr" class="item-pago">
+            <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR Simple Bolivia">
+            <span>QR SIMPLE (BOLIVIA)</span>
+          </div>
         </div>
       </div>
 
       <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws oculto">
-        4) IR A WHATSAPP Y ENVIAR CAPTURA
+        3) IR A WHATSAPP Y ENVIAR CAPTURA
       </a>
     </section>
 
@@ -781,22 +805,6 @@
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function actualizarPagosPorPais() {
-    const imgYape = document.getElementById("pago-yape");
-    const imgPlin = document.getElementById("pago-plin");
-    const imgQr = document.getElementById("pago-qr");
-
-    if (paisCodigo === "peru") {
-      imgYape.classList.remove("oculto");
-      imgPlin.classList.remove("oculto");
-      imgQr.classList.add("oculto");
-    } else {
-      imgYape.classList.add("oculto");
-      imgPlin.classList.add("oculto");
-      imgQr.classList.remove("oculto");
-    }
-  }
-
   function obtenerPlayerId() {
     const input = document.getElementById("input-player-id");
     return input ? input.value.trim() : "";
@@ -806,12 +814,10 @@
     disponibilidadConfirmada = false;
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
-    const bloqueQr = document.getElementById("bloque-qr-pago");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
     const btn = document.getElementById("btn-consultar-linea");
 
     barra.classList.remove("activa");
-    bloqueQr.classList.add("oculto");
     btnWsCaptura.classList.add("oculto");
     btn.disabled = false;
     estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
@@ -821,7 +827,6 @@
     const btn = document.getElementById("btn-consultar-linea");
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
-    const bloqueQr = document.getElementById("bloque-qr-pago");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
 
     const idVal = obtenerPlayerId() || "Sin ID aún";
@@ -833,7 +838,6 @@
     disponibilidadConfirmada = false;
     btn.disabled = true;
     barra.classList.add("activa");
-    bloqueQr.classList.add("oculto");
     btnWsCaptura.classList.add("oculto");
     estado.textContent = "Consultando disponibilidad con RedFox...";
 
@@ -841,7 +845,7 @@
       await new Promise(resolve => setTimeout(resolve, 900));
       barra.classList.remove("activa");
       btn.disabled = false;
-      estado.textContent = "Aún no está conectado el bot de alertas. El QR y el botón de WhatsApp para enviar captura se habilitarán cuando conectes tu servicio de aprobación.";
+      estado.textContent = "Aún no está conectado el bot de alertas. El botón de WhatsApp para enviar captura se habilitará cuando conectes tu servicio de aprobación.";
       return;
     }
 
@@ -863,13 +867,11 @@
 
       if (res.ok && data && data.disponible === true) {
         disponibilidadConfirmada = true;
-        bloqueQr.classList.remove("oculto");
         btnWsCaptura.classList.remove("oculto");
         actualizarEnlaceWhatsApp();
-        estado.textContent = "Atención confirmada: realiza el pago con el QR y luego pulsa el botón de WhatsApp para enviar tu captura.";
+        estado.textContent = "Atención confirmada: realiza tu pago y luego pulsa el botón de WhatsApp para enviar tu captura.";
       } else {
         disponibilidadConfirmada = false;
-        bloqueQr.classList.add("oculto");
         btnWsCaptura.classList.add("oculto");
         estado.textContent = (data && data.mensaje) ? data.mensaje : "No hay disponibilidad confirmada en este momento.";
       }
@@ -877,7 +879,6 @@
       disponibilidadConfirmada = false;
       barra.classList.remove("activa");
       btn.disabled = false;
-      bloqueQr.classList.add("oculto");
       btnWsCaptura.classList.add("oculto");
       estado.textContent = "No se pudo verificar en este momento. Intenta de nuevo más tarde.";
     }
@@ -961,7 +962,6 @@
     document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
 
     resetearEstadoConsulta();
-    actualizarPagosPorPais();
     renderizarPaquetes();
     actualizarEnlaceWhatsApp();
   }
@@ -1017,8 +1017,6 @@
     actualizarEnlaceWhatsApp();
     bajarHaciaElemento(document.getElementById("zona-comprar"));
   }
-
-  actualizarPagosPorPais();
 </script>
 
 </body>
