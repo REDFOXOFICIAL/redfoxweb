@@ -361,6 +361,14 @@
     font-weight: 600;
   }
 
+  .nota-id-advertencia {
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fde68a;
+    line-height: 1.35;
+  }
+
   .btn-linea {
     width: 100%;
     padding: 11px 14px;
@@ -525,7 +533,13 @@
     line-height: 1.45;
   }
 
-  .estado-pago-proceso {
+  .estado-pago-amarillo {
+    background-color: #fef08a;
+    border: 1.5px solid #ca8a04;
+    color: #422006;
+  }
+
+  .estado-pago-verde {
     background-color: #dcfce7;
     border: 1.5px solid #15803d;
     color: #14532d;
@@ -758,6 +772,7 @@
           placeholder="Ej: 123456789"
           oninput="actualizarResumenSeleccion()"
         >
+        <p class="nota-id-advertencia">⚠️ No se equivoque al escribir su ID, porque no habrá reintegro por ID mal escrito.</p>
       </div>
 
       <div class="caja-paso-pedido">
@@ -772,7 +787,7 @@
       <div id="panel-aprobado" class="panel-aprobado oculto">
         <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR DALE — PERÚ</div>
         <div class="aviso-monto-exacto">
-          ⚠️ Para evitar errores o demoras, envía el <strong>MONTO EXACTO</strong> del paquete indicado.
+          ⚠️ Para evitar errores o demoras, envíe el <strong>MONTO EXACTO</strong> del paquete indicado.
         </div>
         <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
         <div id="resumen-pedido-detalle" class="resumen-pedido-detalle"></div>
@@ -967,7 +982,6 @@
       return;
     }
 
-    // Oculta los iconos pequeños de Yape, Plin y QR simple cuando ya se muestra el QR y el resumen
     pagosBox.classList.add("oculto");
 
     const item = obtenerItemSeleccionado();
@@ -1059,7 +1073,7 @@
     barra.classList.add("activa");
     panelAprobado.classList.add("oculto");
     pagosBox.classList.remove("oculto");
-    estado.textContent = "Enviando alerta a RedFox... Espera un momento.";
+    estado.textContent = "Espere un momento.";
 
     try {
       const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/solicitar`, {
@@ -1112,7 +1126,7 @@
             btn.disabled = false;
             disponibilidadConfirmada = true;
             actualizarPanelAprobado();
-            estado.textContent = "✅ Confirmado por RedFox: envía el monto exacto y sube tu captura aquí abajo.";
+            estado.textContent = "Servicio disponible, puede realizar el pago y subir su captura.";
             bajarHaciaElemento(panelAprobado);
           } else if (dataEstado.estado === "rechazado") {
             clearInterval(intervaloConsulta);
@@ -1122,7 +1136,7 @@
             disponibilidadConfirmada = false;
             panelAprobado.classList.add("oculto");
             pagosBox.classList.remove("oculto");
-            estado.textContent = "❌ Confirmado por RedFox: no disponible en este momento.";
+            estado.textContent = "❌ No disponible en este momento.";
           }
         } catch (errConsulta) {}
       }, 1000);
@@ -1162,7 +1176,7 @@
     btnSubir.disabled = true;
     btnWs.classList.add("oculto");
     estadoPago.className = "estado-pago-cliente estado-pago-espera";
-    estadoPago.textContent = "Enviando captura a RedFox... Espera un momento.";
+    estadoPago.textContent = "Captura enviada, esperando aprobación.";
 
     try {
       const formData = new FormData();
@@ -1188,12 +1202,13 @@
         return;
       }
 
-      estadoPago.textContent = "Captura enviada. Esperando verificación de RedFox...";
+      estadoPago.className = "estado-pago-cliente estado-pago-espera";
+      estadoPago.textContent = "Captura enviada, esperando aprobación.";
 
       let intentosPago = 0;
       intervaloPago = setInterval(async () => {
         intentosPago++;
-        if (intentosPago > 120) {
+        if (intentosPago > 180) {
           clearInterval(intervaloPago);
           intervaloPago = null;
           btnSubir.disabled = false;
@@ -1211,18 +1226,22 @@
           const dataEstadoPago = await resEstadoPago.json();
 
           if (dataEstadoPago.estado === "pago_aprobado") {
+            btnWs.classList.add("oculto");
+            estadoPago.className = "estado-pago-cliente estado-pago-amarillo";
+            estadoPago.textContent = "Pago aprobado: recarga en proceso";
+          } else if (dataEstadoPago.estado === "recarga_realizada") {
             clearInterval(intervaloPago);
             intervaloPago = null;
             btnSubir.disabled = false;
             btnWs.classList.add("oculto");
-            estadoPago.className = "estado-pago-cliente estado-pago-proceso";
-            estadoPago.textContent = "✅ Recarga en proceso: tu pago fue verificado por RedFox.";
+            estadoPago.className = "estado-pago-cliente estado-pago-verde";
+            estadoPago.textContent = "Recarga realizada con éxito";
           } else if (dataEstadoPago.estado === "monto_incorrecto") {
             clearInterval(intervaloPago);
             intervaloPago = null;
             btnSubir.disabled = false;
             estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
-            estadoPago.textContent = "⚠️ El pago no se envió completo o el monto no coincide. Puedes volver a subir la diferencia o comunicarte por WhatsApp.";
+            estadoPago.textContent = "⚠️ El pago no se envió completo o el monto no coincide. Puede volver a subir la diferencia o comunicarse por WhatsApp.";
             btnWs.classList.remove("oculto");
           }
         } catch (errPago) {}
