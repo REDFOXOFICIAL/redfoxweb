@@ -702,9 +702,7 @@
 
 <script>
   const WHATSAPP_NUMERO = "51929570403";
-
-  // Conecta aquí la URL de tu bot/webhook cuando lo tengas listo para aprobar o rechazar consultas.
-  const ENDPOINT_CONSULTA_LINEA = "";
+  const ENDPOINT_CONSULTA_LINEA = "https://redfoxweb.fulltransferencias.workers.dev";
 
   const catalogoPaquetes = {
     arena_breakout: [
@@ -759,6 +757,7 @@
   let regionActual = "";
   let paqueteIndice = -1;
   let disponibilidadConfirmada = false;
+  let intervaloConsulta = null;
 
   function bajarHaciaElemento(el) {
     if (!el) return;
@@ -787,6 +786,10 @@
   }
 
   function resetearEstadoConsulta() {
+    if (intervaloConsulta) {
+      clearInterval(intervaloConsulta);
+      intervaloConsulta = null;
+    }
     disponibilidadConfirmada = false;
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
@@ -811,22 +814,19 @@
     const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
     const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
 
+    if (intervaloConsulta) {
+      clearInterval(intervaloConsulta);
+      intervaloConsulta = null;
+    }
+
     disponibilidadConfirmada = false;
     btn.disabled = true;
     barra.classList.add("activa");
     btnWsCaptura.classList.add("oculto");
-    estado.textContent = "Consultando disponibilidad con RedFox...";
-
-    if (!ENDPOINT_CONSULTA_LINEA) {
-      await new Promise(resolve => setTimeout(resolve, 900));
-      barra.classList.remove("activa");
-      btn.disabled = false;
-      estado.textContent = "Aún no está conectado el bot de alertas. El botón de WhatsApp para enviar captura se habilitará cuando conectes tu servicio de aprobación.";
-      return;
-    }
+    estado.textContent = "Enviando alerta a RedFox... Espera un momento.";
 
     try {
-      const res = await fetch(ENDPOINT_CONSULTA_LINEA, {
+      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/solicitar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -837,26 +837,51 @@
         })
       });
       const data = await res.json();
+      const reqId = data.reqId;
 
-      barra.classList.remove("activa");
-      btn.disabled = false;
+      let intentos = 0;
+      intervaloConsulta = setInterval(async () => {
+        intentos++;
+        if (intentos > 45) {
+          clearInterval(intervaloConsulta);
+          intervaloConsulta = null;
+          barra.classList.remove("activa");
+          btn.disabled = false;
+          estado.textContent = "No hubo respuesta en este momento. Intenta más tarde o escribe a WhatsApp Directo.";
+          return;
+        }
 
-      if (res.ok && data && data.disponible === true) {
-        disponibilidadConfirmada = true;
-        btnWsCaptura.classList.remove("oculto");
-        actualizarEnlaceWhatsApp();
-        estado.textContent = "Atención confirmada: realiza tu pago y luego pulsa el botón de WhatsApp para enviar tu captura.";
-      } else {
-        disponibilidadConfirmada = false;
-        btnWsCaptura.classList.add("oculto");
-        estado.textContent = (data && data.mensaje) ? data.mensaje : "No hay disponibilidad confirmada en este momento.";
-      }
+        try {
+          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${reqId}`);
+          const dataEstado = await resEstado.json();
+
+          if (dataEstado.estado === "aprobado") {
+            clearInterval(intervaloConsulta);
+            intervaloConsulta = null;
+            barra.classList.remove("activa");
+            btn.disabled = false;
+            disponibilidadConfirmada = true;
+            btnWsCaptura.classList.remove("oculto");
+            actualizarEnlaceWhatsApp();
+            estado.textContent = "✅ ¡Estoy disponible! Realiza el pago y pulsa el botón de abajo para enviar tu captura.";
+          } else if (dataEstado.estado === "rechazado") {
+            clearInterval(intervaloConsulta);
+            intervaloConsulta = null;
+            barra.classList.remove("activa");
+            btn.disabled = false;
+            disponibilidadConfirmada = false;
+            btnWsCaptura.classList.add("oculto");
+            estado.textContent = "❌ No me encuentro disponible en este momento para atender recargas.";
+          }
+        } catch (errConsulta) {
+          // Reintenta en el siguiente ciclo
+        }
+      }, 2000);
+
     } catch (e) {
-      disponibilidadConfirmada = false;
       barra.classList.remove("activa");
       btn.disabled = false;
-      btnWsCaptura.classList.add("oculto");
-      estado.textContent = "No se pudo verificar en este momento. Intenta de nuevo más tarde.";
+      estado.textContent = "Error al conectar con el sistema de alertas.";
     }
   }
 
