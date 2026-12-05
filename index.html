@@ -936,7 +936,7 @@
       let intentos = 0;
       intervaloConsulta = setInterval(async () => {
         intentos++;
-        if (intentos > 30) {
+        if (intentos > 60) {
           clearInterval(intervaloConsulta);
           intervaloConsulta = null;
           barra.classList.remove("activa");
@@ -976,7 +976,7 @@
             estado.textContent = "❌ Confirmado por RedFox: no disponible en este momento.";
           }
         } catch (errConsulta) {}
-      }, 2000);
+      }, 1000);
 
     } catch (e) {
       barra.classList.remove("activa");
