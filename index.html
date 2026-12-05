@@ -425,6 +425,48 @@
     line-height: 1.4;
   }
 
+  /* PANEL DESBLOQUEADO AL APROBAR */
+  .panel-aprobado {
+    background-color: #ead7f2;
+    border: 2px solid #f0d2fc;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    color: #24052e;
+    text-align: center;
+  }
+
+  .panel-aprobado-titulo {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #4c055e;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .qr-aprobado-img {
+    max-width: 240px;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 2px solid #7a0b97;
+    background: #ffffff;
+    margin: 0 auto 10px auto;
+    display: block;
+  }
+
+  .resumen-pedido-detalle {
+    background-color: #f6e4ff;
+    border: 1px solid #7a0b97;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2d0238;
+    text-align: left;
+    line-height: 1.55;
+  }
+
   .pagos-box {
     border-top: 1px solid rgba(240, 210, 252, 0.35);
     padding-top: 12px;
@@ -662,6 +704,13 @@
         <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
       </div>
 
+      <!-- QR + RESUMEN DEL PEDIDO (SE MUESTRA SOLO AL CONFIRMAR "SÍ, DISPONIBLE") -->
+      <div id="panel-aprobado" class="panel-aprobado oculto">
+        <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR de Pago — PERÚ</div>
+        <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
+        <div id="resumen-pedido-detalle" class="resumen-pedido-detalle"></div>
+      </div>
+
       <div class="pagos-box">
         <div class="pagos-titulo">Medios de pago disponibles</div>
         <div class="pagos-logos">
@@ -703,6 +752,9 @@
 <script>
   const WHATSAPP_NUMERO = "51929570403";
   const ENDPOINT_CONSULTA_LINEA = "https://redfoxweb.fulltransferencias.workers.dev";
+
+  const URL_QR_PERU = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20LEMON.png?raw=true";
+  const URL_QR_BOLIVIA = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20TAKENOS.png?raw=true";
 
   const catalogoPaquetes = {
     arena_breakout: [
@@ -785,6 +837,49 @@
     return input ? input.value.trim() : "";
   }
 
+  function obtenerItemSeleccionado() {
+    const lista = catalogoPaquetes[juegoId] || [];
+    return lista[paqueteIndice] || null;
+  }
+
+  function actualizarPanelAprobado() {
+    const panelAprobado = document.getElementById("panel-aprobado");
+    const tituloQr = document.getElementById("titulo-qr-aprobado");
+    const imgQrAprobado = document.getElementById("img-qr-aprobado");
+    const detalle = document.getElementById("resumen-pedido-detalle");
+
+    if (!disponibilidadConfirmada) {
+      panelAprobado.classList.add("oculto");
+      return;
+    }
+
+    const item = obtenerItemSeleccionado();
+    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
+    const paqueteNombre = item ? item.nombre : "-";
+    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const idVal = obtenerPlayerId() || "Por indicar";
+
+    if (paisCodigo === "peru") {
+      tituloQr.textContent = "QR Lemon — PERÚ";
+      imgQrAprobado.src = URL_QR_PERU;
+      imgQrAprobado.alt = "QR Lemon Perú";
+    } else {
+      tituloQr.textContent = "QR Takenos — BOLIVIA";
+      imgQrAprobado.src = URL_QR_BOLIVIA;
+      imgQrAprobado.alt = "QR Takenos Bolivia";
+    }
+
+    detalle.innerHTML = [
+      `<strong>País:</strong> ${paisNombre}`,
+      `<strong>Juego:</strong> ${juegoNombre}${textoRegion}`,
+      `<strong>Paquete:</strong> ${paqueteNombre}`,
+      `<strong>Monto a pagar:</strong> ${precio}`,
+      `<strong>ID del jugador:</strong> ${idVal}`
+    ].join("<br>");
+
+    panelAprobado.classList.remove("oculto");
+  }
+
   function resetearEstadoConsulta() {
     if (intervaloConsulta) {
       clearInterval(intervaloConsulta);
@@ -794,10 +889,12 @@
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
+    const panelAprobado = document.getElementById("panel-aprobado");
     const btn = document.getElementById("btn-consultar-linea");
 
     barra.classList.remove("activa");
     btnWsCaptura.classList.add("oculto");
+    panelAprobado.classList.add("oculto");
     btn.disabled = false;
     estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
   }
@@ -807,10 +904,10 @@
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
+    const panelAprobado = document.getElementById("panel-aprobado");
 
     const idVal = obtenerPlayerId() || "Sin ID aún";
-    const lista = catalogoPaquetes[juegoId] || [];
-    const item = lista[paqueteIndice];
+    const item = obtenerItemSeleccionado();
     const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
     const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
 
@@ -823,6 +920,7 @@
     btn.disabled = true;
     barra.classList.add("activa");
     btnWsCaptura.classList.add("oculto");
+    panelAprobado.classList.add("oculto");
     estado.textContent = "Enviando alerta a RedFox... Espera un momento.";
 
     try {
@@ -847,10 +945,10 @@
           intervaloConsulta = null;
           barra.classList.remove("activa");
           btn.disabled = false;
-          disponibilidadConfirmada = true;
-          btnWsCaptura.classList.remove("oculto");
-          actualizarEnlaceWhatsApp();
-          estado.textContent = "Alerta enviada a RedFox. Ya puedes realizar el pago y pulsar el botón de abajo para enviar tu captura.";
+          disponibilidadConfirmada = false;
+          btnWsCaptura.classList.add("oculto");
+          panelAprobado.classList.add("oculto");
+          estado.textContent = "⏳ Tiempo agotado: no hubo respuesta a tiempo. Vuelve a consultar o usa WhatsApp Directo.";
           return;
         }
 
@@ -864,9 +962,11 @@
             barra.classList.remove("activa");
             btn.disabled = false;
             disponibilidadConfirmada = true;
+            actualizarPanelAprobado();
             btnWsCaptura.classList.remove("oculto");
             actualizarEnlaceWhatsApp();
-            estado.textContent = "✅ ¡Estoy disponible! Realiza el pago y pulsa el botón de abajo para enviar tu captura.";
+            estado.textContent = "✅ Confirmado por RedFox: escanea el QR, revisa el resumen de tu pedido y envía tu captura por WhatsApp.";
+            bajarHaciaElemento(panelAprobado);
           } else if (dataEstado.estado === "rechazado") {
             clearInterval(intervaloConsulta);
             intervaloConsulta = null;
@@ -874,7 +974,8 @@
             btn.disabled = false;
             disponibilidadConfirmada = false;
             btnWsCaptura.classList.add("oculto");
-            estado.textContent = "❌ No me encuentro disponible en este momento para atender recargas.";
+            panelAprobado.classList.add("oculto");
+            estado.textContent = "❌ Confirmado por RedFox: no disponible en este momento.";
           }
         } catch (errConsulta) {}
       }, 2000);
@@ -896,8 +997,7 @@
       return;
     }
 
-    const lista = catalogoPaquetes[juegoId] || [];
-    const item = lista[paqueteIndice];
+    const item = obtenerItemSeleccionado();
     if (!item) {
       zona.classList.remove("visible");
       return;
@@ -911,8 +1011,9 @@
 
     const lineasMensaje = [
       "Hola RedFox, quiero hacer una recarga:",
+      `País: ${paisNombre}`,
       `Juego: ${juegoNombre}${textoRegion}`,
-      `Paquete: ${item.nombre} - ${precio} (${paisNombre})`,
+      `Paquete: ${item.nombre} - ${precio}`,
       `ID: ${idVal}`,
       "Adjunto captura de pago."
     ];
@@ -922,6 +1023,7 @@
 
     if (disponibilidadConfirmada) {
       btnWsCaptura.classList.remove("oculto");
+      actualizarPanelAprobado();
     } else {
       btnWsCaptura.classList.add("oculto");
     }
