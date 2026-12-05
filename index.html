@@ -166,7 +166,7 @@
     margin-bottom: 12px;
   }
 
-  /* 2. CATALOGO DE 7 JUEGOS (4 ARRIBA + 3 CENTRADOS EN PC) */
+  /* 2. CATALOGO DE 7 JUEGOS */
   .grid-juegos {
     display: flex;
     flex-wrap: wrap;
@@ -389,34 +389,6 @@
     cursor: wait;
   }
 
-  .barra-cargando-wrap {
-    display: none;
-    margin-top: 9px;
-    background-color: #2d0238;
-    border: 1px solid #c75ce6;
-    border-radius: 999px;
-    height: 10px;
-    overflow: hidden;
-  }
-
-  .barra-cargando-wrap.activa {
-    display: block;
-  }
-
-  .barra-cargando-fill {
-    width: 45%;
-    height: 100%;
-    background: linear-gradient(90deg, #9b15c2, #e4bef2, #9b15c2);
-    border-radius: 999px;
-    animation: moverBarra 1.1s infinite ease-in-out;
-  }
-
-  @keyframes moverBarra {
-    0% { transform: translateX(-80%); }
-    50% { transform: translateX(130%); }
-    100% { transform: translateX(-80%); }
-  }
-
   .estado-linea {
     margin-top: 9px;
     font-size: 12.5px;
@@ -425,7 +397,6 @@
     line-height: 1.4;
   }
 
-  /* PANEL DESBLOQUEADO AL APROBAR */
   .panel-aprobado {
     background-color: #ead7f2;
     border: 2px solid #f0d2fc;
@@ -572,7 +543,6 @@
     color: #c596dc;
   }
 
-  /* MOVIL / TABLET */
   @media (max-width: 720px) {
     .card-juego {
       flex: 0 0 calc((100% - 14px) / 2);
@@ -604,7 +574,6 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO -->
   <header class="header-redfox">
     <div class="header-contenedor">
       <div class="marca-bloque">
@@ -618,10 +587,8 @@
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
   <main class="main-tienda">
 
-    <!-- 1. SELECTOR DE PAIS -->
     <section class="paso-pais">
       <div class="paso-etiqueta">1. Selecciona tu país</div>
       <div class="selector-paises">
@@ -630,7 +597,6 @@
       </div>
     </section>
 
-    <!-- 2. LISTA DE 7 JUEGOS -->
     <section>
       <h2 id="titulo-juegos" class="titulo-seccion">2. Elige tu juego — PERÚ</h2>
       <div class="grid-juegos">
@@ -658,7 +624,6 @@
       </div>
     </section>
 
-    <!-- 3. REGIONES DE FREE FIRE -->
     <section id="panel-regiones-ff" class="panel-regiones-ff">
       <h2 class="titulo-seccion">3. Elige la región de Free Fire</h2>
       <div class="grid-regiones-ff">
@@ -674,13 +639,11 @@
       </div>
     </section>
 
-    <!-- 4. PAQUETES Y PRECIOS -->
     <section id="panel-paquetes" class="panel-paquetes">
       <h3 id="titulo-paquetes" class="titulo-paquetes">Paquetes disponibles</h3>
       <div id="grid-paquetes" class="grid-paquetes"></div>
     </section>
 
-    <!-- 5. ZONA DE PEDIDO -->
     <section id="zona-comprar" class="zona-comprar">
       <div id="resumen-seleccion" class="resumen-seleccion"></div>
 
@@ -698,13 +661,9 @@
       <div class="caja-paso-pedido">
         <span class="caja-label">2) Consultar disponibilidad:</span>
         <button id="btn-consultar-linea" type="button" class="btn-linea" onclick="consultarDisponibilidad()">Consultar disponibilidad</button>
-        <div id="barra-cargando" class="barra-cargando-wrap">
-          <div class="barra-cargando-fill"></div>
-        </div>
-        <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.</div>
+        <div id="estado-linea" class="estado-linea">Pulsa "Consultar disponibilidad" para enviar tu aviso a RedFox.</div>
       </div>
 
-      <!-- QR + RESUMEN DEL PEDIDO (SE MUESTRA SOLO AL CONFIRMAR "SÍ, DISPONIBLE") -->
       <div id="panel-aprobado" class="panel-aprobado oculto">
         <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR Lemon — PERÚ</div>
         <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
@@ -727,7 +686,6 @@
 
   </main>
 
-  <!-- PIE DE PAGINA -->
   <footer class="footer-redfox">
     <div class="footer-contenedor">
       <div class="footer-col">
@@ -809,7 +767,6 @@
   let regionActual = "";
   let paqueteIndice = -1;
   let disponibilidadConfirmada = false;
-  let intervaloConsulta = null;
 
   function bajarHaciaElemento(el) {
     if (!el) return;
@@ -881,27 +838,20 @@
   }
 
   function resetearEstadoConsulta() {
-    if (intervaloConsulta) {
-      clearInterval(intervaloConsulta);
-      intervaloConsulta = null;
-    }
     disponibilidadConfirmada = false;
-    const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
     const panelAprobado = document.getElementById("panel-aprobado");
     const btn = document.getElementById("btn-consultar-linea");
 
-    barra.classList.remove("activa");
     btnWsCaptura.classList.add("oculto");
     panelAprobado.classList.add("oculto");
     btn.disabled = false;
-    estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
+    estado.textContent = 'Pulsa "Consultar disponibilidad" para enviar tu aviso a RedFox.';
   }
 
   async function consultarDisponibilidad() {
     const btn = document.getElementById("btn-consultar-linea");
-    const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
     const btnWsCaptura = document.getElementById("btn-comprar-ws");
     const panelAprobado = document.getElementById("panel-aprobado");
@@ -911,20 +861,11 @@
     const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
     const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
 
-    if (intervaloConsulta) {
-      clearInterval(intervaloConsulta);
-      intervaloConsulta = null;
-    }
-
-    disponibilidadConfirmada = false;
     btn.disabled = true;
-    barra.classList.add("activa");
-    btnWsCaptura.classList.add("oculto");
-    panelAprobado.classList.add("oculto");
-    estado.textContent = "Enviando alerta a RedFox... Espera un momento.";
+    estado.textContent = "Enviando aviso a RedFox...";
 
     try {
-      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/solicitar`, {
+      await fetch(`${ENDPOINT_CONSULTA_LINEA}/solicitar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -934,57 +875,17 @@
           player_id: idVal
         })
       });
-      const data = await res.json();
-      const reqId = data.reqId;
-      const messageId = data.messageId || "";
 
-      let intentos = 0;
-      intervaloConsulta = setInterval(async () => {
-        intentos++;
-        if (intentos > 15) {
-          clearInterval(intervaloConsulta);
-          intervaloConsulta = null;
-          barra.classList.remove("activa");
-          btn.disabled = false;
-          disponibilidadConfirmada = false;
-          btnWsCaptura.classList.add("oculto");
-          panelAprobado.classList.add("oculto");
-          estado.textContent = "⏳ Tiempo agotado: no hubo respuesta a tiempo. Vuelve a consultar o usa WhatsApp Directo.";
-          return;
-        }
-
-        try {
-          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${reqId}&msg=${messageId}`);
-          const dataEstado = await resEstado.json();
-
-          if (dataEstado.estado === "aprobado") {
-            clearInterval(intervaloConsulta);
-            intervaloConsulta = null;
-            barra.classList.remove("activa");
-            btn.disabled = false;
-            disponibilidadConfirmada = true;
-            actualizarPanelAprobado();
-            btnWsCaptura.classList.remove("oculto");
-            actualizarEnlaceWhatsApp();
-            estado.textContent = "✅ Confirmado por RedFox: escanea el QR, revisa el resumen de tu pedido y envía tu captura por WhatsApp.";
-            bajarHaciaElemento(panelAprobado);
-          } else if (dataEstado.estado === "rechazado") {
-            clearInterval(intervaloConsulta);
-            intervaloConsulta = null;
-            barra.classList.remove("activa");
-            btn.disabled = false;
-            disponibilidadConfirmada = false;
-            btnWsCaptura.classList.add("oculto");
-            panelAprobado.classList.add("oculto");
-            estado.textContent = "❌ Confirmado por RedFox: no disponible en este momento.";
-          }
-        } catch (errConsulta) {}
-      }, 2000);
-
-    } catch (e) {
-      barra.classList.remove("activa");
+      disponibilidadConfirmada = true;
+      actualizarPanelAprobado();
+      btnWsCaptura.classList.remove("oculto");
+      actualizarEnlaceWhatsApp();
       btn.disabled = false;
-      estado.textContent = "Error al conectar con el sistema de alertas.";
+      estado.textContent = "✅ Aviso enviado a RedFox. Escanea el QR, revisa el resumen y envía tu captura por WhatsApp.";
+      bajarHaciaElemento(panelAprobado);
+    } catch (e) {
+      btn.disabled = false;
+      estado.textContent = "Error al enviar el aviso. Intenta de nuevo o usa WhatsApp Directo.";
     }
   }
 
