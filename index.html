@@ -864,46 +864,99 @@
 
   const catalogoPaquetes = {
     arena_breakout: [
-      { nombre: "60 Bonds", peru: "S/ 5.00", bolivia: "Bs 10.00" },
-      { nombre: "310 Bonds", peru: "S/ 23.00", bolivia: "Bs 46.00" },
-      { nombre: "630 Bonds", peru: "S/ 45.00", bolivia: "Bs 90.00" },
-      { nombre: "1320 Bonds", peru: "S/ 92.00", bolivia: "Bs 184.00" }
+      { nombre: "60 Bonos", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+      { nombre: "335 Bonos", peru: "S/ 17.00", bolivia: "Bs 34.00" },
+      { nombre: "675 Bonos", peru: "S/ 33.00", bolivia: "Bs 66.00" },
+      { nombre: "1690 Bonos", peru: "S/ 80.00", bolivia: "Bs 160.00" },
+      { nombre: "3400 Bonos", peru: "S/ 158.00", bolivia: "Bs 316.00" },
+      { nombre: "6820 Bonos", peru: "S/ 305.00", bolivia: "Bs 610.00" },
+      { nombre: "P. Principiante", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+      { nombre: "P. Batalla Avanzado", peru: "S/ 4.00", bolivia: "Bs 8.00" },
+      { nombre: "P. Batalla Premium", peru: "S/ 16.00", bolivia: "Bs 32.00" },
+      { nombre: "P. Batalla Premium Trimestral", peru: "S/ 43.00", bolivia: "Bs 86.00" }
     ],
     blood_strike: [
-      { nombre: "100 Oro", peru: "S/ 4.00", bolivia: "Bs 8.00" },
-      { nombre: "320 Oro", peru: "S/ 12.00", bolivia: "Bs 24.00" },
-      { nombre: "540 Oro", peru: "S/ 20.00", bolivia: "Bs 40.00" },
-      { nombre: "1100 Oro", peru: "S/ 39.00", bolivia: "Bs 78.00" }
+      { nombre: "105 Oro", peru: "S/ 3.20", bolivia: "Bs 6.40" },
+      { nombre: "320 Oro", peru: "S/ 9.00", bolivia: "Bs 18.00" },
+      { nombre: "540 Oro", peru: "S/ 15.00", bolivia: "Bs 30.00" },
+      { nombre: "1100 Oro", peru: "S/ 29.00", bolivia: "Bs 58.00" },
+      { nombre: "2260 Oro", peru: "S/ 57.00", bolivia: "Bs 114.00" },
+      { nombre: "5800 Oro", peru: "S/ 141.00", bolivia: "Bs 282.00" },
+      { nombre: "Pase de Nivel", peru: "S/ 7.00", bolivia: "Bs 14.00" },
+      { nombre: "Pase Elite", peru: "S/ 13.00", bolivia: "Bs 26.00" },
+      { nombre: "Pase Premium", peru: "S/ 29.00", bolivia: "Bs 58.00" }
     ],
-    free_fire: [
-      { nombre: "100 + 10 Diamantes", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "310 + 31 Diamantes", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "520 + 52 Diamantes", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "1060 + 106 Diamantes", peru: "S/ 42.00", bolivia: "Bs 84.00" }
-    ],
+    free_fire: {
+      Latam: [
+        { nombre: "110 Diamantes", peru: "S/ 3.00", bolivia: "Bs 6.00" },
+        { nombre: "341 Diamantes", peru: "S/ 8.50", bolivia: "Bs 17.00" },
+        { nombre: "572 Diamantes", peru: "S/ 13.50", bolivia: "Bs 27.00" },
+        { nombre: "1166 Diamantes", peru: "S/ 26.00", bolivia: "Bs 52.00" },
+        { nombre: "2398 Diamantes", peru: "S/ 51.00", bolivia: "Bs 102.00" },
+        { nombre: "6160 Diamantes", peru: "S/ 128.00", bolivia: "Bs 256.00" },
+        { nombre: "Tarjeta Semanal", peru: "S/ 7.00", bolivia: "Bs 14.00" },
+        { nombre: "Tarjeta Mensual", peru: "S/ 28.00", bolivia: "Bs 56.00" },
+        { nombre: "Pase Booyah", peru: "S/ 8.50", bolivia: "Bs 17.00" }
+      ],
+      Brasil: [
+        { nombre: "110 Diamantes", peru: "S/ 3.00", bolivia: "Bs 6.00" },
+        { nombre: "341 Diamantes", peru: "S/ 9.00", bolivia: "Bs 18.00" },
+        { nombre: "572 Diamantes", peru: "S/ 14.00", bolivia: "Bs 28.00" },
+        { nombre: "1166 Diamantes", peru: "S/ 28.00", bolivia: "Bs 56.00" },
+        { nombre: "2398 Diamantes", peru: "S/ 54.00", bolivia: "Bs 108.00" },
+        { nombre: "6160 Diamantes", peru: "S/ 130.00", bolivia: "Bs 260.00" },
+        { nombre: "Tarjeta Semanal", peru: "S/ 7.50", bolivia: "Bs 15.00" },
+        { nombre: "Tarjeta Mensual", peru: "S/ 32.00", bolivia: "Bs 64.00" },
+        { nombre: "Pase Booyah", peru: "S/ 8.00", bolivia: "Bs 16.00" },
+        { nombre: "Pase Booyah Plus", peru: "S/ 20.00", bolivia: "Bs 40.00" }
+      ],
+      Indonesia: [
+        { nombre: "100 Diamantes", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+        { nombre: "355 Diamantes", peru: "S/ 11.00", bolivia: "Bs 22.00" },
+        { nombre: "720 Diamantes", peru: "S/ 21.00", bolivia: "Bs 42.00" },
+        { nombre: "1450 Diamantes", peru: "S/ 42.00", bolivia: "Bs 84.00" },
+        { nombre: "2180 Diamantes", peru: "S/ 62.00", bolivia: "Bs 124.00" },
+        { nombre: "3640 Diamantes", peru: "S/ 102.00", bolivia: "Bs 204.00" },
+        { nombre: "5820 Diamantes", peru: "S/ 162.00", bolivia: "Bs 324.00" },
+        { nombre: "Membresía Semanal", peru: "S/ 8.00", bolivia: "Bs 16.00" },
+        { nombre: "Membresía Mensual", peru: "S/ 21.00", bolivia: "Bs 42.00" }
+      ]
+    },
     genshin_impact: [
-      { nombre: "60 Cristales Génesis", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "300 + 30 Cristales", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "Bendición Lunar", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "980 + 110 Cristales", peru: "S/ 64.00", bolivia: "Bs 128.00" }
+      { nombre: "60 Cristales", peru: "S/ 4.00", bolivia: "Bs 8.00" },
+      { nombre: "330 Cristales", peru: "S/ 19.00", bolivia: "Bs 38.00" },
+      { nombre: "1090 Cristales", peru: "S/ 57.00", bolivia: "Bs 114.00" },
+      { nombre: "2240 Cristales", peru: "S/ 112.00", bolivia: "Bs 224.00" },
+      { nombre: "3880 Cristales", peru: "S/ 190.00", bolivia: "Bs 380.00" },
+      { nombre: "8080 Cristales", peru: "S/ 370.00", bolivia: "Bs 740.00" },
+      { nombre: "Bendición Lunar", peru: "S/ 19.00", bolivia: "Bs 38.00" }
     ],
     honor_of_kings: [
-      { nombre: "80 Tokens", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "240 Tokens", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "400 Tokens", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "800 Tokens", peru: "S/ 42.00", bolivia: "Bs 84.00" }
+      { nombre: "80 Fichas", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+      { nombre: "240 Fichas", peru: "S/ 11.00", bolivia: "Bs 22.00" },
+      { nombre: "400 Fichas", peru: "S/ 18.00", bolivia: "Bs 36.00" },
+      { nombre: "560 Fichas", peru: "S/ 25.00", bolivia: "Bs 50.00" },
+      { nombre: "830 Fichas", peru: "S/ 35.00", bolivia: "Bs 70.00" },
+      { nombre: "1245 Fichas", peru: "S/ 52.00", bolivia: "Bs 104.00" },
+      { nombre: "2508 Fichas", peru: "S/ 101.00", bolivia: "Bs 202.00" },
+      { nombre: "4180 Fichas", peru: "S/ 168.00", bolivia: "Bs 336.00" },
+      { nombre: "Pase Semanal", peru: "S/ 4.00", bolivia: "Bs 8.00" },
+      { nombre: "Pase Semanal Plus", peru: "S/ 12.00", bolivia: "Bs 24.00" }
     ],
     pubg_mobile: [
-      { nombre: "60 UC", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "325 UC", peru: "S/ 21.50", bolivia: "Bs 43.00" },
-      { nombre: "660 UC", peru: "S/ 42.00", bolivia: "Bs 84.00" },
-      { nombre: "1800 UC", peru: "S/ 105.00", bolivia: "Bs 210.00" }
+      { nombre: "60 UC", peru: "S/ 4.00", bolivia: "Bs 8.00" },
+      { nombre: "325 UC", peru: "S/ 18.00", bolivia: "Bs 36.00" },
+      { nombre: "660 UC", peru: "S/ 35.00", bolivia: "Bs 70.00" },
+      { nombre: "1800 UC", peru: "S/ 85.00", bolivia: "Bs 170.00" },
+      { nombre: "3850 UC", peru: "S/ 168.00", bolivia: "Bs 336.00" }
     ],
     wuthering_waves: [
-      { nombre: "60 Lunites", peru: "S/ 4.50", bolivia: "Bs 9.00" },
-      { nombre: "300 + 30 Lunites", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "Suscripción Lunite", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-      { nombre: "980 + 110 Lunites", peru: "S/ 64.00", bolivia: "Bs 128.00" }
+      { nombre: "60 Lunitas", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+      { nombre: "330 Lunitas", peru: "S/ 17.00", bolivia: "Bs 34.00" },
+      { nombre: "1090 Lunitas", peru: "S/ 50.00", bolivia: "Bs 100.00" },
+      { nombre: "2240 Lunitas", peru: "S/ 98.00", bolivia: "Bs 196.00" },
+      { nombre: "3880 Lunitas", peru: "S/ 165.00", bolivia: "Bs 330.00" },
+      { nombre: "Suscripción Lunita", peru: "S/ 17.00", bolivia: "Bs 34.00" }
     ]
   };
 
@@ -940,13 +993,21 @@
     }
   }
 
+  function obtenerListaPaquetesActual() {
+    if (!juegoId) return [];
+    if (esJuegoFF) {
+      return (catalogoPaquetes.free_fire && catalogoPaquetes.free_fire[regionActual]) || [];
+    }
+    return catalogoPaquetes[juegoId] || [];
+  }
+
   function obtenerPlayerId() {
     const input = document.getElementById("input-player-id");
     return input ? input.value.trim() : "";
   }
 
   function obtenerItemSeleccionado() {
-    const lista = catalogoPaquetes[juegoId] || [];
+    const lista = obtenerListaPaquetesActual();
     return lista[paqueteIndice] || null;
   }
 
@@ -1291,7 +1352,7 @@
       return;
     }
 
-    const lista = catalogoPaquetes[juegoId] || [];
+    const lista = obtenerListaPaquetesActual();
     const subRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
     titulo.textContent = `Paquetes — ${juegoNombre}${subRegion} (${paisNombre})`;
 
