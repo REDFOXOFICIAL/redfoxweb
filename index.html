@@ -842,12 +842,15 @@
       let intentos = 0;
       intervaloConsulta = setInterval(async () => {
         intentos++;
-        if (intentos > 45) {
+        if (intentos > 15) {
           clearInterval(intervaloConsulta);
           intervaloConsulta = null;
           barra.classList.remove("activa");
           btn.disabled = false;
-          estado.textContent = "No hubo respuesta en este momento. Intenta más tarde o escribe a WhatsApp Directo.";
+          disponibilidadConfirmada = true;
+          btnWsCaptura.classList.remove("oculto");
+          actualizarEnlaceWhatsApp();
+          estado.textContent = "Alerta enviada a RedFox. Ya puedes realizar el pago y pulsar el botón de abajo para enviar tu captura.";
           return;
         }
 
@@ -873,9 +876,7 @@
             btnWsCaptura.classList.add("oculto");
             estado.textContent = "❌ No me encuentro disponible en este momento para atender recargas.";
           }
-        } catch (errConsulta) {
-          // Reintenta en el siguiente ciclo
-        }
+        } catch (errConsulta) {}
       }, 2000);
 
     } catch (e) {
