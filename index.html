@@ -706,7 +706,7 @@
 
       <!-- QR + RESUMEN DEL PEDIDO (SE MUESTRA SOLO AL CONFIRMAR "SÍ, DISPONIBLE") -->
       <div id="panel-aprobado" class="panel-aprobado oculto">
-        <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR de Pago — PERÚ</div>
+        <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR Lemon — PERÚ</div>
         <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
         <div id="resumen-pedido-detalle" class="resumen-pedido-detalle"></div>
       </div>
@@ -936,6 +936,7 @@
       });
       const data = await res.json();
       const reqId = data.reqId;
+      const messageId = data.messageId || "";
 
       let intentos = 0;
       intervaloConsulta = setInterval(async () => {
@@ -953,7 +954,7 @@
         }
 
         try {
-          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${reqId}`);
+          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${reqId}&msg=${messageId}`);
           const dataEstado = await resEstado.json();
 
           if (dataEstado.estado === "aprobado") {
