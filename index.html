@@ -926,6 +926,13 @@
       const data = await res.json();
       const reqId = data.reqId;
 
+      if (!reqId) {
+        barra.classList.remove("activa");
+        btn.disabled = false;
+        estado.textContent = "No se generó el código de consulta. Revisa el Worker en Cloudflare.";
+        return;
+      }
+
       let intentos = 0;
       intervaloConsulta = setInterval(async () => {
         intentos++;
@@ -942,7 +949,9 @@
         }
 
         try {
-          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${reqId}`);
+          const resEstado = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(reqId)}&_t=${Date.now()}`, {
+            cache: "no-store"
+          });
           const dataEstado = await resEstado.json();
 
           if (dataEstado.estado === "aprobado") {
