@@ -49,18 +49,13 @@
     gap: 12px;
   }
 
-  .marca-insignia {
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-    background-color: #9b15c2;
+  .marca-logo-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    object-fit: cover;
     border: 2px solid #e4bef2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 17px;
-    color: #f6e4ff;
+    background-color: #2d0238;
     flex-shrink: 0;
   }
 
@@ -443,6 +438,17 @@
     text-transform: uppercase;
   }
 
+  .aviso-monto-exacto {
+    background-color: #fff3cd;
+    border: 1.5px solid #d39e00;
+    color: #4a3200;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
   .qr-aprobado-img {
     max-width: 240px;
     width: 100%;
@@ -464,12 +470,96 @@
     color: #2d0238;
     text-align: left;
     line-height: 1.55;
+    margin-bottom: 12px;
+  }
+
+  .caja-subir-captura {
+    background-color: #56066b;
+    border: 1.5px solid #c75ce6;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: left;
+    color: #f6e4ff;
+  }
+
+  .input-archivo-captura {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #e4bef2;
+    background-color: #2d0238;
+    color: #f6e4ff;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+
+  .btn-subir-captura {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 2px solid #f0d2fc;
+    background-color: #c75ce6;
+    color: #260330;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+
+  .btn-subir-captura:hover:not(:disabled) {
+    transform: scale(1.015);
+    background-color: #d97ef2;
+  }
+
+  .btn-subir-captura:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .estado-pago-cliente {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  .estado-pago-proceso {
+    background-color: #dcfce7;
+    border: 1.5px solid #15803d;
+    color: #14532d;
+  }
+
+  .estado-pago-rechazado {
+    background-color: #fee2e2;
+    border: 1.5px solid #b91c1c;
+    color: #7f1d1d;
+  }
+
+  .estado-pago-espera {
+    background-color: #f6e4ff;
+    border: 1.5px solid #c75ce6;
+    color: #2d0238;
+  }
+
+  .btn-ws-auxiliar {
+    display: inline-block;
+    margin-top: 8px;
+    text-decoration: none;
+    background-color: #5e0775;
+    border: 1.5px solid #f0d2fc;
+    color: #f6e4ff;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 8px;
   }
 
   .pagos-box {
     border-top: 1px solid rgba(240, 210, 252, 0.35);
     padding-top: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
 
   .pagos-titulo {
@@ -496,26 +586,6 @@
     background: #e8cef2;
     padding: 4px;
     display: block;
-  }
-
-  .btn-comprar-ws {
-    display: block;
-    width: 100%;
-    text-decoration: none;
-    background-color: #c75ce6;
-    border: 2px solid #f0d2fc;
-    color: #260330;
-    font-size: 14.5px;
-    font-weight: 900;
-    padding: 13px 16px;
-    border-radius: 10px;
-    letter-spacing: 0.4px;
-    transition: transform 0.15s ease, background-color 0.2s ease;
-  }
-
-  .btn-comprar-ws:hover {
-    transform: scale(1.015);
-    background-color: #d97ef2;
   }
 
   .oculto {
@@ -605,7 +675,11 @@
   <header class="header-redfox">
     <div class="header-contenedor">
       <div class="marca-bloque">
-        <div class="marca-insignia">RF</div>
+        <img
+          src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true"
+          alt="Logo RedFox"
+          class="marca-logo-img"
+        >
         <div class="marca-textos">
           <h1>REDFOX</h1>
           <p>Recargas digitales rápidas y seguras solo con tu ID</p>
@@ -682,7 +756,7 @@
           id="input-player-id"
           class="input-player-id"
           placeholder="Ej: 123456789"
-          oninput="actualizarEnlaceWhatsApp()"
+          oninput="actualizarResumenSeleccion()"
         >
       </div>
 
@@ -697,11 +771,43 @@
 
       <div id="panel-aprobado" class="panel-aprobado oculto">
         <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR DALE — PERÚ</div>
+        <div class="aviso-monto-exacto">
+          ⚠️ Para evitar errores o demoras, envía el <strong>MONTO EXACTO</strong> del paquete indicado.
+        </div>
         <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
         <div id="resumen-pedido-detalle" class="resumen-pedido-detalle"></div>
+
+        <div class="caja-subir-captura">
+          <label for="input-captura-pago" class="caja-label">3) Subir imagen de la captura de pago:</label>
+          <input
+            type="file"
+            id="input-captura-pago"
+            class="input-archivo-captura"
+            accept="image/*"
+          >
+          <button
+            id="btn-subir-captura"
+            type="button"
+            class="btn-subir-captura"
+            onclick="enviarCapturaPago()"
+          >
+            ENVIAR CAPTURA DE PAGO
+          </button>
+
+          <div id="estado-pago-cliente" class="estado-pago-cliente oculto"></div>
+          <a
+            id="btn-ws-soporte"
+            href="https://wa.me/51929570403"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ws-auxiliar oculto"
+          >
+            Comunicarse por WhatsApp
+          </a>
+        </div>
       </div>
 
-      <div class="pagos-box">
+      <div id="pagos-box" class="pagos-box">
         <div class="pagos-titulo">Medios de pago disponibles</div>
         <div class="pagos-logos">
           <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
@@ -709,10 +815,6 @@
           <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR" class="oculto">
         </div>
       </div>
-
-      <a id="btn-comprar-ws" href="#" target="_blank" rel="noopener noreferrer" class="btn-comprar-ws oculto">
-        3) IR A WHATSAPP Y ENVIAR CAPTURA
-      </a>
     </section>
 
   </main>
@@ -797,8 +899,10 @@
   let esJuegoFF = false;
   let regionActual = "";
   let paqueteIndice = -1;
+  let reqIdActual = "";
   let disponibilidadConfirmada = false;
   let intervaloConsulta = null;
+  let intervaloPago = null;
 
   function bajarHaciaElemento(el) {
     if (!el) return;
@@ -831,16 +935,40 @@
     return lista[paqueteIndice] || null;
   }
 
+  function actualizarEnlaceWsSoporte() {
+    const btnWs = document.getElementById("btn-ws-soporte");
+    const item = obtenerItemSeleccionado();
+    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "";
+    const paqueteNombre = item ? item.nombre : "";
+    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const idVal = obtenerPlayerId() || "Por indicar";
+
+    const texto = [
+      "Hola RedFox, tengo una consulta sobre mi pago:",
+      `País: ${paisNombre}`,
+      `Juego: ${juegoNombre}${textoRegion}`,
+      `Paquete: ${paqueteNombre} (${precio})`,
+      `ID: ${idVal}`
+    ].join("\n");
+
+    btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
+  }
+
   function actualizarPanelAprobado() {
     const panelAprobado = document.getElementById("panel-aprobado");
+    const pagosBox = document.getElementById("pagos-box");
     const tituloQr = document.getElementById("titulo-qr-aprobado");
     const imgQrAprobado = document.getElementById("img-qr-aprobado");
     const detalle = document.getElementById("resumen-pedido-detalle");
 
     if (!disponibilidadConfirmada) {
       panelAprobado.classList.add("oculto");
+      pagosBox.classList.remove("oculto");
       return;
     }
+
+    // Oculta los iconos pequeños de Yape, Plin y QR simple cuando ya se muestra el QR y el resumen
+    pagosBox.classList.add("oculto");
 
     const item = obtenerItemSeleccionado();
     const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
@@ -866,6 +994,7 @@
       `<strong>ID del jugador:</strong> ${idVal}`
     ].join("<br>");
 
+    actualizarEnlaceWsSoporte();
     panelAprobado.classList.remove("oculto");
   }
 
@@ -874,26 +1003,41 @@
       clearInterval(intervaloConsulta);
       intervaloConsulta = null;
     }
+    if (intervaloPago) {
+      clearInterval(intervaloPago);
+      intervaloPago = null;
+    }
+
+    reqIdActual = "";
     disponibilidadConfirmada = false;
+
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
-    const btnWsCaptura = document.getElementById("btn-comprar-ws");
     const panelAprobado = document.getElementById("panel-aprobado");
+    const pagosBox = document.getElementById("pagos-box");
     const btn = document.getElementById("btn-consultar-linea");
+    const estadoPago = document.getElementById("estado-pago-cliente");
+    const btnWs = document.getElementById("btn-ws-soporte");
+    const inputArchivo = document.getElementById("input-captura-pago");
 
     barra.classList.remove("activa");
-    btnWsCaptura.classList.add("oculto");
     panelAprobado.classList.add("oculto");
+    pagosBox.classList.remove("oculto");
     btn.disabled = false;
     estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
+
+    estadoPago.className = "estado-pago-cliente oculto";
+    estadoPago.textContent = "";
+    btnWs.classList.add("oculto");
+    if (inputArchivo) inputArchivo.value = "";
   }
 
   async function consultarDisponibilidad() {
     const btn = document.getElementById("btn-consultar-linea");
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
-    const btnWsCaptura = document.getElementById("btn-comprar-ws");
     const panelAprobado = document.getElementById("panel-aprobado");
+    const pagosBox = document.getElementById("pagos-box");
 
     const idVal = obtenerPlayerId() || "Sin ID aún";
     const item = obtenerItemSeleccionado();
@@ -904,12 +1048,17 @@
       clearInterval(intervaloConsulta);
       intervaloConsulta = null;
     }
+    if (intervaloPago) {
+      clearInterval(intervaloPago);
+      intervaloPago = null;
+    }
 
+    reqIdActual = "";
     disponibilidadConfirmada = false;
     btn.disabled = true;
     barra.classList.add("activa");
-    btnWsCaptura.classList.add("oculto");
     panelAprobado.classList.add("oculto");
+    pagosBox.classList.remove("oculto");
     estado.textContent = "Enviando alerta a RedFox... Espera un momento.";
 
     try {
@@ -933,6 +1082,8 @@
         return;
       }
 
+      reqIdActual = reqId;
+
       let intentos = 0;
       intervaloConsulta = setInterval(async () => {
         intentos++;
@@ -942,8 +1093,8 @@
           barra.classList.remove("activa");
           btn.disabled = false;
           disponibilidadConfirmada = false;
-          btnWsCaptura.classList.add("oculto");
           panelAprobado.classList.add("oculto");
+          pagosBox.classList.remove("oculto");
           estado.textContent = "⏳ Tiempo agotado: no hubo respuesta a tiempo. Vuelve a consultar o usa WhatsApp Directo.";
           return;
         }
@@ -961,9 +1112,7 @@
             btn.disabled = false;
             disponibilidadConfirmada = true;
             actualizarPanelAprobado();
-            btnWsCaptura.classList.remove("oculto");
-            actualizarEnlaceWhatsApp();
-            estado.textContent = "✅ Confirmado por RedFox: escanea el QR, revisa el resumen y envía tu captura por WhatsApp.";
+            estado.textContent = "✅ Confirmado por RedFox: envía el monto exacto y sube tu captura aquí abajo.";
             bajarHaciaElemento(panelAprobado);
           } else if (dataEstado.estado === "rechazado") {
             clearInterval(intervaloConsulta);
@@ -971,8 +1120,8 @@
             barra.classList.remove("activa");
             btn.disabled = false;
             disponibilidadConfirmada = false;
-            btnWsCaptura.classList.add("oculto");
             panelAprobado.classList.add("oculto");
+            pagosBox.classList.remove("oculto");
             estado.textContent = "❌ Confirmado por RedFox: no disponible en este momento.";
           }
         } catch (errConsulta) {}
@@ -985,10 +1134,111 @@
     }
   }
 
-  function actualizarEnlaceWhatsApp() {
+  async function enviarCapturaPago() {
+    const inputArchivo = document.getElementById("input-captura-pago");
+    const btnSubir = document.getElementById("btn-subir-captura");
+    const estadoPago = document.getElementById("estado-pago-cliente");
+    const btnWs = document.getElementById("btn-ws-soporte");
+
+    if (!inputArchivo || !inputArchivo.files || inputArchivo.files.length === 0) {
+      estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
+      estadoPago.textContent = "Selecciona primero la imagen de tu captura de pago.";
+      return;
+    }
+
+    const archivo = inputArchivo.files[0];
+    const item = obtenerItemSeleccionado();
+    const monto = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
+    const paqueteNombre = item ? item.nombre : "-";
+    const regionTxt = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const idVal = obtenerPlayerId() || "Por indicar";
+    const idConsulta = reqIdActual || Math.random().toString(36).substring(2, 9).toUpperCase();
+
+    if (intervaloPago) {
+      clearInterval(intervaloPago);
+      intervaloPago = null;
+    }
+
+    btnSubir.disabled = true;
+    btnWs.classList.add("oculto");
+    estadoPago.className = "estado-pago-cliente estado-pago-espera";
+    estadoPago.textContent = "Enviando captura a RedFox... Espera un momento.";
+
+    try {
+      const formData = new FormData();
+      formData.append("captura", archivo);
+      formData.append("reqId", idConsulta);
+      formData.append("pais", paisNombre);
+      formData.append("juego", `${juegoNombre}${regionTxt}`);
+      formData.append("paquete", paqueteNombre);
+      formData.append("monto", monto);
+      formData.append("player_id", idVal);
+
+      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/enviar-captura`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+
+      if (!data.ok || !data.pagoId) {
+        btnSubir.disabled = false;
+        estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
+        estadoPago.textContent = "No se pudo enviar la captura. Intenta de nuevo o comunícate por WhatsApp.";
+        btnWs.classList.remove("oculto");
+        return;
+      }
+
+      estadoPago.textContent = "Captura enviada. Esperando verificación de RedFox...";
+
+      let intentosPago = 0;
+      intervaloPago = setInterval(async () => {
+        intentosPago++;
+        if (intentosPago > 120) {
+          clearInterval(intervaloPago);
+          intervaloPago = null;
+          btnSubir.disabled = false;
+          estadoPago.className = "estado-pago-cliente estado-pago-espera";
+          estadoPago.textContent = "La verificación está demorando más de lo habitual. Puedes comunicarte por WhatsApp.";
+          btnWs.classList.remove("oculto");
+          return;
+        }
+
+        try {
+          const resEstadoPago = await fetch(
+            `${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(data.pagoId)}&_t=${Date.now()}`,
+            { cache: "no-store" }
+          );
+          const dataEstadoPago = await resEstadoPago.json();
+
+          if (dataEstadoPago.estado === "pago_aprobado") {
+            clearInterval(intervaloPago);
+            intervaloPago = null;
+            btnSubir.disabled = false;
+            btnWs.classList.add("oculto");
+            estadoPago.className = "estado-pago-cliente estado-pago-proceso";
+            estadoPago.textContent = "✅ Recarga en proceso: tu pago fue verificado por RedFox.";
+          } else if (dataEstadoPago.estado === "monto_incorrecto") {
+            clearInterval(intervaloPago);
+            intervaloPago = null;
+            btnSubir.disabled = false;
+            estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
+            estadoPago.textContent = "⚠️ El pago no se envió completo o el monto no coincide. Puedes volver a subir la diferencia o comunicarte por WhatsApp.";
+            btnWs.classList.remove("oculto");
+          }
+        } catch (errPago) {}
+      }, 1000);
+
+    } catch (err) {
+      btnSubir.disabled = false;
+      estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
+      estadoPago.textContent = "Error al subir la captura. Intenta nuevamente.";
+      btnWs.classList.remove("oculto");
+    }
+  }
+
+  function actualizarResumenSeleccion() {
     const zona = document.getElementById("zona-comprar");
     const resumen = document.getElementById("resumen-seleccion");
-    const btnWsCaptura = document.getElementById("btn-comprar-ws");
 
     if (!juegoId || (esJuegoFF && !regionActual) || paqueteIndice < 0) {
       zona.classList.remove("visible");
@@ -1003,27 +1253,12 @@
 
     const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
     const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
-    const idVal = obtenerPlayerId() || "Por indicar";
 
     resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
-
-    const lineasMensaje = [
-      "Hola RedFox, quiero hacer una recarga:",
-      `País: ${paisNombre}`,
-      `Juego: ${juegoNombre}${textoRegion}`,
-      `Paquete: ${item.nombre} - ${precio}`,
-      `ID: ${idVal}`,
-      "Adjunto captura de pago."
-    ];
-
-    btnWsCaptura.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(lineasMensaje.join("\n"))}`;
     zona.classList.add("visible");
 
     if (disponibilidadConfirmada) {
-      btnWsCaptura.classList.remove("oculto");
       actualizarPanelAprobado();
-    } else {
-      btnWsCaptura.classList.add("oculto");
     }
   }
 
@@ -1066,7 +1301,7 @@
     resetearEstadoConsulta();
     actualizarPagosPorPais();
     renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
+    actualizarResumenSeleccion();
   }
 
   function elegirJuego(id, nombre, esFF, tarjeta) {
@@ -1091,7 +1326,7 @@
 
     resetearEstadoConsulta();
     renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
+    actualizarResumenSeleccion();
 
     if (esJuegoFF) {
       bajarHaciaElemento(panelFF);
@@ -1109,7 +1344,7 @@
 
     resetearEstadoConsulta();
     renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
+    actualizarResumenSeleccion();
     bajarHaciaElemento(document.getElementById("panel-paquetes"));
   }
 
@@ -1117,7 +1352,7 @@
     paqueteIndice = idx;
     resetearEstadoConsulta();
     renderizarPaquetes();
-    actualizarEnlaceWhatsApp();
+    actualizarResumenSeleccion();
     bajarHaciaElemento(document.getElementById("zona-comprar"));
   }
 
