@@ -628,6 +628,58 @@
     }
   }
 
+  /* CONSTANCIA SIMPLE DE RECARGA */
+  .constancia-recarga {
+    margin-top: 12px;
+    background-color: #ffffff;
+    border: 2px solid #15803d;
+    border-radius: 10px;
+    padding: 12px;
+    color: #1f0526;
+    text-align: left;
+  }
+
+  .constancia-titulo {
+    font-size: 13px;
+    font-weight: 900;
+    color: #14532d;
+    text-transform: uppercase;
+    border-bottom: 1px dashed #86efac;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .constancia-cuerpo {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+
+  .constancia-acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-constancia-sec {
+    flex: 1;
+    min-width: 140px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #4c055e;
+    background-color: #ead7f2;
+    color: #2d0238;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-constancia-sec:hover {
+    background-color: #d7b2e8;
+  }
+
   .btn-ws-auxiliar {
     display: inline-block;
     margin-top: 8px;
@@ -639,6 +691,44 @@
     font-weight: 800;
     padding: 8px 12px;
     border-radius: 8px;
+  }
+
+  /* BARRA DE REGISTRO EXCEL */
+  .caja-excel-registro {
+    margin-top: 12px;
+    background-color: #3a0347;
+    border: 1px solid #c75ce6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: #f6e4ff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .excel-botones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-excel {
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1px solid #e4bef2;
+    background-color: #7a0b97;
+    color: #f6e4ff;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-excel:hover {
+    background-color: #9b15c2;
   }
 
   .pagos-box {
@@ -893,6 +983,15 @@
           </button>
 
           <div id="estado-pago-cliente" class="estado-pago-cliente oculto"></div>
+
+          <div id="constancia-recarga" class="constancia-recarga oculto">
+            <div class="constancia-titulo">CONSTANCIA DE RECARGA — REDFOX</div>
+            <div id="constancia-cuerpo" class="constancia-cuerpo"></div>
+            <div class="constancia-acciones">
+              <button type="button" class="btn-constancia-sec" onclick="copiarConstancia()">Copiar constancia</button>
+            </div>
+          </div>
+
           <a
             id="btn-ws-soporte"
             href="https://wa.me/51929570403"
@@ -911,6 +1010,14 @@
           <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
           <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin">
           <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR" class="oculto">
+        </div>
+      </div>
+
+      <div id="caja-excel-registro" class="caja-excel-registro oculto">
+        <span id="texto-contador-excel">Recargas registradas para Excel: 0</span>
+        <div class="excel-botones">
+          <button type="button" class="btn-excel" onclick="descargarExcelCSV()">Descargar Excel (.csv)</button>
+          <button type="button" class="btn-excel" onclick="limpiarRegistroExcel()">Limpiar registro</button>
         </div>
       </div>
     </section>
@@ -941,6 +1048,7 @@
 <script>
   const WHATSAPP_NUMERO = "51929570403";
   const ENDPOINT_CONSULTA_LINEA = "https://redfoxweb.fulltransferencias.workers.dev";
+  const CLAVE_EXCEL_STORAGE = "redfox_registro_recargas_excel_v1";
 
   const URL_QR_PERU = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20LEMON.png?raw=true";
   const URL_QR_BOLIVIA = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20TAKENOS.png?raw=true";
@@ -1056,15 +1164,48 @@
   let disponibilidadConfirmada = false;
   let intervaloConsulta = null;
   let intervaloPago = null;
+  let ultimoEstadoPagoRenderizado = "";
+  let ultimaConstanciaTexto = "";
 
   function tieneRegionServidor() {
     return JUEGOS_CON_SERVIDOR.includes(juegoId);
   }
 
-  function obtenerEtiquetaRegion() {
+  function obtenerRegionActiva() {
     if (esJuegoFF && regionActual) return regionActual;
     if (tieneRegionServidor() && regionServidor) return regionServidor;
     return "";
+  }
+
+  function obtenerDatosOrdenadosActuales() {
+    const item = obtenerItemSeleccionado();
+    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
+    const paquete = item ? item.nombre : "-";
+    const region = obtenerRegionActiva();
+    const idJugador = obtenerPlayerId() || "Por indicar";
+
+    const lineas = [
+      { label: "País", valor: paisNombre },
+      { label: "Juego", valor: juegoNombre }
+    ];
+
+    if (region) {
+      lineas.push({ label: "Región", valor: region });
+    }
+
+    lineas.push({ label: "ID", valor: idJugador });
+    lineas.push({ label: "Paquete", valor: paquete });
+    lineas.push({ label: "Precio", valor: precio });
+
+    return {
+      pais: paisNombre,
+      juego: juegoNombre,
+      region: region,
+      id: idJugador,
+      paquete: paquete,
+      precio: precio,
+      lineas: lineas
+    };
   }
 
   function setEstadoPagoConPuntos(el, claseEstado, textoBase) {
@@ -1113,19 +1254,10 @@
 
   function actualizarEnlaceWsSoporte() {
     const btnWs = document.getElementById("btn-ws-soporte");
-    const item = obtenerItemSeleccionado();
-    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "";
-    const paqueteNombre = item ? item.nombre : "";
-    const etiquetaReg = obtenerEtiquetaRegion();
-    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
-    const idVal = obtenerPlayerId() || "Por indicar";
-
+    const datos = obtenerDatosOrdenadosActuales();
     const texto = [
-      "Hola RedFox, tengo una consulta sobre mi pago:",
-      `País: ${paisNombre}`,
-      `Juego: ${juegoNombre}${textoRegion}`,
-      `Paquete: ${paqueteNombre} (${precio})`,
-      `ID: ${idVal}`
+      "Hola RedFox, tengo una consulta sobre mi pedido:",
+      ...datos.lineas.map(l => `${l.label}: ${l.valor}`)
     ].join("\n");
 
     btnWs.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
@@ -1146,13 +1278,6 @@
 
     pagosBox.classList.add("oculto");
 
-    const item = obtenerItemSeleccionado();
-    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
-    const paqueteNombre = item ? item.nombre : "-";
-    const etiquetaReg = obtenerEtiquetaRegion();
-    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
-    const idVal = obtenerPlayerId() || "Por indicar";
-
     if (paisCodigo === "peru") {
       tituloQr.textContent = "QR DALE — PERÚ";
       imgQrAprobado.src = URL_QR_PERU;
@@ -1163,16 +1288,155 @@
       imgQrAprobado.alt = "QR Bolivia";
     }
 
-    detalle.innerHTML = [
-      `<strong>País:</strong> ${paisNombre}`,
-      `<strong>Juego:</strong> ${juegoNombre}${textoRegion}`,
-      `<strong>Paquete:</strong> ${paqueteNombre}`,
-      `<strong>Monto a pagar:</strong> ${precio}`,
-      `<strong>ID del jugador:</strong> ${idVal}`
-    ].join("<br>");
+    const datos = obtenerDatosOrdenadosActuales();
+    detalle.innerHTML = datos.lineas
+      .map(l => `<strong>${l.label}:</strong> ${l.valor}`)
+      .join("<br>");
 
     actualizarEnlaceWsSoporte();
     panelAprobado.classList.remove("oculto");
+  }
+
+  function limpiarConstanciaVisual() {
+    const box = document.getElementById("constancia-recarga");
+    const cuerpo = document.getElementById("constancia-cuerpo");
+    if (box) box.classList.add("oculto");
+    if (cuerpo) cuerpo.innerHTML = "";
+    ultimaConstanciaTexto = "";
+  }
+
+  function obtenerRegistrosExcel() {
+    try {
+      const raw = localStorage.getItem(CLAVE_EXCEL_STORAGE);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function actualizarContadorExcelUI() {
+    const registros = obtenerRegistrosExcel();
+    const caja = document.getElementById("caja-excel-registro");
+    const texto = document.getElementById("texto-contador-excel");
+    if (!caja || !texto) return;
+
+    texto.textContent = `Recargas registradas para Excel: ${registros.length}`;
+    if (registros.length > 0) {
+      caja.classList.remove("oculto");
+    } else {
+      caja.classList.add("oculto");
+    }
+  }
+
+  function guardarRecargaEnExcel(codigo, fechaHora, datos) {
+    const registros = obtenerRegistrosExcel();
+    const existe = registros.some(r => r.codigo === codigo);
+    if (existe) return;
+
+    registros.push({
+      codigo: codigo,
+      fecha_hora: fechaHora,
+      pais: datos.pais,
+      juego: datos.juego,
+      region: datos.region || "-",
+      id_jugador: datos.id,
+      paquete: datos.paquete,
+      precio: datos.precio
+    });
+
+    try {
+      localStorage.setItem(CLAVE_EXCEL_STORAGE, JSON.stringify(registros));
+    } catch (e) {}
+    actualizarContadorExcelUI();
+  }
+
+  function escaparCSV(valor) {
+    const str = String(valor ?? "").replace(/"/g, '""');
+    return `"${str}"`;
+  }
+
+  function descargarExcelCSV() {
+    const registros = obtenerRegistrosExcel();
+    if (registros.length === 0) return;
+
+    const encabezados = ["Código", "Fecha y Hora", "País", "Juego", "Región", "ID", "Paquete", "Precio"];
+    const filas = registros.map(r => [
+      escaparCSV(r.codigo),
+      escaparCSV(r.fecha_hora),
+      escaparCSV(r.pais),
+      escaparCSV(r.juego),
+      escaparCSV(r.region),
+      escaparCSV(r.id_jugador),
+      escaparCSV(r.paquete),
+      escaparCSV(r.precio)
+    ].join(";"));
+
+    const contenidoCSV = "\uFEFF" + ["sep=;", encabezados.join(";"), ...filas].join("\r\n");
+    const blob = new Blob([contenidoCSV], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const hoy = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.setAttribute("download", `RedFox_Recargas_${hoy}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function limpiarRegistroExcel() {
+    try {
+      localStorage.removeItem(CLAVE_EXCEL_STORAGE);
+    } catch (e) {}
+    actualizarContadorExcelUI();
+  }
+
+  function mostrarConstanciaYRegistrar(codigoOperacion, datos) {
+    const ahora = new Date();
+    const fechaHora = ahora.toLocaleString("es-PE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+
+    const lineasConstancia = [
+      { label: "Código", valor: codigoOperacion },
+      { label: "Fecha", valor: fechaHora },
+      ...datos.lineas,
+      { label: "Estado", valor: "COMPLETADO" }
+    ];
+
+    const box = document.getElementById("constancia-recarga");
+    const cuerpo = document.getElementById("constancia-cuerpo");
+    cuerpo.innerHTML = lineasConstancia
+      .map(l => `<strong>${l.label}:</strong> ${l.valor}`)
+      .join("<br>");
+
+    ultimaConstanciaTexto = [
+      "CONSTANCIA DE RECARGA — REDFOX",
+      ...lineasConstancia.map(l => `${l.label}: ${l.valor}`)
+    ].join("\n");
+
+    box.classList.remove("oculto");
+    guardarRecargaEnExcel(codigoOperacion, fechaHora, datos);
+  }
+
+  async function copiarConstancia() {
+    if (!ultimaConstanciaTexto) return;
+    try {
+      await navigator.clipboard.writeText(ultimaConstanciaTexto);
+    } catch (e) {
+      const temp = document.createElement("textarea");
+      temp.value = ultimaConstanciaTexto;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
   }
 
   function resetearEstadoConsulta() {
@@ -1187,6 +1451,7 @@
 
     reqIdActual = "";
     disponibilidadConfirmada = false;
+    ultimoEstadoPagoRenderizado = "";
 
     const barra = document.getElementById("barra-cargando");
     const estado = document.getElementById("estado-linea");
@@ -1206,6 +1471,7 @@
     estadoPago.className = "estado-pago-cliente oculto";
     estadoPago.innerHTML = "";
     btnWs.classList.add("oculto");
+    limpiarConstanciaVisual();
     if (inputArchivo) inputArchivo.value = "";
   }
 
@@ -1216,11 +1482,7 @@
     const panelAprobado = document.getElementById("panel-aprobado");
     const pagosBox = document.getElementById("pagos-box");
 
-    const idVal = obtenerPlayerId() || "Sin ID aún";
-    const item = obtenerItemSeleccionado();
-    const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
-    const etiquetaReg = obtenerEtiquetaRegion();
-    const regionTxt = etiquetaReg ? ` - ${etiquetaReg}` : "";
+    const datos = obtenerDatosOrdenadosActuales();
 
     if (intervaloConsulta) {
       clearInterval(intervaloConsulta);
@@ -1233,6 +1495,9 @@
 
     reqIdActual = "";
     disponibilidadConfirmada = false;
+    ultimoEstadoPagoRenderizado = "";
+    limpiarConstanciaVisual();
+
     btn.disabled = true;
     barra.classList.add("activa");
     panelAprobado.classList.add("oculto");
@@ -1244,10 +1509,13 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pais: paisNombre,
-          juego: `${juegoNombre}${regionTxt}`,
-          paquete: paqueteTxt,
-          player_id: idVal
+          pais: datos.pais,
+          juego: datos.juego,
+          region: datos.region,
+          player_id: datos.id,
+          paquete: datos.paquete,
+          precio: datos.precio,
+          lineas: datos.lineas
         })
       });
       const data = await res.json();
@@ -1324,20 +1592,21 @@
       return;
     }
 
-    const archivo = inputArchivo.files[0];
-    const item = obtenerItemSeleccionado();
-    const monto = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
-    const paqueteNombre = item ? item.nombre : "-";
-    const etiquetaReg = obtenerEtiquetaRegion();
-    const regionTxt = etiquetaReg ? ` (${etiquetaReg})` : "";
-    const idVal = obtenerPlayerId() || "Por indicar";
-    const idConsulta = reqIdActual || Math.random().toString(36).substring(2, 9).toUpperCase();
-
+    if (intervaloConsulta) {
+      clearInterval(intervaloConsulta);
+      intervaloConsulta = null;
+    }
     if (intervaloPago) {
       clearInterval(intervaloPago);
       intervaloPago = null;
     }
 
+    const archivo = inputArchivo.files[0];
+    const datos = obtenerDatosOrdenadosActuales();
+    const idConsulta = reqIdActual || Math.random().toString(36).substring(2, 9).toUpperCase();
+
+    ultimoEstadoPagoRenderizado = "esperando";
+    limpiarConstanciaVisual();
     btnSubir.disabled = true;
     btnWs.classList.add("oculto");
     setEstadoPagoConPuntos(estadoPago, "estado-pago-espera", "Captura enviada, esperando aprobación");
@@ -1346,11 +1615,14 @@
       const formData = new FormData();
       formData.append("captura", archivo);
       formData.append("reqId", idConsulta);
-      formData.append("pais", paisNombre);
-      formData.append("juego", `${juegoNombre}${regionTxt}`);
-      formData.append("paquete", paqueteNombre);
-      formData.append("monto", monto);
-      formData.append("player_id", idVal);
+      formData.append("pais", datos.pais);
+      formData.append("juego", datos.juego);
+      formData.append("region", datos.region);
+      formData.append("player_id", datos.id);
+      formData.append("paquete", datos.paquete);
+      formData.append("precio", datos.precio);
+      formData.append("monto", datos.precio);
+      formData.append("lineas", JSON.stringify(datos.lineas));
 
       const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/enviar-captura`, {
         method: "POST",
@@ -1360,57 +1632,74 @@
 
       if (!data.ok || !data.pagoId) {
         btnSubir.disabled = false;
+        ultimoEstadoPagoRenderizado = "";
         estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
         estadoPago.textContent = "No se pudo enviar la captura. Intenta de nuevo o comunícate por WhatsApp.";
         btnWs.classList.remove("oculto");
         return;
       }
 
-      setEstadoPagoConPuntos(estadoPago, "estado-pago-espera", "Captura enviada, esperando aprobación");
-
+      const codigoPago = data.pagoId;
+      let consultandoEstado = false;
       let intentosPago = 0;
+
       intervaloPago = setInterval(async () => {
+        if (consultandoEstado) return;
+        consultandoEstado = true;
         intentosPago++;
+
         if (intentosPago > 180) {
           clearInterval(intervaloPago);
           intervaloPago = null;
           btnSubir.disabled = false;
+          ultimoEstadoPagoRenderizado = "";
           estadoPago.className = "estado-pago-cliente estado-pago-espera";
           estadoPago.textContent = "La verificación está demorando más de lo habitual. Puedes comunicarte por WhatsApp.";
           btnWs.classList.remove("oculto");
+          consultandoEstado = false;
           return;
         }
 
         try {
           const resEstadoPago = await fetch(
-            `${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(data.pagoId)}&_t=${Date.now()}`,
+            `${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(codigoPago)}&_t=${Date.now()}`,
             { cache: "no-store" }
           );
           const dataEstadoPago = await resEstadoPago.json();
+          const estadoActual = dataEstadoPago.estado;
 
-          if (dataEstadoPago.estado === "pago_aprobado") {
-            btnWs.classList.add("oculto");
-            setEstadoPagoConPuntos(estadoPago, "estado-pago-amarillo", "Pago aprobado: recarga en proceso");
-          } else if (dataEstadoPago.estado === "recarga_realizada") {
+          if (estadoActual === "pago_aprobado") {
+            if (ultimoEstadoPagoRenderizado !== "pago_aprobado") {
+              ultimoEstadoPagoRenderizado = "pago_aprobado";
+              btnWs.classList.add("oculto");
+              setEstadoPagoConPuntos(estadoPago, "estado-pago-amarillo", "Pago aprobado: recarga en proceso");
+            }
+          } else if (estadoActual === "recarga_realizada") {
             clearInterval(intervaloPago);
             intervaloPago = null;
+            ultimoEstadoPagoRenderizado = "recarga_realizada";
             btnSubir.disabled = false;
             btnWs.classList.add("oculto");
             estadoPago.className = "estado-pago-cliente estado-pago-verde";
             estadoPago.textContent = "Recarga realizada con éxito";
-          } else if (dataEstadoPago.estado === "monto_incorrecto") {
+            mostrarConstanciaYRegistrar(codigoPago, datos);
+          } else if (estadoActual === "monto_incorrecto") {
             clearInterval(intervaloPago);
             intervaloPago = null;
+            ultimoEstadoPagoRenderizado = "monto_incorrecto";
             btnSubir.disabled = false;
             estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
             estadoPago.textContent = "⚠️ El pago no se envió completo o el monto no coincide. Puede volver a subir la diferencia o comunicarse por WhatsApp.";
             btnWs.classList.remove("oculto");
           }
-        } catch (errPago) {}
+        } catch (errPago) {} finally {
+          consultandoEstado = false;
+        }
       }, 1000);
 
     } catch (err) {
       btnSubir.disabled = false;
+      ultimoEstadoPagoRenderizado = "";
       estadoPago.className = "estado-pago-cliente estado-pago-rechazado";
       estadoPago.textContent = "Error al subir la captura. Intenta nuevamente.";
       btnWs.classList.remove("oculto");
@@ -1432,11 +1721,9 @@
       return;
     }
 
-    const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
-    const etiquetaReg = obtenerEtiquetaRegion();
-    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
-
-    resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
+    const datos = obtenerDatosOrdenadosActuales();
+    const regionParte = datos.region ? ` (${datos.region})` : "";
+    resumen.textContent = `${datos.juego.toUpperCase()}${regionParte.toUpperCase()} — ${datos.paquete} [${datos.precio}] (${datos.pais})`;
     zona.classList.add("visible");
 
     if (disponibilidadConfirmada) {
@@ -1455,7 +1742,7 @@
     }
 
     const lista = obtenerListaPaquetesActual();
-    const etiquetaReg = obtenerEtiquetaRegion();
+    const etiquetaReg = obtenerRegionActiva();
     const subRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
     titulo.textContent = `Paquetes — ${juegoNombre}${subRegion} (${paisNombre})`;
 
@@ -1559,6 +1846,7 @@
   }
 
   actualizarPagosPorPais();
+  actualizarContadorExcelUI();
 </script>
 
 </body>
