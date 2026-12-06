@@ -659,24 +659,48 @@
     text-align: left;
   }
 
-  .constancia-titulo {
-    font-size: 14px;
-    font-weight: 900;
-    color: #4c055e;
-    text-transform: uppercase;
+  .constancia-encabezado {
     border-bottom: 2px solid #c75ce6;
     padding-bottom: 8px;
     margin-bottom: 12px;
     text-align: center;
-    letter-spacing: 0.6px;
+  }
+
+  .constancia-marca {
+    font-size: 16px;
+    font-weight: 900;
+    color: #4c055e;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+  }
+
+  .constancia-subtitulo {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #7a0b97;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
   }
 
   .constancia-cuerpo {
     font-size: 13px;
     font-weight: 700;
     color: #3a0347;
-    line-height: 1.95;
-    margin-bottom: 14px;
+    line-height: 2.05;
+    margin-bottom: 12px;
+  }
+
+  .constancia-pie {
+    border-top: 1.5px solid #d7b2e8;
+    padding-top: 9px;
+    margin-bottom: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #4c055e;
+    letter-spacing: 0.4px;
   }
 
   .constancia-acciones {
@@ -970,8 +994,12 @@
           <div id="estado-pago-cliente" class="estado-pago-cliente oculto"></div>
 
           <div id="constancia-recarga" class="constancia-recarga oculto">
-            <div class="constancia-titulo">REDFOX</div>
+            <div class="constancia-encabezado">
+              <div class="constancia-marca">REDFOX</div>
+              <div class="constancia-subtitulo">CONSTANCIA DE RECARGA</div>
+            </div>
             <div id="constancia-cuerpo" class="constancia-cuerpo"></div>
+            <div class="constancia-pie">GRACIAS POR SU COMPRA</div>
             <div class="constancia-acciones">
               <button type="button" class="btn-constancia-sec" onclick="copiarConstancia()">Copiar constancia</button>
               <button type="button" class="btn-constancia-sec" onclick="guardarConstanciaComoImagen()">Guardar como imagen</button>
@@ -1344,7 +1372,9 @@
 
     ultimaConstanciaTexto = [
       "REDFOX",
-      ...lineasConstancia.map(l => `${l.label}: ${l.valor}`)
+      "CONSTANCIA DE RECARGA",
+      ...lineasConstancia.map(l => `${l.label}: ${l.valor}`),
+      "GRACIAS POR SU COMPRA"
     ].join("\n");
 
     ultimaConstanciaDatos = {
@@ -1375,7 +1405,7 @@
 
     const lineas = ultimaConstanciaDatos.lineas || [];
     const ancho = 460;
-    const alto = 160 + lineas.length * 46;
+    const alto = 205 + lineas.length * 46;
     const canvas = document.createElement("canvas");
     canvas.width = ancho;
     canvas.height = alto;
@@ -1391,18 +1421,22 @@
     ctx.fillStyle = "#4c055e";
     ctx.font = "900 22px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("REDFOX", ancho / 2, 58);
+    ctx.fillText("REDFOX", ancho / 2, 54);
+
+    ctx.fillStyle = "#7a0b97";
+    ctx.font = "800 14.5px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.fillText("CONSTANCIA DE RECARGA", ancho / 2, 77);
 
     ctx.strokeStyle = "#c75ce6";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(36, 78);
-    ctx.lineTo(ancho - 36, 78);
+    ctx.moveTo(36, 93);
+    ctx.lineTo(ancho - 36, 93);
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = "700 17px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    let y = 116;
+    let y = 128;
     lineas.forEach(item => {
       ctx.fillStyle = "#4c055e";
       const etiqueta = `${item.label}: `;
@@ -1412,6 +1446,19 @@
       ctx.fillText(String(item.valor || ""), 38 + anchoEtiqueta, y);
       y += 44;
     });
+
+    const pieY = y + 8;
+    ctx.strokeStyle = "#d7b2e8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(36, pieY - 20);
+    ctx.lineTo(ancho - 36, pieY - 20);
+    ctx.stroke();
+
+    ctx.fillStyle = "#4c055e";
+    ctx.font = "800 14.5px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("GRACIAS POR SU COMPRA", ancho / 2, pieY + 4);
 
     const enlace = document.createElement("a");
     enlace.href = canvas.toDataURL("image/png");
