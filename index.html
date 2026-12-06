@@ -242,6 +242,35 @@
     border-radius: 11px;
   }
 
+  /* 3B. VENTANA DESPLEGABLE DE REGIONES (GENSHIN IMPACT / WUTHERING WAVES) */
+  .panel-region-servidor {
+    display: none;
+    max-width: 680px;
+    margin: 0 auto 16px auto;
+    background-color: #ead7f2;
+    border: 2px solid #7a0b97;
+    border-radius: 14px;
+    padding: 13px 16px;
+    box-shadow: 0 3px 10px rgba(122, 11, 151, 0.1);
+  }
+
+  .panel-region-servidor.visible {
+    display: block;
+  }
+
+  .select-region-servidor {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 2px solid #63087a;
+    background-color: #f6e4ff;
+    color: #2d0238;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    outline: none;
+  }
+
   /* 4. PAQUETES Y PRECIOS */
   .panel-paquetes {
     display: none;
@@ -557,6 +586,48 @@
     color: #2d0238;
   }
 
+  /* 3 PUNTOS QUE PRENDEN UNO A UNO */
+  .puntos-carga {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .puntos-carga span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.22;
+    transform: scale(0.85);
+    animation: prenderPunto 1.2s infinite ease-in-out;
+  }
+
+  .puntos-carga span:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+
+  .puntos-carga span:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+
+  @keyframes prenderPunto {
+    0%, 100% {
+      opacity: 0.22;
+      transform: scale(0.85);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    70% {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
+  }
+
   .btn-ws-auxiliar {
     display: inline-block;
     margin-top: 8px;
@@ -755,6 +826,18 @@
       </div>
     </section>
 
+    <section id="panel-region-servidor" class="panel-region-servidor">
+      <label for="select-region-servidor" class="paso-etiqueta" style="display:block; margin-bottom:7px;">
+        Selecciona la región del servidor
+      </label>
+      <select id="select-region-servidor" class="select-region-servidor" onchange="cambiarRegionServidor(this.value)">
+        <option value="AMERICA">AMERICA</option>
+        <option value="EUROPA">EUROPA</option>
+        <option value="ASIA">ASIA</option>
+        <option value="TW/HK/MO">TW/HK/MO</option>
+      </select>
+    </section>
+
     <section id="panel-paquetes" class="panel-paquetes">
       <h3 id="titulo-paquetes" class="titulo-paquetes">Paquetes disponibles</h3>
       <div id="grid-paquetes" class="grid-paquetes"></div>
@@ -862,6 +945,8 @@
   const URL_QR_PERU = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20LEMON.png?raw=true";
   const URL_QR_BOLIVIA = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20TAKENOS.png?raw=true";
 
+  const JUEGOS_CON_SERVIDOR = ["genshin_impact", "wuthering_waves"];
+
   const catalogoPaquetes = {
     arena_breakout: [
       { nombre: "60 Bonos", peru: "S/ 3.50", bolivia: "Bs 7.00" },
@@ -899,16 +984,16 @@
         { nombre: "Pase Booyah", peru: "S/ 8.50", bolivia: "Bs 17.00" }
       ],
       Brasil: [
-        { nombre: "110 Diamantes", peru: "S/ 3.00", bolivia: "Bs 6.00" },
-        { nombre: "341 Diamantes", peru: "S/ 9.00", bolivia: "Bs 18.00" },
-        { nombre: "572 Diamantes", peru: "S/ 14.00", bolivia: "Bs 28.00" },
-        { nombre: "1166 Diamantes", peru: "S/ 28.00", bolivia: "Bs 56.00" },
-        { nombre: "2398 Diamantes", peru: "S/ 54.00", bolivia: "Bs 108.00" },
-        { nombre: "6160 Diamantes", peru: "S/ 130.00", bolivia: "Bs 260.00" },
+        { nombre: "110 Diamantes", peru: "S/ 3.50", bolivia: "Bs 7.00" },
+        { nombre: "341 Diamantes", peru: "S/ 10.00", bolivia: "Bs 20.00" },
+        { nombre: "572 Diamantes", peru: "S/ 15.00", bolivia: "Bs 30.00" },
+        { nombre: "1166 Diamantes", peru: "S/ 29.00", bolivia: "Bs 58.00" },
+        { nombre: "2398 Diamantes", peru: "S/ 58.00", bolivia: "Bs 116.00" },
+        { nombre: "6160 Diamantes", peru: "S/ 138.00", bolivia: "Bs 276.00" },
         { nombre: "Tarjeta Semanal", peru: "S/ 7.50", bolivia: "Bs 15.00" },
-        { nombre: "Tarjeta Mensual", peru: "S/ 32.00", bolivia: "Bs 64.00" },
+        { nombre: "Tarjeta Mensual", peru: "S/ 33.00", bolivia: "Bs 66.00" },
         { nombre: "Pase Booyah", peru: "S/ 8.00", bolivia: "Bs 16.00" },
-        { nombre: "Pase Booyah Plus", peru: "S/ 20.00", bolivia: "Bs 40.00" }
+        { nombre: "Pase Booyah Plus", peru: "S/ 21.00", bolivia: "Bs 42.00" }
       ],
       Indonesia: [
         { nombre: "100 Diamantes", peru: "S/ 3.50", bolivia: "Bs 7.00" },
@@ -928,7 +1013,6 @@
       { nombre: "1090 Cristales", peru: "S/ 57.00", bolivia: "Bs 114.00" },
       { nombre: "2240 Cristales", peru: "S/ 112.00", bolivia: "Bs 224.00" },
       { nombre: "3880 Cristales", peru: "S/ 190.00", bolivia: "Bs 380.00" },
-      { nombre: "8080 Cristales", peru: "S/ 370.00", bolivia: "Bs 740.00" },
       { nombre: "Bendición Lunar", peru: "S/ 19.00", bolivia: "Bs 38.00" }
     ],
     honor_of_kings: [
@@ -966,11 +1050,27 @@
   let juegoNombre = "";
   let esJuegoFF = false;
   let regionActual = "";
+  let regionServidor = "AMERICA";
   let paqueteIndice = -1;
   let reqIdActual = "";
   let disponibilidadConfirmada = false;
   let intervaloConsulta = null;
   let intervaloPago = null;
+
+  function tieneRegionServidor() {
+    return JUEGOS_CON_SERVIDOR.includes(juegoId);
+  }
+
+  function obtenerEtiquetaRegion() {
+    if (esJuegoFF && regionActual) return regionActual;
+    if (tieneRegionServidor() && regionServidor) return regionServidor;
+    return "";
+  }
+
+  function setEstadoPagoConPuntos(el, claseEstado, textoBase) {
+    el.className = `estado-pago-cliente ${claseEstado}`;
+    el.innerHTML = `${textoBase}<span class="puntos-carga" aria-hidden="true"><span></span><span></span><span></span></span>`;
+  }
 
   function bajarHaciaElemento(el) {
     if (!el) return;
@@ -1016,7 +1116,8 @@
     const item = obtenerItemSeleccionado();
     const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "";
     const paqueteNombre = item ? item.nombre : "";
-    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
     const idVal = obtenerPlayerId() || "Por indicar";
 
     const texto = [
@@ -1048,7 +1149,8 @@
     const item = obtenerItemSeleccionado();
     const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
     const paqueteNombre = item ? item.nombre : "-";
-    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
     const idVal = obtenerPlayerId() || "Por indicar";
 
     if (paisCodigo === "peru") {
@@ -1102,7 +1204,7 @@
     estado.textContent = 'Pulsa "Consultar disponibilidad" para comprobar si hay atención activa.';
 
     estadoPago.className = "estado-pago-cliente oculto";
-    estadoPago.textContent = "";
+    estadoPago.innerHTML = "";
     btnWs.classList.add("oculto");
     if (inputArchivo) inputArchivo.value = "";
   }
@@ -1117,7 +1219,8 @@
     const idVal = obtenerPlayerId() || "Sin ID aún";
     const item = obtenerItemSeleccionado();
     const paqueteTxt = item ? `${item.nombre} (${paisCodigo === "peru" ? item.peru : item.bolivia})` : "Sin paquete";
-    const regionTxt = (esJuegoFF && regionActual) ? ` - ${regionActual}` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const regionTxt = etiquetaReg ? ` - ${etiquetaReg}` : "";
 
     if (intervaloConsulta) {
       clearInterval(intervaloConsulta);
@@ -1225,7 +1328,8 @@
     const item = obtenerItemSeleccionado();
     const monto = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
     const paqueteNombre = item ? item.nombre : "-";
-    const regionTxt = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const regionTxt = etiquetaReg ? ` (${etiquetaReg})` : "";
     const idVal = obtenerPlayerId() || "Por indicar";
     const idConsulta = reqIdActual || Math.random().toString(36).substring(2, 9).toUpperCase();
 
@@ -1236,8 +1340,7 @@
 
     btnSubir.disabled = true;
     btnWs.classList.add("oculto");
-    estadoPago.className = "estado-pago-cliente estado-pago-espera";
-    estadoPago.textContent = "Captura enviada, esperando aprobación.";
+    setEstadoPagoConPuntos(estadoPago, "estado-pago-espera", "Captura enviada, esperando aprobación");
 
     try {
       const formData = new FormData();
@@ -1263,8 +1366,7 @@
         return;
       }
 
-      estadoPago.className = "estado-pago-cliente estado-pago-espera";
-      estadoPago.textContent = "Captura enviada, esperando aprobación.";
+      setEstadoPagoConPuntos(estadoPago, "estado-pago-espera", "Captura enviada, esperando aprobación");
 
       let intentosPago = 0;
       intervaloPago = setInterval(async () => {
@@ -1288,8 +1390,7 @@
 
           if (dataEstadoPago.estado === "pago_aprobado") {
             btnWs.classList.add("oculto");
-            estadoPago.className = "estado-pago-cliente estado-pago-amarillo";
-            estadoPago.textContent = "Pago aprobado: recarga en proceso";
+            setEstadoPagoConPuntos(estadoPago, "estado-pago-amarillo", "Pago aprobado: recarga en proceso");
           } else if (dataEstadoPago.estado === "recarga_realizada") {
             clearInterval(intervaloPago);
             intervaloPago = null;
@@ -1332,7 +1433,8 @@
     }
 
     const precio = paisCodigo === "peru" ? item.peru : item.bolivia;
-    const textoRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const textoRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
 
     resumen.textContent = `${juegoNombre.toUpperCase()}${textoRegion.toUpperCase()} — ${item.nombre} [${precio}] (${paisNombre})`;
     zona.classList.add("visible");
@@ -1353,7 +1455,8 @@
     }
 
     const lista = obtenerListaPaquetesActual();
-    const subRegion = (esJuegoFF && regionActual) ? ` (${regionActual})` : "";
+    const etiquetaReg = obtenerEtiquetaRegion();
+    const subRegion = etiquetaReg ? ` (${etiquetaReg})` : "";
     titulo.textContent = `Paquetes — ${juegoNombre}${subRegion} (${paisNombre})`;
 
     grid.innerHTML = "";
@@ -1368,6 +1471,13 @@
     });
 
     panel.classList.add("visible");
+  }
+
+  function cambiarRegionServidor(nuevaRegion) {
+    regionServidor = nuevaRegion;
+    resetearEstadoConsulta();
+    renderizarPaquetes();
+    actualizarResumenSeleccion();
   }
 
   function seleccionarPais(codigo, nombre, boton) {
@@ -1396,6 +1506,8 @@
 
     document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
     const panelFF = document.getElementById("panel-regiones-ff");
+    const panelServidor = document.getElementById("panel-region-servidor");
+    const selectServidor = document.getElementById("select-region-servidor");
     const panelPaquetes = document.getElementById("panel-paquetes");
 
     if (esJuegoFF) {
@@ -1404,12 +1516,22 @@
       panelFF.classList.remove("visible");
     }
 
+    if (tieneRegionServidor()) {
+      regionServidor = "AMERICA";
+      if (selectServidor) selectServidor.value = "AMERICA";
+      panelServidor.classList.add("visible");
+    } else {
+      panelServidor.classList.remove("visible");
+    }
+
     resetearEstadoConsulta();
     renderizarPaquetes();
     actualizarResumenSeleccion();
 
     if (esJuegoFF) {
       bajarHaciaElemento(panelFF);
+    } else if (tieneRegionServidor()) {
+      bajarHaciaElemento(panelServidor);
     } else {
       bajarHaciaElemento(panelPaquetes);
     }
