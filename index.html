@@ -589,9 +589,9 @@
   }
 
   .estado-pago-verde {
-    background-color: #dcfce7;
-    border: 1.5px solid #15803d;
-    color: #14532d;
+    background-color: #f6e4ff;
+    border: 1.5px solid #7a0b97;
+    color: #3a0347;
   }
 
   .estado-pago-rechazado {
@@ -648,33 +648,35 @@
     }
   }
 
-  /* CONSTANCIA SIMPLE DE RECARGA */
+  /* CONSTANCIA VERTICAL CON COLORES REDFOX */
   .constancia-recarga {
     margin-top: 12px;
-    background-color: #ffffff;
-    border: 2px solid #15803d;
+    background-color: #faf3fd;
+    border: 2px solid #7a0b97;
     border-radius: 10px;
-    padding: 12px;
-    color: #1f0526;
+    padding: 16px 14px;
+    color: #3a0347;
     text-align: left;
   }
 
   .constancia-titulo {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 900;
-    color: #14532d;
+    color: #4c055e;
     text-transform: uppercase;
-    border-bottom: 1px dashed #86efac;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
+    border-bottom: 2px solid #c75ce6;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
     text-align: center;
+    letter-spacing: 0.6px;
   }
 
   .constancia-cuerpo {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    line-height: 1.55;
-    margin-bottom: 10px;
+    color: #3a0347;
+    line-height: 1.95;
+    margin-bottom: 14px;
   }
 
   .constancia-acciones {
@@ -968,7 +970,7 @@
           <div id="estado-pago-cliente" class="estado-pago-cliente oculto"></div>
 
           <div id="constancia-recarga" class="constancia-recarga oculto">
-            <div class="constancia-titulo">CONSTANCIA DE RECARGA — REDFOX</div>
+            <div class="constancia-titulo">REDFOX</div>
             <div id="constancia-cuerpo" class="constancia-cuerpo"></div>
             <div class="constancia-acciones">
               <button type="button" class="btn-constancia-sec" onclick="copiarConstancia()">Copiar constancia</button>
@@ -1030,16 +1032,6 @@
   const URL_QR_BOLIVIA = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20TAKENOS.png?raw=true";
 
   const JUEGOS_CON_SERVIDOR = ["genshin_impact", "wuthering_waves"];
-
-  const INICIALES_JUEGO = {
-    arena_breakout: "AB",
-    blood_strike: "BS",
-    free_fire: "FF",
-    genshin_impact: "GI",
-    honor_of_kings: "HOK",
-    pubg_mobile: "PUBG",
-    wuthering_waves: "WW"
-  };
 
   const catalogoPaquetes = {
     arena_breakout: [
@@ -1304,17 +1296,6 @@
     }
   }
 
-  function generarCodigoConstanciaJuego(registrosExistentes) {
-    const iniciales = (INICIALES_JUEGO[juegoId] || (juegoNombre || "RF").replace(/[^A-Za-z]/g, "").slice(0, 3) || "RF").toUpperCase();
-    const numeroRecarga = registrosExistentes.length + 1;
-    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    let sufijoLetras = "";
-    for (let i = 0; i < 3; i++) {
-      sufijoLetras += letras[Math.floor(Math.random() * letras.length)];
-    }
-    return `${iniciales}${numeroRecarga}${sufijoLetras}`;
-  }
-
   function guardarRecargaEnExcel(codigo, fechaHora, datos) {
     const registros = obtenerRegistrosExcel();
     const existe = registros.some(r => r.codigo === codigo);
@@ -1336,10 +1317,8 @@
     } catch (e) {}
   }
 
-  function mostrarConstanciaYRegistrar(_codigoOperacion, datos) {
-    const registrosPrevios = obtenerRegistrosExcel();
-    const codigoConstancia = generarCodigoConstanciaJuego(registrosPrevios);
-
+  function mostrarConstanciaYRegistrar(codigoOperacion, datos) {
+    const codigoFinal = String(codigoOperacion || reqIdActual || "").trim().replace(/^#/, "");
     const ahora = new Date();
     const fechaHora = ahora.toLocaleString("es-PE", {
       day: "2-digit",
@@ -1351,7 +1330,7 @@
     });
 
     const lineasConstancia = [
-      { label: "Código", valor: codigoConstancia },
+      { label: "Código", valor: codigoFinal },
       { label: "Fecha", valor: fechaHora },
       ...datos.lineas,
       { label: "Estado", valor: "COMPLETADO" }
@@ -1364,17 +1343,17 @@
       .join("<br>");
 
     ultimaConstanciaTexto = [
-      "CONSTANCIA DE RECARGA — REDFOX",
+      "REDFOX",
       ...lineasConstancia.map(l => `${l.label}: ${l.valor}`)
     ].join("\n");
 
     ultimaConstanciaDatos = {
-      codigo: codigoConstancia,
+      codigo: codigoFinal,
       lineas: lineasConstancia
     };
 
     box.classList.remove("oculto");
-    guardarRecargaEnExcel(codigoConstancia, fechaHora, datos);
+    guardarRecargaEnExcel(codigoFinal, fechaHora, datos);
   }
 
   async function copiarConstancia() {
@@ -1395,43 +1374,43 @@
     if (!ultimaConstanciaDatos) return;
 
     const lineas = ultimaConstanciaDatos.lineas || [];
-    const ancho = 540;
-    const alto = 130 + lineas.length * 34;
+    const ancho = 460;
+    const alto = 160 + lineas.length * 46;
     const canvas = document.createElement("canvas");
     canvas.width = ancho;
     canvas.height = alto;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#faf3fd";
     ctx.fillRect(0, 0, ancho, alto);
 
-    ctx.strokeStyle = "#15803d";
+    ctx.strokeStyle = "#7a0b97";
     ctx.lineWidth = 6;
     ctx.strokeRect(14, 14, ancho - 28, alto - 28);
 
-    ctx.fillStyle = "#14532d";
-    ctx.font = "900 20px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.fillStyle = "#4c055e";
+    ctx.font = "900 22px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("CONSTANCIA DE RECARGA — REDFOX", ancho / 2, 54);
+    ctx.fillText("REDFOX", ancho / 2, 58);
 
-    ctx.strokeStyle = "#86efac";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#c75ce6";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(36, 72);
-    ctx.lineTo(ancho - 36, 72);
+    ctx.moveTo(36, 78);
+    ctx.lineTo(ancho - 36, 78);
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = "700 17px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    let y = 104;
+    let y = 116;
     lineas.forEach(item => {
-      ctx.fillStyle = "#1f0526";
+      ctx.fillStyle = "#4c055e";
       const etiqueta = `${item.label}: `;
-      ctx.fillText(etiqueta, 40, y);
+      ctx.fillText(etiqueta, 38, y);
       const anchoEtiqueta = ctx.measureText(etiqueta).width;
-      ctx.fillStyle = item.label === "Estado" ? "#15803d" : "#2d0238";
-      ctx.fillText(String(item.valor || ""), 40 + anchoEtiqueta, y);
-      y += 32;
+      ctx.fillStyle = item.label === "Estado" ? "#7a0b97" : "#3a0347";
+      ctx.fillText(String(item.valor || ""), 38 + anchoEtiqueta, y);
+      y += 44;
     });
 
     const enlace = document.createElement("a");
@@ -1606,7 +1585,7 @@
 
     const archivo = inputArchivo.files[0];
     const datos = obtenerDatosOrdenadosActuales();
-    const idConsulta = reqIdActual || Math.random().toString(36).substring(2, 9).toUpperCase();
+    const idConsulta = reqIdActual || "";
 
     ultimoEstadoPagoRenderizado = "esperando";
     limpiarConstanciaVisual();
@@ -1617,7 +1596,9 @@
     try {
       const formData = new FormData();
       formData.append("captura", archivo);
-      formData.append("reqId", idConsulta);
+      if (idConsulta) {
+        formData.append("reqId", idConsulta);
+      }
       formData.append("pais", datos.pais);
       formData.append("juego", datos.juego);
       formData.append("region", datos.region);
@@ -1643,6 +1624,7 @@
       }
 
       const codigoPago = data.pagoId;
+      const codigoParaConstancia = data.codigo || idConsulta || codigoPago.replace(/^PAGO_/, "");
       let consultandoEstado = false;
       let intentosPago = 0;
 
@@ -1685,7 +1667,7 @@
             btnWs.classList.add("oculto");
             estadoPago.className = "estado-pago-cliente estado-pago-verde";
             estadoPago.textContent = "Recarga realizada con éxito";
-            mostrarConstanciaYRegistrar(codigoPago, datos);
+            mostrarConstanciaYRegistrar(codigoParaConstancia, datos);
           } else if (estadoActual === "monto_incorrecto") {
             clearInterval(intervaloPago);
             intervaloPago = null;
