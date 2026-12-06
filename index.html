@@ -661,13 +661,13 @@
 
   .constancia-encabezado {
     border-bottom: 2px solid #c75ce6;
-    padding-bottom: 8px;
+    padding-bottom: 9px;
     margin-bottom: 12px;
     text-align: center;
   }
 
   .constancia-marca {
-    font-size: 16px;
+    font-size: 16.5px;
     font-weight: 900;
     color: #4c055e;
     text-transform: uppercase;
@@ -676,12 +676,12 @@
   }
 
   .constancia-subtitulo {
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 800;
     color: #7a0b97;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin-top: 2px;
+    margin-top: 7px;
   }
 
   .constancia-cuerpo {
@@ -1405,7 +1405,7 @@
 
     const lineas = ultimaConstanciaDatos.lineas || [];
     const ancho = 460;
-    const alto = 205 + lineas.length * 46;
+    const alto = 166 + lineas.length * 42;
     const canvas = document.createElement("canvas");
     canvas.width = ancho;
     canvas.height = alto;
@@ -1421,22 +1421,22 @@
     ctx.fillStyle = "#4c055e";
     ctx.font = "900 22px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("REDFOX", ancho / 2, 54);
+    ctx.fillText("REDFOX", ancho / 2, 48);
 
     ctx.fillStyle = "#7a0b97";
-    ctx.font = "800 14.5px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    ctx.fillText("CONSTANCIA DE RECARGA", ancho / 2, 77);
+    ctx.font = "800 16px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.fillText("CONSTANCIA DE RECARGA", ancho / 2, 78);
 
     ctx.strokeStyle = "#c75ce6";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(36, 93);
-    ctx.lineTo(ancho - 36, 93);
+    ctx.moveTo(36, 94);
+    ctx.lineTo(ancho - 36, 94);
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = "700 17px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    let y = 128;
+    let y = 124;
     lineas.forEach(item => {
       ctx.fillStyle = "#4c055e";
       const etiqueta = `${item.label}: `;
@@ -1444,21 +1444,21 @@
       const anchoEtiqueta = ctx.measureText(etiqueta).width;
       ctx.fillStyle = item.label === "Estado" ? "#7a0b97" : "#3a0347";
       ctx.fillText(String(item.valor || ""), 38 + anchoEtiqueta, y);
-      y += 44;
+      y += 42;
     });
 
-    const pieY = y + 8;
+    const pieLineaY = y - 14;
     ctx.strokeStyle = "#d7b2e8";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(36, pieY - 20);
-    ctx.lineTo(ancho - 36, pieY - 20);
+    ctx.moveTo(36, pieLineaY);
+    ctx.lineTo(ancho - 36, pieLineaY);
     ctx.stroke();
 
     ctx.fillStyle = "#4c055e";
     ctx.font = "800 14.5px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("GRACIAS POR SU COMPRA", ancho / 2, pieY + 4);
+    ctx.fillText("GRACIAS POR SU COMPRA", ancho / 2, pieLineaY + 23);
 
     const enlace = document.createElement("a");
     enlace.href = canvas.toDataURL("image/png");
