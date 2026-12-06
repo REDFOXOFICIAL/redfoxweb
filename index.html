@@ -28,7 +28,7 @@
   .header-redfox {
     background: linear-gradient(135deg, #4b055e 0%, #7a0b97 60%, #9411b8 100%);
     color: #f6e4ff;
-    padding: 14px 18px;
+    padding: 12px 16px;
     border-bottom: 3px solid #3a0347;
     box-shadow: 0 4px 12px rgba(58, 3, 71, 0.22);
   }
@@ -38,8 +38,8 @@
     margin: 0 auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    justify-content: center;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
@@ -50,9 +50,9 @@
   }
 
   .marca-logo-img {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
     object-fit: cover;
     border: 2px solid #e4bef2;
     background-color: #2d0238;
@@ -60,7 +60,7 @@
   }
 
   .marca-textos h1 {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 900;
     letter-spacing: 0.7px;
     color: #f6e4ff;
@@ -73,19 +73,43 @@
     margin-top: 2px;
   }
 
-  .btn-header-ws {
-    text-decoration: none;
-    padding: 8px 14px;
-    border-radius: 8px;
+  /* BLOQUE DE SOPORTE DEBAJO DEL ENCABEZADO */
+  .barra-soporte-superior {
+    background-color: #ead7f2;
+    border: 2px solid #7a0b97;
+    border-radius: 12px;
+    padding: 9px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 10px rgba(122, 11, 151, 0.1);
+  }
+
+  .barra-soporte-texto {
     font-size: 12.5px;
     font-weight: 800;
+    color: #4c055e;
+    line-height: 1.3;
+  }
+
+  .btn-ws-compacto {
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
     background-color: #5e0775;
-    color: #f3dcff;
-    border: 1px solid #c75ce6;
+    color: #f6e4ff;
+    border: 1.5px solid #9b15c2;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: transform 0.15s ease, background-color 0.2s ease;
   }
 
-  .btn-header-ws:hover {
+  .btn-ws-compacto:hover {
     transform: scale(1.02);
     background-color: #9b15c2;
   }
@@ -96,7 +120,7 @@
     width: 100%;
     max-width: 1040px;
     margin: 0 auto;
-    padding: 18px 16px 28px 16px;
+    padding: 16px 16px 28px 16px;
   }
 
   /* 1. SELECTOR DE PAIS */
@@ -847,8 +871,9 @@
       text-align: center;
     }
 
-    .marca-bloque {
-      flex-direction: column;
+    .barra-soporte-superior {
+      justify-content: center;
+      text-align: center;
     }
   }
 </style>
@@ -865,14 +890,18 @@
         >
         <div class="marca-textos">
           <h1>REDFOX</h1>
-          <p>Recargas digitales rápidas y seguras solo con tu ID</p>
+          <p>Recarga de juegos móviles</p>
         </div>
       </div>
-      <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-header-ws">WhatsApp Directo</a>
     </div>
   </header>
 
   <main class="main-tienda">
+
+    <section class="barra-soporte-superior">
+      <span class="barra-soporte-texto">Soporte, recarga manual y consultas</span>
+      <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-ws-compacto">WhatsApp</a>
+    </section>
 
     <section class="paso-pais">
       <div class="paso-etiqueta">1. Selecciona tu país</div>
@@ -1570,7 +1599,7 @@
           disponibilidadConfirmada = false;
           panelAprobado.classList.add("oculto");
           pagosBox.classList.remove("oculto");
-          estado.textContent = "⏳ Tiempo agotado: no hubo respuesta a tiempo. Vuelve a consultar o usa WhatsApp Directo.";
+          estado.textContent = "⏳ Tiempo agotado: no hubo respuesta a tiempo. Vuelve a consultar o usa WhatsApp.";
           return;
         }
 
