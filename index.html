@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RedFox — Recargas de Juegos por ID</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   * {
     box-sizing: border-box;
@@ -152,6 +151,26 @@
     border-color: #3a0347;
     color: #f6e4ff;
     box-shadow: 0 3px 8px rgba(76, 5, 94, 0.25);
+  }
+
+  .btn-pais.inhabilitado {
+    opacity: 0.65;
+    background-color: #481854;
+    border-color: #6d3c7a;
+    color: #d7b2e8;
+  }
+
+  .btn-pais.inhabilitado:hover {
+    transform: none;
+    background-color: #481854;
+    color: #d7b2e8;
+  }
+
+  .aviso-pais-proximamente {
+    margin-top: 9px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #4c055e;
   }
 
   .titulo-seccion {
@@ -871,8 +890,9 @@
       <div class="paso-etiqueta">1. Selecciona tu país</div>
       <div class="selector-paises">
         <button type="button" class="btn-pais activo" onclick="seleccionarPais('peru', 'PERÚ', this)">PERÚ</button>
-        <button type="button" class="btn-pais" onclick="seleccionarPais('bolivia', 'BOLIVIA', this)">BOLIVIA</button>
+        <button type="button" class="btn-pais inhabilitado" aria-disabled="true" onclick="seleccionarPais('bolivia', 'BOLIVIA', this)">BOLIVIA</button>
       </div>
+      <div id="aviso-pais-proximamente" class="aviso-pais-proximamente oculto">PRÓXIMAMENTE</div>
     </section>
 
     <section>
@@ -1017,7 +1037,7 @@
       <div id="caja-excel-registro" class="caja-excel-registro oculto">
         <span id="texto-contador-excel">Recargas registradas para Excel: 0</span>
         <div class="excel-botones">
-          <button type="button" class="btn-excel" onclick="descargarExcelXLSX()">Descargar Excel (.xlsx)</button>
+          <button type="button" class="btn-excel" onclick="descargarExcelCSV()">Descargar Excel (.csv)</button>
           <button type="button" class="btn-excel" onclick="limpiarRegistroExcel()">Limpiar registro</button>
         </div>
       </div>
@@ -1167,6 +1187,7 @@
   let intervaloPago = null;
   let ultimoEstadoPagoRenderizado = "";
   let ultimaConstanciaTexto = "";
+  let temporizadorAvisoPais = null;
 
   function tieneRegionServidor() {
     return JUEGOS_CON_SERVIDOR.includes(juegoId);
@@ -1330,39 +1351,6 @@
     }
   }
 
-  function exportarXLSXSilencioso(registros) {
-    if (!Array.isArray(registros) || registros.length === 0) return;
-    if (typeof XLSX === "undefined") return;
-
-    const filas = registros.map(r => ({
-      "Código": r.codigo || "",
-      "Fecha y Hora": r.fecha_hora || "",
-      "País": r.pais || "",
-      "Juego": r.juego || "",
-      "Región": r.region || "-",
-      "ID": r.id_jugador || "",
-      "Paquete": r.paquete || "",
-      "Precio": r.precio || ""
-    }));
-
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(filas);
-    ws["!cols"] = [
-      { wch: 16 },
-      { wch: 22 },
-      { wch: 12 },
-      { wch: 18 },
-      { wch: 14 },
-      { wch: 18 },
-      { wch: 24 },
-      { wch: 12 }
-    ];
-
-    XLSX.utils.book_append_sheet(wb, ws, "Recargas");
-    const hoy = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `RedFox_Recargas_${hoy}.xlsx`);
-  }
-
   function guardarRecargaEnExcel(codigo, fechaHora, datos) {
     const registros = obtenerRegistrosExcel();
     const existe = registros.some(r => r.codigo === codigo);
@@ -1383,13 +1371,40 @@
       localStorage.setItem(CLAVE_EXCEL_STORAGE, JSON.stringify(registros));
     } catch (e) {}
     actualizarContadorExcelUI();
-    exportarXLSXSilencioso(registros);
   }
 
-  function descargarExcelXLSX() {
+  function escaparCSV(valor) {
+    const str = String(valor ?? "").replace(/"/g, '""');
+    return `"${str}"`;
+  }
+
+  function descargarExcelCSV() {
     const registros = obtenerRegistrosExcel();
     if (registros.length === 0) return;
-    exportarXLSXSilencioso(registros);
+
+    const encabezados = ["Código", "Fecha y Hora", "País", "Juego", "Región", "ID", "Paquete", "Precio"];
+    const filas = registros.map(r => [
+      escaparCSV(r.codigo),
+      escaparCSV(r.fecha_hora),
+      escaparCSV(r.pais),
+      escaparCSV(r.juego),
+      escaparCSV(r.region),
+      escaparCSV(r.id_jugador),
+      escaparCSV(r.paquete),
+      escaparCSV(r.precio)
+    ].join(";"));
+
+    const contenidoCSV = "\uFEFF" + ["sep=;", encabezados.join(";"), ...filas].join("\r\n");
+    const blob = new Blob([contenidoCSV], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const hoy = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.setAttribute("download", `RedFox_Recargas_${hoy}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   function limpiarRegistroExcel() {
@@ -1774,7 +1789,23 @@
     actualizarResumenSeleccion();
   }
 
+  function mostrarAvisoPaisProximamente() {
+    const aviso = document.getElementById("aviso-pais-proximamente");
+    if (!aviso) return;
+    aviso.textContent = "PRÓXIMAMENTE";
+    aviso.classList.remove("oculto");
+    if (temporizadorAvisoPais) clearTimeout(temporizadorAvisoPais);
+    temporizadorAvisoPais = setTimeout(() => {
+      aviso.classList.add("oculto");
+    }, 2500);
+  }
+
   function seleccionarPais(codigo, nombre, boton) {
+    if (codigo !== "peru") {
+      mostrarAvisoPaisProximamente();
+      return;
+    }
+
     paisCodigo = codigo;
     paisNombre = nombre;
 
