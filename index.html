@@ -414,7 +414,14 @@
     margin-bottom: 7px;
   }
 
+  .fila-id-verificar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
   .input-player-id {
+    flex: 1;
     width: 100%;
     padding: 10px 12px;
     border-radius: 8px;
@@ -429,6 +436,51 @@
   .input-player-id::placeholder {
     color: #c596dc;
     font-weight: 600;
+  }
+
+  .btn-verificar-id {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #f0d2fc;
+    background-color: #c75ce6;
+    color: #260330;
+    font-size: 12.5px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+
+  .btn-verificar-id:hover:not(:disabled) {
+    transform: scale(1.02);
+    background-color: #d97ef2;
+  }
+
+  .btn-verificar-id:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .resultado-verificar-id {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .verificar-ok {
+    background-color: #f6e4ff;
+    border: 1.5px solid #e4bef2;
+    color: #3a0347;
+  }
+
+  .verificar-aviso {
+    background-color: #fff3cd;
+    border: 1.5px solid #d39e00;
+    color: #4a3200;
   }
 
   .nota-id-advertencia {
@@ -854,6 +906,11 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
+    .fila-id-verificar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
     .pagos-logos img {
       height: 72px;
     }
@@ -973,13 +1030,24 @@
 
       <div class="caja-paso-pedido">
         <label for="input-player-id" class="caja-label">1) Escribe tu ID del jugador:</label>
-        <input
-          type="text"
-          id="input-player-id"
-          class="input-player-id"
-          placeholder="Ej: 123456789"
-          oninput="actualizarResumenSeleccion()"
-        >
+        <div class="fila-id-verificar">
+          <input
+            type="text"
+            id="input-player-id"
+            class="input-player-id"
+            placeholder="Ej: 123456789"
+            oninput="alCambiarPlayerId()"
+          >
+          <button
+            type="button"
+            id="btn-verificar-id"
+            class="btn-verificar-id"
+            onclick="verificarNombreJugador()"
+          >
+            Verificar ID
+          </button>
+        </div>
+        <div id="resultado-verificar-id" class="resultado-verificar-id oculto"></div>
         <p class="nota-id-advertencia">⚠️ No se equivoque al escribir su ID, porque no habrá reintegro por ID mal escrito.</p>
       </div>
 
@@ -1192,6 +1260,7 @@
   let regionActual = "";
   let regionServidor = "AMERICA";
   let paqueteIndice = -1;
+  let jugadorValidadoNombre = "";
   let reqIdActual = "";
   let disponibilidadConfirmada = false;
   let intervaloConsulta = null;
@@ -1211,6 +1280,72 @@
     return "";
   }
 
+  function limpiarVerificacionId() {
+    jugadorValidadoNombre = "";
+    const caja = document.getElementById("resultado-verificar-id");
+    if (caja) {
+      caja.className = "resultado-verificar-id oculto";
+      caja.textContent = "";
+    }
+  }
+
+  function alCambiarPlayerId() {
+    limpiarVerificacionId();
+    actualizarResumenSeleccion();
+  }
+
+  async function verificarNombreJugador() {
+    const btn = document.getElementById("btn-verificar-id");
+    const caja = document.getElementById("resultado-verificar-id");
+    const playerId = obtenerPlayerId();
+    const region = obtenerRegionActiva();
+
+    jugadorValidadoNombre = "";
+
+    if (!juegoNombre || !playerId) {
+      caja.className = "resultado-verificar-id verificar-aviso";
+      caja.textContent = "Escribe primero tu ID del jugador.";
+      return;
+    }
+
+    btn.disabled = true;
+    caja.className = "resultado-verificar-id verificar-aviso";
+    caja.textContent = "Verificando ID...";
+
+    try {
+      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/validar-id`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          juego: juegoNombre,
+          region: region,
+          player_id: playerId
+        })
+      });
+      const data = await res.json();
+
+      if (data.ok && data.status === "valid" && data.name) {
+        jugadorValidadoNombre = String(data.name).trim();
+        caja.className = "resultado-verificar-id verificar-ok";
+        caja.textContent = `Jugador: ${jugadorValidadoNombre}`;
+      } else if (data.ok && data.status === "invalid") {
+        caja.className = "resultado-verificar-id verificar-aviso";
+        caja.textContent = data.mensaje || "ID inválido o no encontrado. Revísalo antes de continuar.";
+      } else {
+        caja.className = "resultado-verificar-id verificar-aviso";
+        caja.textContent = data.mensaje || "Este juego no muestra nombre previo; puedes continuar normal.";
+      }
+    } catch (e) {
+      caja.className = "resultado-verificar-id verificar-aviso";
+      caja.textContent = "No se pudo consultar el ID en este momento; puedes continuar normal.";
+    } finally {
+      btn.disabled = false;
+      if (disponibilidadConfirmada) {
+        actualizarPanelAprobado();
+      }
+    }
+  }
+
   function obtenerDatosOrdenadosActuales() {
     const item = obtenerItemSeleccionado();
     const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
@@ -1228,6 +1363,9 @@
     }
 
     lineas.push({ label: "ID", valor: idJugador });
+    if (jugadorValidadoNombre) {
+      lineas.push({ label: "Jugador", valor: jugadorValidadoNombre });
+    }
     lineas.push({ label: "Paquete", valor: paquete });
     lineas.push({ label: "Precio", valor: precio });
 
@@ -1236,6 +1374,7 @@
       juego: juegoNombre,
       region: region,
       id: idJugador,
+      player_name: jugadorValidadoNombre,
       paquete: paquete,
       precio: precio,
       lineas: lineas
@@ -1362,6 +1501,7 @@
       juego: datos.juego,
       region: datos.region || "-",
       id_jugador: datos.id,
+      jugador: datos.player_name || "-",
       paquete: datos.paquete,
       precio: datos.precio
     });
@@ -1568,6 +1708,7 @@
           juego: datos.juego,
           region: datos.region,
           player_id: datos.id,
+          player_name: datos.player_name,
           paquete: datos.paquete,
           precio: datos.precio,
           lineas: datos.lineas
@@ -1676,6 +1817,9 @@
       formData.append("juego", datos.juego);
       formData.append("region", datos.region);
       formData.append("player_id", datos.id);
+      if (datos.player_name) {
+        formData.append("player_name", datos.player_name);
+      }
       formData.append("paquete", datos.paquete);
       formData.append("precio", datos.precio);
       formData.append("monto", datos.precio);
@@ -1820,6 +1964,7 @@
 
   function cambiarRegionServidor(nuevaRegion) {
     regionServidor = nuevaRegion;
+    limpiarVerificacionId();
     resetearEstadoConsulta();
     renderizarPaquetes();
     actualizarResumenSeleccion();
@@ -1861,6 +2006,7 @@
     esJuegoFF = esFF;
     regionActual = "";
     paqueteIndice = -1;
+    limpiarVerificacionId();
 
     document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
@@ -1901,6 +2047,7 @@
   function elegirRegionFF(region, tarjeta) {
     regionActual = region;
     paqueteIndice = -1;
+    limpiarVerificacionId();
 
     document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
     tarjeta.classList.add("seleccionado");
