@@ -50,11 +50,19 @@ input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
 .cons .t{text-align:center;font-weight:800;color:var(--title);font-size:18px}
 .cons .t2{text-align:center;font-weight:700;color:var(--mut);font-size:13px;letter-spacing:.5px}
 .cons .g{text-align:center;font-weight:700;color:var(--title);font-size:13px}
-.lnk{display:inline-block;margin-top:10px;text-decoration:none}
+.bn{border-radius:12px;padding:12px 14px;margin:12px 0;border:1px solid var(--line);background:var(--card2)}
+.bn b{display:block;font-size:18px;font-weight:800;color:var(--ink)}
+.bn span{font-size:13px;color:var(--ink)}
+.bn.ok{background:rgba(74,222,128,.14);border-color:var(--ok)}.bn.ok b{color:var(--ok)}
+.bn.warn{background:rgba(251,191,36,.14);border-color:var(--y)}.bn.warn b{color:var(--y)}
+.bn.err{background:rgba(248,113,113,.14);border-color:var(--err)}.bn.err b{color:var(--err)}
+.sup{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:var(--mut);text-align:center}
+.wa{background:#22c55e;color:#052e16;font-weight:700;border-radius:8px;padding:7px 16px;text-decoration:none;font-size:13px}
+.wa:hover{background:#4ade80}
 [hidden]{display:none!important}
 pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);margin-top:10px}
 footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
-footer a{color:var(--title);text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -63,6 +71,7 @@ footer a{color:var(--title);text-decoration:none}
   <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
   </header>
 <div class="sub">Recargas solo con ID · Validación previa · Revisión y entrega manual</div>
+<div class="sup"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
 
 <button class="pais" type="button"><b>PE</b> Perú</button>
 <button class="pais off" type="button" id="bo"><b>BO</b> Bolivia (Próximamente)</button>
@@ -90,22 +99,20 @@ footer a{color:var(--title);text-decoration:none}
   <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
   <img class="qr" id="qr" alt="QR de pago">
   <div class="res" id="det"></div>
-  <input type="file" id="cap" accept="image/*">
-  <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
-  <div class="msg" id="st2" hidden></div>
-  <a class="btn lnk" id="bwa" href="#" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
-</div>
-
-<div class="card" id="subcard" hidden>
-  <h2>Subsanar pago</h2>
-  <div class="note">Úsalo si te marcamos “Pago incompleto”. Escribe tu número de pedido y envía la captura con la diferencia (tienes 1 hora).</div>
-  <div class="lbl">Número de pedido</div>
-  <input type="text" id="subcode" placeholder="Ej: FFLA000003" autocomplete="off" maxlength="12">
-  <div class="msg" id="subv" hidden></div>
-  <input type="file" id="subcap" accept="image/*">
-  <div><button class="btn main" id="bsub" type="button" disabled>Subsanar</button></div>
-  <div class="msg" id="st3" hidden></div>
-  <a class="btn lnk" id="bwa3" href="#" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
+  <div class="bn" id="bn" hidden><b></b><span></span></div>
+  <div id="boxcap">
+    <input type="file" id="cap" accept="image/*">
+    <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
+    <div class="msg" id="st2" hidden></div>
+  </div>
+  <div id="subbox" hidden>
+    <div class="lbl">Número de pedido</div>
+    <input type="text" id="subcode" placeholder="Ej: FFLA000003" autocomplete="off" maxlength="12">
+    <div class="msg" id="subv" hidden></div>
+    <input type="file" id="subcap" accept="image/*">
+    <div><button class="btn main" id="bsub" type="button" disabled>Subsanar</button></div>
+    <div class="msg" id="st3" hidden></div>
+  </div>
 </div>
 
 <div class="card cons" id="cons" hidden>
@@ -118,9 +125,8 @@ footer a{color:var(--title);text-decoration:none}
 
 <div class="card" id="diag" hidden><h2>Diagnóstico (solo administrador)</h2><button class="btn main" id="bdiag" type="button">Probar conexión con el Worker</button><pre id="dout"></pre></div>
 
-<div style="text-align:center;margin-top:16px"><button class="btn" id="bsubopen" type="button">Subsanar un pago incompleto</button></div>
-
-<footer>Nunca te pedimos contraseñas.<br><a href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp +51 929 570 403</a> · © 2026 RedFox</footer>
+<div class="sup" style="margin-top:26px"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
+<footer>Nunca te pedimos contraseñas. · © 2026 RedFox</footer>
 </main>
 <script>
 // ===== CONFIGURACIÓN (cambia aquí si tu Worker tiene otra URL) =====
@@ -177,7 +183,7 @@ $("bo").onclick=()=>{ $("bo").querySelector("small").textContent="próximamente"
 function resetPedido(){
   stopTimers(); S.reqId=""; S.sub=false; S.cons=null;
   $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); $("bar").hidden=true;
-  $("bwa").hidden=true; $("bcon").disabled=!S.verif; $("bcap").disabled=false; $("cap").value="";
+  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcon").disabled=!S.verif; $("bcap").disabled=false; $("cap").value="";
 }
 function pickJuego(j){
   S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
@@ -271,41 +277,40 @@ function resumenLineas(o){
   return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"N/A"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
 }
 function resumenActual(){ const d=datos(); return resumenLineas({pedido:S.reqId,juego:GAME_NAME(),region:S.region,id:d.id,nombre:d.nombre,paquete:d.paquete,costo:d.costo}); }
+function banner(t,titulo,sub){ const e=$("bn"); e.className="bn "+t; e.hidden=false; e.querySelector("b").textContent=titulo; e.querySelector("span").textContent=sub||""; }
 function showPay(){
   $("qr").src=QR_PERU;
   $("det").textContent=resumenActual().join("\n");
+  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true;
   $("pay").hidden=false; $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function waLink(el,code){
-  const extra=(S.j&&S.reqId&&code===S.reqId)?"\n"+resumenActual().slice(1).join("\n"):"";
-  $(el).href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, consulta por mi pedido "+code+extra);
-  $(el).hidden=false;
-}
+const NO_CERRAR="No cierres ni actualices esta página para evitar errores.";
 
 // ---------- captura de pago (normal y subsanación) ----------
 async function enviarCaptura(o){
-  stopTimers(); o.btn.disabled=true; $(o.wa).hidden=true; msg(o.st,"Enviando captura…");
+  stopTimers(); o.btn.disabled=true; msg(o.st,"Enviando captura…");
   const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false");
   if(!o.sub&&S.j){ const d=datos(); fd.append("pais",d.pais); fd.append("juego",GAME_NAME()); fd.append("region",d.region); fd.append("player_id",d.id); fd.append("player_name",d.nombre); fd.append("paquete",d.paquete); fd.append("costo",d.costo); }
   try{
     const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
-    if(!r.ok){ o.btn.disabled=false; waLink(o.wa,o.code); return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
-    msg(o.st,"Captura enviada. Esperando aprobación del pago…"); seguirPago(o);
-  }catch(e){ o.btn.disabled=false; waLink(o.wa,o.code); msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
+    if(!r.ok){ o.btn.disabled=false; return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
+    msg(o.st,""); $("boxcap").hidden=true; $("subbox").hidden=true;
+    banner("info","Captura enviada","Esperando aprobación del pago… "+NO_CERRAR);
+    seguirPago(o);
+  }catch(e){ o.btn.disabled=false; msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
 }
 function seguirPago(o){
   let n=0;
   S.t2=setInterval(async()=>{
-    if(++n>600){ stopTimers(); o.btn.disabled=false; waLink(o.wa,o.code); return msg(o.st,"La verificación demora más de lo normal. Escríbenos por WhatsApp.","warn"); }
+    if(++n>1200){ stopTimers(); return banner("warn","Tu pedido sigue en proceso","Escríbenos por el botón verde de soporte con tu número de pedido: "+o.code); }
     try{
       const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&_t="+Date.now(),{cache:"no-store"})).json();
       switch(e.estado){
-        case "procesando_recarga": msg(o.st,"Pago aprobado. Recargando…","ok"); break;
-        case "recarga_realizada": stopTimers(); msg(o.st,"Recarga realizada con éxito.","ok"); showCons(e.constancia||null); break;
-        case "pago_incompleto": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago incompleto. Usa “Subsanar” con tu número de pedido (tienes 1 hora) o escríbenos.","warn"); abrirSub(true); break;
-        case "pago_rechazado": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago rechazado. Escríbenos por WhatsApp.","err"); break;
-        case "recarga_manual_pendiente": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago aprobado. Tu recarga se hará de forma manual; te avisamos por WhatsApp.","ok"); break;
-        case "error_recarga": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago aprobado, pero hubo un error en la recarga. Escríbenos por WhatsApp.","err"); break;
+        case "procesando_recarga": case "recarga_manual_pendiente": case "error_recarga":
+          banner("ok","Pago aprobado","Recargando… "+NO_CERRAR); break;
+        case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); break;
+        case "pago_incompleto": stopTimers(); banner("warn","Pago incompleto","Envía la captura con la diferencia. Tienes 1 hora."); mostrarSub(); break;
+        case "pago_rechazado": stopTimers(); banner("err","Pago rechazado","Tu pago no pudo ser validado."); break;
       }
     }catch(_){}
   },3000);
@@ -313,18 +318,18 @@ function seguirPago(o){
 $("bcap").onclick=()=>{
   const f=$("cap").files[0];
   if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
-  enviarCaptura({file:f,code:S.reqId,sub:false,btn:$("bcap"),st:"st2",wa:"bwa"});
+  enviarCaptura({file:f,code:S.reqId,sub:false,btn:$("bcap"),st:"st2"});
 };
 
-// ---------- subsanar pago incompleto ----------
+// ---------- subsanar: aparece SOLO cuando el pago quedó incompleto ----------
 let subOk=false, subSeq=0;
-function abrirSub(scroll){
-  $("subcard").hidden=false; $("subcap").value=""; chequearCodigo();
-  if(scroll) $("subcard").scrollIntoView({behavior:"smooth",block:"nearest"});
+function mostrarSub(){
+  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; chequearCodigo();
+  $("subbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function chequearCodigo(){
   const code=$("subcode").value.trim().toUpperCase(), seq=++subSeq;
-  subOk=false; $("bsub").disabled=true; $("bwa3").hidden=true;
+  subOk=false; $("bsub").disabled=true;
   if(!code){ msg("subv",""); return; }
   if(!RE_COD.test(code)){ msg("subv","El número debe verse así: FFLA000003 (letras y 6 números)."); return; }
   msg("subv","Verificando pedido…");
@@ -333,17 +338,16 @@ async function chequearCodigo(){
     if(seq!==subSeq) return;
     if(e.existe===false) msg("subv","Ese número de pedido no existe en el sistema.","err");
     else if(e.estado!=="pago_incompleto") msg("subv","Este pedido no tiene un pago incompleto pendiente.","warn");
-    else if(e.subsanacionVencida){ msg("subv","El plazo de 1 hora venció. Escríbenos por WhatsApp.","warn"); waLink("bwa3",code); }
+    else if(e.subsanacionVencida) msg("subv","El plazo de 1 hora venció. Usa el botón verde de soporte.","warn");
     else{ subOk=true; $("bsub").disabled=false; msg("subv","Pedido válido. Sube la captura con la diferencia.","ok"); }
   }catch(_){ if(seq===subSeq) msg("subv","No se pudo verificar el pedido. Intenta de nuevo.","err"); }
 }
 $("subcode").oninput=()=>{ $("subcode").value=$("subcode").value.toUpperCase().replace(/[^A-Z0-9]/g,""); chequearCodigo(); };
-$("bsubopen").onclick=()=>abrirSub(true);
 $("bsub").onclick=()=>{
   const f=$("subcap").files[0], code=$("subcode").value.trim().toUpperCase();
   if(!subOk||!RE_COD.test(code)) return msg("st3","Escribe un número de pedido válido.","warn");
   if(!f) return msg("st3","Selecciona primero la captura de la diferencia.","warn");
-  enviarCaptura({file:f,code,sub:true,btn:$("bsub"),st:"st3",wa:"bwa3"});
+  enviarCaptura({file:f,code,sub:true,btn:$("bsub"),st:"st3"});
 };
 
 // ---------- constancia (mismo formato que el resumen y que Telegram) ----------
