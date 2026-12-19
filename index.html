@@ -35,6 +35,8 @@ input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
 .line{display:flex;gap:8px}
 .btn{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--title);cursor:pointer}
 .btn.main{background:var(--y);border-color:var(--y);color:#2d1f00}
+.btn.verif{background:var(--p);border-color:var(--pl);color:#fff;box-shadow:0 0 0 3px rgba(139,43,226,.3)}
+.btn.verif:disabled{box-shadow:none}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .msg{font-size:13px;margin-top:10px;color:var(--mut)}
 .msg.ok{color:var(--ok)}.msg.warn{color:var(--y)}.msg.err{color:var(--err)}
@@ -74,9 +76,9 @@ footer a{color:var(--title);text-decoration:none}
 <div class="card" id="s-buy" hidden>
   <h2>3. Tu ID y disponibilidad</h2>
   <div class="sum" id="sum"></div>
-  <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn" id="bver" type="button">Verificar</button></div>
+  <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn verif" id="bver" type="button">Verificar</button></div>
   <div class="msg" id="vid" hidden></div>
-  <div style="margin-top:14px"><button class="btn main" id="bcon" type="button">Consultar disponibilidad</button></div>
+  <div style="margin-top:14px"><button class="btn main" id="bcon" type="button" disabled>Consultar disponibilidad</button></div>
   <div class="bar" id="bar" hidden><i></i></div>
   <div class="msg" id="st1"></div>
 </div>
@@ -134,11 +136,14 @@ const CAT = {
 };
 
 const $ = id => document.getElementById(id);
-const S = {j:null, region:"", pi:-1, nombre:"", pid:"", reqId:"", sub:false, t1:null, t2:null, cons:null};
+const S = {verif:false, j:null, region:"", pi:-1, nombre:"", pid:"", reqId:"", sub:false, t1:null, t2:null, cons:null};
 
 function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
 function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
 async function post(path, body){ const r = await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); return r.json(); }
+function setVerif(v){ S.verif=v; $("bver").disabled=v; $("bcon").disabled=!v; msg("st1", v?"":"Verifica tu ID para consultar disponibilidad."); }
+const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="Indonesia"));
+const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
 function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); S.t1=S.t2=null; }
 function lista(){ if(!S.j) return []; return CAT[S.j.ff ? S.region : S.j.id] || []; }
 function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>1 ? {n:p[0], precio:"S/ "+p[1]} : null; }
@@ -154,17 +159,17 @@ $("bo").onclick=()=>{ $("bo").querySelector("small").textContent="próximamente"
 function resetPedido(){
   stopTimers(); S.reqId=""; S.sub=false; S.cons=null;
   $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); $("bar").hidden=true;
-  $("bwa").hidden=true; $("bcon").disabled=false; $("bcap").disabled=false; $("cap").value="";
+  $("bwa").hidden=true; $("bcon").disabled=!S.verif; $("bcap").disabled=false; $("cap").value="";
 }
 function pickJuego(j){
   S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
   JUEGOS.forEach(x=>x.el.classList.toggle("on",x===j));
-  resetPedido();
+  resetPedido(); setVerif(false);
   const regs=$("regs"); regs.innerHTML="";
   if(j.ff||j.srv){
     const opts=j.ff?FFR:SERV; $("t-reg").textContent=j.ff?"Región de Free Fire":"Servidor";
     if(j.srv) S.region=SERV[0];
-    opts.forEach(o=>{ const c=mk("button","chip"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); resetPedido(); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
+    opts.forEach(o=>{ const c=mk("button","chip"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); resetPedido(); setVerif(false); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
     $("s-reg").hidden=false;
   } else $("s-reg").hidden=true;
   drawPaq();
@@ -186,9 +191,10 @@ function showBuy(){
   const it=item(); if(!it) return;
   $("sum").textContent=S.j.n+(S.region?" · "+S.region:"")+" · "+it.n+" · "+it.precio;
   $("s-buy").hidden=false;
+  if(!S.verif) msg("st1","Verifica tu ID para consultar disponibilidad.");
   $("s-buy").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-$("pid").oninput=()=>{ S.nombre=""; msg("vid",""); };
+$("pid").oninput=()=>{ S.nombre=""; msg("vid",""); if(S.verif){ resetPedido(); setVerif(false); } };
 
 // ---------- diagnóstico: abrir la web con #diag al final de la URL ----------
 if(location.hash==="#diag") $("diag").hidden=false;
@@ -204,21 +210,23 @@ $("bdiag").onclick=async()=>{
 $("bver").onclick=async()=>{
   const id=$("pid").value.trim();
   if(!id) return msg("vid","Escribe tu ID del jugador.","warn");
-  $("bver").disabled=true; msg("vid","Verificando…");
+  $("bver").disabled=true; msg("vid","Verificando…"); let ok=false;
   try{
     const res=await fetch(API+"/validar-id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({juego:S.j.n,region:S.region,playerId:id})});
-    const r=await res.json().catch(()=>({}));
-    if(r.valid && r.name){ S.nombre=r.name; msg("vid","Jugador: "+r.name,"ok"); }
-    else if(r.status==="invalid") msg("vid","ID inválido o no encontrado. Revísalo.","warn");
-    else if(r.valid && r.status==="unverified") msg("vid","Este juego no muestra nombre; puedes continuar.");
-    else msg("vid","No se pudo verificar ("+(r.error||("HTTP "+res.status))+"). Puedes continuar con tu pedido.","warn");
-  }catch(e){ msg("vid","No se pudo conectar para verificar ("+e.message+"). Puedes continuar.","warn"); }
-  $("bver").disabled=false;
+    const r=await res.json().catch(()=>null);
+    if(r && r.valid && r.name){ S.nombre=r.name; msg("vid","Jugador: "+r.name,"ok"); ok=true; }
+    else if(r && SIN_NOMBRE()){ msg("vid",MSG_SIN_NOMBRE,"ok"); ok=true; }
+    else if(r && r.status==="invalid") msg("vid","ID inválido o no encontrado. Revísalo.","warn");
+    else if(r && r.valid){ msg("vid",MSG_SIN_NOMBRE,"ok"); ok=true; }
+    else msg("vid","No se pudo verificar ("+((r&&r.error)||("HTTP "+res.status))+"). Intenta de nuevo.","warn");
+  }catch(e){ msg("vid","No se pudo conectar para verificar ("+e.message+"). Intenta de nuevo.","warn"); }
+  if(ok) setVerif(true); else $("bver").disabled=false;
 };
 
 // ---------- disponibilidad ----------
 $("bcon").onclick=async()=>{
   const id=$("pid").value.trim();
+  if(!S.verif) return msg("st1","Verifica tu ID primero.","warn");
   if(!id) return msg("st1","Escribe tu ID del jugador primero.","warn");
   resetPedido(); S.pid=id; $("bcon").disabled=true; $("bar").hidden=false; msg("st1","Consultando, espera un momento…");
   const d=datos();
