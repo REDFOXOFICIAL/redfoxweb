@@ -18,15 +18,16 @@ header img{display:block;width:clamp(92px,12vw,116px);height:auto;aspect-ratio:1
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 h2{font-size:17px;font-weight:700;margin-bottom:12px}
 .lbl{font-size:13px;color:var(--mut);margin:14px 0 8px}
-.tiles,.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tiles,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:700px){.tiles,.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-.tile,.chip{display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
+.tile,.chip{min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
 .tile{justify-content:center;text-align:center}
 .chip{justify-content:space-between;text-align:left}
 .chip small{color:var(--y);font-size:15px;font-weight:700;white-space:nowrap}
 .tile:hover,.chip:hover{border-color:var(--pl)}
 .tile.on,.chip.on{background:var(--p);border-color:var(--pl)}
 .chip.on small{color:#fff}
+@media(max-width:430px){.tile,.chip{font-size:14px}.chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px 12px}.chip small{font-size:14px}}
 .sum{font-size:13px;color:var(--mut);margin-bottom:12px}
 input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input[type=text]:focus{outline:2px solid var(--pl);outline-offset:0}
@@ -45,9 +46,11 @@ input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 .qr{display:block;width:200px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff;padding:6px}
 .note{font-size:12.5px;color:var(--y);background:rgba(251,191,36,.12);border-radius:10px;padding:8px 10px}
-.cons div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
-.cons b{color:var(--mut);font-weight:500}
-.cons .t{justify-content:center;border:0;font-weight:800;color:var(--title);font-size:15px}
+.res{white-space:pre-line;text-align:left;font-size:13.5px;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
+.cons .t{text-align:center;font-weight:800;color:var(--title);font-size:18px}
+.cons .t2{text-align:center;font-weight:700;color:var(--mut);font-size:13px;letter-spacing:.5px}
+.cons .g{text-align:center;font-weight:700;color:var(--title);font-size:13px}
+.lnk{display:inline-block;margin-top:10px;text-decoration:none}
 [hidden]{display:none!important}
 pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);margin-top:10px}
 footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
@@ -86,20 +89,36 @@ footer a{color:var(--title);text-decoration:none}
   <h2>4. Pago</h2>
   <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
   <img class="qr" id="qr" alt="QR de pago">
-  <div class="sum" id="det" style="text-align:center"></div>
+  <div class="res" id="det"></div>
   <input type="file" id="cap" accept="image/*">
   <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
   <div class="msg" id="st2" hidden></div>
-  <a class="btn" id="bwa" href="#" target="_blank" rel="noopener" hidden style="display:inline-block;margin-top:10px;text-decoration:none">Escribir por WhatsApp</a>
+  <a class="btn lnk" id="bwa" href="#" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
+</div>
+
+<div class="card" id="subcard" hidden>
+  <h2>Subsanar pago</h2>
+  <div class="note">Úsalo si te marcamos “Pago incompleto”. Escribe tu número de pedido y envía la captura con la diferencia (tienes 1 hora).</div>
+  <div class="lbl">Número de pedido</div>
+  <input type="text" id="subcode" placeholder="Ej: FFLA000003" autocomplete="off" maxlength="12">
+  <div class="msg" id="subv" hidden></div>
+  <input type="file" id="subcap" accept="image/*">
+  <div><button class="btn main" id="bsub" type="button" disabled>Subsanar</button></div>
+  <div class="msg" id="st3" hidden></div>
+  <a class="btn lnk" id="bwa3" href="#" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
 </div>
 
 <div class="card cons" id="cons" hidden>
-  <div class="t">REDFOX · Constancia de recarga</div>
-  <div id="cl"></div>
-  <div class="line" style="margin-top:12px"><button class="btn" id="bcp" type="button">Copiar</button><button class="btn" id="bpng" type="button">Guardar imagen</button></div>
+  <div class="t">REDFOX</div>
+  <div class="t2">CONSTANCIA DE RECARGA</div>
+  <div class="res" id="cl"></div>
+  <div class="g">GRACIAS POR LA PREFERENCIA</div>
+  <div class="line" style="margin-top:12px"><button class="btn" id="bcp" type="button">Copiar</button><button class="btn" id="bpng" type="button">Descargar como imagen</button></div>
 </div>
 
 <div class="card" id="diag" hidden><h2>Diagnóstico (solo administrador)</h2><button class="btn main" id="bdiag" type="button">Probar conexión con el Worker</button><pre id="dout"></pre></div>
+
+<div style="text-align:center;margin-top:16px"><button class="btn" id="bsubopen" type="button">Subsanar un pago incompleto</button></div>
 
 <footer>Nunca te pedimos contraseñas.<br><a href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp +51 929 570 403</a> · © 2026 RedFox</footer>
 </main>
@@ -245,77 +264,121 @@ $("bcon").onclick=async()=>{
   }catch(e){ $("bar").hidden=true; $("bcon").disabled=false; msg("st1","Error de conexión con el sistema.","err"); }
 };
 
+const RE_COD=/^(BS|AB|GI|HOK|PUBG|WW|FFLA|FFBR|FFID|RF)\d{6}$/;
+const GAME_NAME=()=>S.j.ff?"Free Fire ("+S.region+")":S.j.n;
+function resumenLineas(o){
+  const nom=(o.nombre&&o.nombre!=="N/A")?o.nombre:"N/A";
+  return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"N/A"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
+}
+function resumenActual(){ const d=datos(); return resumenLineas({pedido:S.reqId,juego:GAME_NAME(),region:S.region,id:d.id,nombre:d.nombre,paquete:d.paquete,costo:d.costo}); }
 function showPay(){
-  const d=datos();
   $("qr").src=QR_PERU;
-  $("det").textContent="Pedido "+S.reqId+" · "+d.paquete+" · "+d.costo;
+  $("det").textContent=resumenActual().join("\n");
   $("pay").hidden=false; $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function waLink(){
-  const d=datos();
-  $("bwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, consulta por mi pedido "+S.reqId+"\n"+d.juego+(d.region?" ("+d.region+")":"")+" · ID "+d.id+" · "+d.paquete+" · "+d.costo);
-  $("bwa").hidden=false;
+function waLink(el,code){
+  const extra=(S.j&&S.reqId&&code===S.reqId)?"\n"+resumenActual().slice(1).join("\n"):"";
+  $(el).href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, consulta por mi pedido "+code+extra);
+  $(el).hidden=false;
 }
 
-// ---------- captura de pago ----------
-$("bcap").onclick=async()=>{
-  const f=$("cap").files[0];
-  if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
-  stopTimers(); $("bcap").disabled=true; $("bwa").hidden=true; msg("st2","Enviando captura…");
-  const d=datos(), fd=new FormData();
-  fd.append("captura",f); fd.append("reqId",S.reqId); fd.append("pais",d.pais); fd.append("juego",d.juego);
-  fd.append("region",d.region); fd.append("player_id",d.id); fd.append("player_name",d.nombre);
-  fd.append("paquete",d.paquete); fd.append("costo",d.costo); fd.append("subsanacion",S.sub?"true":"false");
+// ---------- captura de pago (normal y subsanación) ----------
+async function enviarCaptura(o){
+  stopTimers(); o.btn.disabled=true; $(o.wa).hidden=true; msg(o.st,"Enviando captura…");
+  const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false");
+  if(!o.sub&&S.j){ const d=datos(); fd.append("pais",d.pais); fd.append("juego",GAME_NAME()); fd.append("region",d.region); fd.append("player_id",d.id); fd.append("player_name",d.nombre); fd.append("paquete",d.paquete); fd.append("costo",d.costo); }
   try{
     const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
-    if(!r.ok){ $("bcap").disabled=false; waLink(); return msg("st2",r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
-    msg("st2","Captura enviada. Esperando aprobación del pago…"); let n=0;
-    S.t2=setInterval(async()=>{
-      if(++n>600){ stopTimers(); $("bcap").disabled=false; waLink(); return msg("st2","La verificación demora más de lo normal. Escríbenos por WhatsApp.","warn"); }
-      try{
-        const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
-        switch(e.estado){
-          case "procesando_recarga": msg("st2","Pago aprobado. Recargando…","ok"); break;
-          case "recarga_realizada": stopTimers(); $("bcap").disabled=false; msg("st2","Recarga realizada con éxito.","ok"); showCons(e.constancia||null); break;
-          case "pago_incompleto": stopTimers(); S.sub=true; $("bcap").disabled=false; $("cap").value=""; waLink(); msg("st2","Pago incompleto. Envía otra captura con la diferencia (tienes 1 hora) o escríbenos.","warn"); break;
-          case "pago_rechazado": stopTimers(); $("bcap").disabled=false; waLink(); msg("st2","Pago rechazado. Escríbenos por WhatsApp.","err"); break;
-          case "recarga_manual_pendiente": stopTimers(); waLink(); msg("st2","Pago aprobado. Tu recarga se hará de forma manual; te avisamos por WhatsApp.","ok"); break;
-          case "error_recarga": stopTimers(); waLink(); msg("st2","Pago aprobado, pero hubo un error en la recarga. Escríbenos por WhatsApp.","err"); break;
-        }
-      }catch(_){}
-    },3000);
-  }catch(e){ $("bcap").disabled=false; waLink(); msg("st2","Error al subir la captura. Intenta nuevamente.","err"); }
+    if(!r.ok){ o.btn.disabled=false; waLink(o.wa,o.code); return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
+    msg(o.st,"Captura enviada. Esperando aprobación del pago…"); seguirPago(o);
+  }catch(e){ o.btn.disabled=false; waLink(o.wa,o.code); msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
+}
+function seguirPago(o){
+  let n=0;
+  S.t2=setInterval(async()=>{
+    if(++n>600){ stopTimers(); o.btn.disabled=false; waLink(o.wa,o.code); return msg(o.st,"La verificación demora más de lo normal. Escríbenos por WhatsApp.","warn"); }
+    try{
+      const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&_t="+Date.now(),{cache:"no-store"})).json();
+      switch(e.estado){
+        case "procesando_recarga": msg(o.st,"Pago aprobado. Recargando…","ok"); break;
+        case "recarga_realizada": stopTimers(); msg(o.st,"Recarga realizada con éxito.","ok"); showCons(e.constancia||null); break;
+        case "pago_incompleto": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago incompleto. Usa “Subsanar” con tu número de pedido (tienes 1 hora) o escríbenos.","warn"); abrirSub(true); break;
+        case "pago_rechazado": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago rechazado. Escríbenos por WhatsApp.","err"); break;
+        case "recarga_manual_pendiente": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago aprobado. Tu recarga se hará de forma manual; te avisamos por WhatsApp.","ok"); break;
+        case "error_recarga": stopTimers(); waLink(o.wa,o.code); msg(o.st,"Pago aprobado, pero hubo un error en la recarga. Escríbenos por WhatsApp.","err"); break;
+      }
+    }catch(_){}
+  },3000);
+}
+$("bcap").onclick=()=>{
+  const f=$("cap").files[0];
+  if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
+  enviarCaptura({file:f,code:S.reqId,sub:false,btn:$("bcap"),st:"st2",wa:"bwa"});
 };
 
-// ---------- constancia ----------
+// ---------- subsanar pago incompleto ----------
+let subOk=false, subSeq=0;
+function abrirSub(scroll){
+  $("subcard").hidden=false; $("subcap").value=""; chequearCodigo();
+  if(scroll) $("subcard").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function chequearCodigo(){
+  const code=$("subcode").value.trim().toUpperCase(), seq=++subSeq;
+  subOk=false; $("bsub").disabled=true; $("bwa3").hidden=true;
+  if(!code){ msg("subv",""); return; }
+  if(!RE_COD.test(code)){ msg("subv","El número debe verse así: FFLA000003 (letras y 6 números)."); return; }
+  msg("subv","Verificando pedido…");
+  try{
+    const e=await (await fetch(API+"/estado?id="+encodeURIComponent(code)+"&_t="+Date.now(),{cache:"no-store"})).json();
+    if(seq!==subSeq) return;
+    if(e.existe===false) msg("subv","Ese número de pedido no existe en el sistema.","err");
+    else if(e.estado!=="pago_incompleto") msg("subv","Este pedido no tiene un pago incompleto pendiente.","warn");
+    else if(e.subsanacionVencida){ msg("subv","El plazo de 1 hora venció. Escríbenos por WhatsApp.","warn"); waLink("bwa3",code); }
+    else{ subOk=true; $("bsub").disabled=false; msg("subv","Pedido válido. Sube la captura con la diferencia.","ok"); }
+  }catch(_){ if(seq===subSeq) msg("subv","No se pudo verificar el pedido. Intenta de nuevo.","err"); }
+}
+$("subcode").oninput=()=>{ $("subcode").value=$("subcode").value.toUpperCase().replace(/[^A-Z0-9]/g,""); chequearCodigo(); };
+$("bsubopen").onclick=()=>abrirSub(true);
+$("bsub").onclick=()=>{
+  const f=$("subcap").files[0], code=$("subcode").value.trim().toUpperCase();
+  if(!subOk||!RE_COD.test(code)) return msg("st3","Escribe un número de pedido válido.","warn");
+  if(!f) return msg("st3","Selecciona primero la captura de la diferencia.","warn");
+  enviarCaptura({file:f,code,sub:true,btn:$("bsub"),st:"st3",wa:"bwa3"});
+};
+
+// ---------- constancia (mismo formato que el resumen y que Telegram) ----------
 function showCons(c){
-  const d=datos(); c=c||{};
-  S.cons=[["Pedido",c.pedidoId||S.reqId],["Fecha",c.fecha||new Date().toLocaleString("es-PE")],["País",c.pais||d.pais],["Juego",c.juego||d.juego]];
-  if(c.region||d.region) S.cons.push(["Región",c.region||d.region]);
-  S.cons.push(["ID",c.id||d.id]);
-  if(c.nombreJugador&&c.nombreJugador!=="N/A"||d.nombre) S.cons.push(["Jugador",(c.nombreJugador&&c.nombreJugador!=="N/A")?c.nombreJugador:d.nombre]);
-  S.cons.push(["Paquete",c.paquete||d.paquete],["Costo",c.costo||d.costo],["Estado",c.estadoRecarga||"COMPLETADO"]);
-  const box=$("cl"); box.innerHTML="";
-  S.cons.forEach(([k,v])=>{ const r=mk("div"); r.appendChild(mk("b",null,k)); r.appendChild(mk("span",null,String(v))); box.appendChild(r); });
+  c=c||{}; const d=S.j?datos():{};
+  const lima=o=>new Date().toLocaleString("es-PE",Object.assign({timeZone:"America/Lima"},o));
+  const fecha=String(c.fecha||"").split(",")[0].trim()||lima({day:"2-digit",month:"2-digit",year:"numeric"});
+  const hora=c.hora||lima({hour12:true,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const pedido=c.pedidoId||S.reqId;
+  S.cons=resumenLineas({pedido,juego:c.juego||(S.j?GAME_NAME():"N/A"),region:c.region||d.region,id:c.id||d.id,nombre:c.nombreJugador||d.nombre,paquete:c.paquete||d.paquete,costo:c.costo||d.costo})
+    .concat(["ESTADO: COMPLETADO","FECHA: "+fecha,"HORA: "+hora]);
+  $("cl").textContent=S.cons.join("\n");
+  if(!$("pay").hidden&&pedido===S.reqId) $("det").textContent=S.cons.join("\n"); // el resumen de arriba se actualiza a COMPLETADO
   $("cons").hidden=false; $("cons").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("bcp").onclick=async()=>{
   if(!S.cons) return;
-  const t="REDFOX\nCONSTANCIA DE RECARGA\n"+S.cons.map(x=>x[0]+": "+x[1]).join("\n")+"\nGRACIAS POR SU COMPRA";
+  const t="REDFOX\nCONSTANCIA DE RECARGA\n"+S.cons.join("\n")+"\nGRACIAS POR LA PREFERENCIA";
   try{ await navigator.clipboard.writeText(t); $("bcp").textContent="Copiado"; setTimeout(()=>$("bcp").textContent="Copiar",1500); }catch(e){}
 };
 $("bpng").onclick=()=>{
   if(!S.cons) return;
-  const w=460,h=150+S.cons.length*34,cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+  const n=S.cons.length, w=420, y0=206, paso=38, h=y0+(n-1)*paso+102, cv=document.createElement("canvas"); cv.width=w; cv.height=h;
   const x=cv.getContext("2d"), f="system-ui,Segoe UI,sans-serif";
   x.fillStyle="#1a1030"; x.fillRect(0,0,w,h);
-  x.fillStyle="#8b2be2"; x.fillRect(0,0,w,8); x.fillStyle="#fbbf24"; x.fillRect(0,8,w,3);
-  x.textAlign="center"; x.font="700 22px "+f; x.fillStyle="#d77ef5"; x.fillText("REDFOX",w/2,52);
-  x.font="600 14px "+f; x.fillStyle="#a995c4"; x.fillText("CONSTANCIA DE RECARGA",w/2,76);
-  x.textAlign="left"; let y=112;
-  S.cons.forEach(([k,v])=>{ x.font="500 15px "+f; x.fillStyle="#a995c4"; x.fillText(k+":",32,y); x.font="600 15px "+f; x.fillStyle="#f3eafc"; x.fillText(String(v),130,y); y+=34; });
-  x.textAlign="center"; x.font="600 13px "+f; x.fillStyle="#d77ef5"; x.fillText("GRACIAS POR SU COMPRA",w/2,h-22);
-  const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="Constancia_"+S.cons[0][1]+".png"; a.click();
+  x.fillStyle="#8b2be2"; x.fillRect(0,0,w,10); x.fillStyle="#fbbf24"; x.fillRect(0,10,w,3);
+  x.textAlign="center"; x.font="800 36px "+f; x.fillStyle="#d77ef5"; x.fillText("REDFOX",w/2,96);
+  x.font="700 15px "+f; x.fillStyle="#a995c4"; x.fillText("CONSTANCIA DE RECARGA",w/2,130);
+  x.fillStyle="#3a2461"; x.fillRect(32,154,w-64,1);
+  x.textAlign="left"; x.fillStyle="#f3eafc"; let y=y0;
+  S.cons.forEach(l=>{ let fs=16; x.font="600 "+fs+"px "+f; while(x.measureText(l).width>w-64&&fs>10){ fs--; x.font="600 "+fs+"px "+f; } x.fillText(l,32,y); y+=paso; });
+  x.fillStyle="#3a2461"; x.fillRect(32,h-86,w-64,1);
+  x.textAlign="center"; x.font="700 14px "+f; x.fillStyle="#d77ef5"; x.fillText("GRACIAS POR LA PREFERENCIA",w/2,h-46);
+  x.fillStyle="#fbbf24"; x.fillRect(0,h-6,w,6);
+  const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="Constancia_"+S.cons[0].split(": ")[1]+".png"; a.click();
 };
 </script>
 </body>
