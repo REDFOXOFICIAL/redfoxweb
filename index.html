@@ -2,1465 +2,314 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RedFox — Recargas de Juegos por ID</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedFox — Recargas de juegos por ID</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background-color: #0b0614;
-    color: #f3e8ff;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* ================= ENCABEZADO ================= */
-  .header-redfox {
-    background: #140924;
-    color: #f6e4ff;
-    padding: 14px 16px;
-    border-bottom: 1px solid #3b1963;
-  }
-
-  .header-contenedor {
-    max-width: 1040px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .marca-bloque {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 6px;
-  }
-
-  .marca-logo-img {
-    width: 48px;
-    height: 48px;
-    border-radius: 11px;
-    object-fit: cover;
-    border: 1px solid #7c3aed;
-    background-color: #1f0e36;
-  }
-
-  .marca-textos h1 {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 0.7px;
-    color: #f6e4ff;
-  }
-
-  .marca-textos p {
-    font-size: 13px;
-    color: #c4b5fd;
-    margin-top: 2px;
-  }
-
-  .barra-soporte-superior {
-    margin: 10px auto 14px auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .barra-soporte-texto {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #d8b4fe;
-  }
-
-  .btn-ws-compacto {
-    text-decoration: none;
-    padding: 5px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 800;
-    background-color: #16a34a;
-    color: #ffffff;
-    border: 1px solid #15803d;
-  }
-
-  /* ================= CONTENIDO PRINCIPAL ================= */
-  .main-tienda {
-    flex: 1;
-    width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 8px 16px 28px 16px;
-  }
-
-  .paso-pais {
-    background-color: #140b24;
-    border: 1px solid #3b1963;
-    border-radius: 12px;
-    padding: 13px 16px;
-    margin-bottom: 18px;
-    text-align: center;
-  }
-
-  .paso-etiqueta {
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: #c4b5fd;
-    margin-bottom: 9px;
-  }
-
-  .selector-paises {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .btn-pais {
-    min-width: 130px;
-    padding: 10px 22px;
-    font-size: 13.5px;
-    font-weight: 800;
-    border: 1px solid #5b21b6;
-    background-color: #1d1033;
-    color: #e9d5ff;
-    border-radius: 9px;
-    cursor: pointer;
-  }
-
-  .btn-pais.activo {
-    background-color: #7c3aed;
-    border-color: #c084fc;
-    color: #ffffff;
-  }
-
-  .btn-pais.inhabilitado {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .aviso-pais-proximamente {
-    margin-top: 9px;
-    font-size: 12.5px;
-    font-weight: 800;
-    color: #fde047;
-  }
-
-  .titulo-seccion {
-    text-align: center;
-    font-size: 16px;
-    font-weight: 800;
-    color: #e9d5ff;
-    margin-bottom: 12px;
-  }
-
-  .grid-juegos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    max-width: 820px;
-    margin: 0 auto 20px auto;
-  }
-
-  .card-juego {
-    flex: 0 0 calc((100% - 42px) / 4);
-    border: 2px solid #2e154d;
-    border-radius: 14px;
-    overflow: hidden;
-    cursor: pointer;
-    background-color: #140b24;
-    padding: 0;
-    transition: transform 0.16s ease, border-color 0.16s ease;
-  }
-
-  .card-juego:hover,
-  .card-juego.seleccionado {
-    transform: scale(1.03);
-    border-color: #a855f7;
-  }
-
-  .card-juego img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-  }
-
-  .panel-regiones-ff {
-    display: none;
-    max-width: 620px;
-    margin: 0 auto 20px auto;
-  }
-
-  .panel-regiones-ff.visible { display: block; }
-
-  .grid-regiones-ff {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-
-  .card-region {
-    border: 2px solid #2e154d;
-    border-radius: 14px;
-    overflow: hidden;
-    cursor: pointer;
-    background-color: #140b24;
-    padding: 0;
-    width: 100%;
-  }
-
-  .card-region:hover,
-  .card-region.seleccionado {
-    transform: scale(1.03);
-    border-color: #a855f7;
-  }
-
-  .card-region img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-  }
-
-  .panel-region-servidor,
-  .panel-paquetes {
-    display: none;
-    max-width: 680px;
-    margin: 0 auto 18px auto;
-    background-color: #140b24;
-    border: 1px solid #3b1963;
-    border-radius: 12px;
-    padding: 15px 16px;
-  }
-
-  .panel-region-servidor.visible,
-  .panel-paquetes.visible { display: block; }
-
-  .select-region-servidor {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid #5b21b6;
-    background-color: #1d1033;
-    color: #f3e8ff;
-    font-size: 13.5px;
-    font-weight: 700;
-  }
-
-  .titulo-paquetes {
-    text-align: center;
-    font-size: 15px;
-    font-weight: 800;
-    color: #e9d5ff;
-    margin-bottom: 12px;
-  }
-
-  .grid-paquetes {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-
-  .btn-paquete {
-    background-color: #1d1033;
-    border: 1px solid #4c1d95;
-    color: #f3e8ff;
-    border-radius: 9px;
-    padding: 10px 12px;
-    cursor: pointer;
-    text-align: center;
-    font-weight: 700;
-    font-size: 13px;
-  }
-
-  .btn-paquete.seleccionado {
-    background-color: #7c3aed;
-    border-color: #d8b4fe;
-    color: #ffffff;
-  }
-
-  .precio-paquete {
-    display: block;
-    font-size: 14px;
-    font-weight: 800;
-    margin-top: 3px;
-    color: #e9d5ff;
-  }
-
-  .zona-comprar {
-    display: none;
-    max-width: 680px;
-    margin: 0 auto;
-    text-align: center;
-    background-color: #140b24;
-    border: 1px solid #5b21b6;
-    padding: 18px;
-    border-radius: 12px;
-  }
-
-  .zona-comprar.visible { display: block; }
-
-  .resumen-seleccion {
-    color: #f3e8ff;
-    font-size: 13.5px;
-    font-weight: 800;
-    margin-bottom: 12px;
-  }
-
-  .caja-paso-pedido {
-    background-color: #1d1033;
-    border: 1px solid #3b1963;
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 12px;
-    text-align: left;
-  }
-
-  .caja-label {
-    display: block;
-    color: #e9d5ff;
-    font-size: 12.5px;
-    font-weight: 800;
-    margin-bottom: 7px;
-  }
-
-  .fila-id-verificar {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .input-player-id {
-    flex: 1;
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid #5b21b6;
-    background-color: #0b0614;
-    color: #f3e8ff;
-    font-size: 13.5px;
-    font-weight: 700;
-    outline: none;
-  }
-
-  .btn-verificar-id {
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: 1px solid #c084fc;
-    background-color: #7c3aed;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .btn-verificar-id:disabled,
-  .btn-linea:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .resultado-verificar-id {
-    margin-top: 8px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-  }
-
-  .verificar-ok {
-    background-color: #0f291e;
-    border: 1px solid #16a34a;
-    color: #bbf7d0;
-  }
-
-  .verificar-aviso {
-    background-color: #2b2108;
-    border: 1px solid #ca8a04;
-    color: #fef08a;
-  }
-
-  .btn-linea {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 8px;
-    border: 1px solid #c084fc;
-    background-color: #6d28d9;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .barra-cargando-wrap {
-    display: none;
-    margin-top: 9px;
-    background-color: #0b0614;
-    border: 1px solid #4c1d95;
-    border-radius: 999px;
-    height: 10px;
-    overflow: hidden;
-  }
-
-  .barra-cargando-wrap.activa { display: block; }
-
-  .barra-cargando-fill {
-    width: 45%;
-    height: 100%;
-    background: linear-gradient(90deg, #7c3aed, #d8b4fe, #7c3aed);
-    animation: moverBarra 1.1s infinite ease-in-out;
-  }
-
-  @keyframes moverBarra {
-    0% { transform: translateX(-80%); }
-    50% { transform: translateX(130%); }
-    100% { transform: translateX(-80%); }
-  }
-
-  .estado-linea {
-    margin-top: 9px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #c4b5fd;
-  }
-
-  .panel-aprobado {
-    background-color: #180d2b;
-    border: 1px solid #7c3aed;
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 14px;
-    text-align: center;
-  }
-
-  .panel-aprobado-titulo {
-    font-size: 13.5px;
-    font-weight: 900;
-    color: #e9d5ff;
-    margin-bottom: 8px;
-  }
-
-  .aviso-monto-exacto {
-    background-color: #2b2108;
-    border: 1px solid #ca8a04;
-    color: #fef08a;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    margin-bottom: 10px;
-  }
-
-  .qr-aprobado-img {
-    max-width: 230px;
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    border: 1px solid #a855f7;
-    background: #ffffff;
-    margin: 0 auto 10px auto;
-    display: block;
-  }
-
-  .resumen-pedido-detalle {
-    background-color: #0b0614;
-    border: 1px solid #3b1963;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 13px;
-    color: #f3e8ff;
-    text-align: left;
-    line-height: 1.55;
-    margin-bottom: 12px;
-  }
-
-  .caja-subir-captura {
-    background-color: #1d1033;
-    border: 1px solid #3b1963;
-    border-radius: 10px;
-    padding: 12px;
-    text-align: left;
-  }
-
-  .input-archivo-captura {
-    width: 100%;
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid #4c1d95;
-    background-color: #0b0614;
-    color: #f3e8ff;
-    font-size: 12.5px;
-    margin-bottom: 10px;
-  }
-
-  .btn-subir-captura {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 8px;
-    border: 1px solid #c084fc;
-    background-color: #7c3aed;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-
-  .bloque-subsanacion-rf {
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 9px;
-    background-color: #261242;
-    border: 1px solid #eab308;
-  }
-
-  .fila-subsanar-rf {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-    flex-wrap: wrap;
-  }
-
-  .estado-pago-cliente {
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .estado-pago-amarillo {
-    background-color: #2b2108;
-    border: 1px solid #ca8a04;
-    color: #fef08a;
-  }
-
-  .estado-pago-verde {
-    background-color: #0f291e;
-    border: 1px solid #16a34a;
-    color: #bbf7d0;
-  }
-
-  .estado-pago-rechazado {
-    background-color: #2d0c14;
-    border: 1px solid #ef4444;
-    color: #fecaca;
-  }
-
-  .estado-pago-espera {
-    background-color: #1d1033;
-    border: 1px solid #7c3aed;
-    color: #e9d5ff;
-  }
-
-  /* CONSTANCIA VERTICAL */
-  .constancia-recarga {
-    margin-top: 12px;
-    background-color: #ffffff;
-    border: 4px solid #6b21a8;
-    border-radius: 8px;
-    padding: 14px 14px;
-    color: #4c1d95;
-    text-align: left;
-  }
-
-  .constancia-encabezado {
-    border-bottom: 2px solid #c084fc;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    text-align: center;
-  }
-
-  .constancia-marca {
-    font-size: 18px;
-    font-weight: 900;
-    color: #6b21a8;
-  }
-
-  .constancia-subtitulo {
-    font-size: 13px;
-    font-weight: 800;
-    color: #7e22ce;
-    margin-top: 4px;
-  }
-
-  .constancia-cuerpo {
-    font-size: 12.5px;
-    font-weight: 700;
-    line-height: 1.55;
-    margin-bottom: 10px;
-  }
-
-  .estado-completado-verde {
-    color: #16a34a;
-    font-weight: 900;
-  }
-
-  .constancia-pie {
-    border-top: 2px solid #d8b4fe;
-    padding-top: 8px;
-    margin-bottom: 10px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 900;
-    color: #581c87;
-  }
-
-  .constancia-acciones {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .btn-constancia-sec {
-    flex: 1;
-    min-width: 140px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid #6b21a8;
-    background-color: #f3e8ff;
-    color: #3b0764;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .btn-ws-auxiliar {
-    display: inline-block;
-    margin-top: 8px;
-    text-decoration: none;
-    background-color: #16a34a;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 800;
-    padding: 8px 12px;
-    border-radius: 8px;
-  }
-
-  .pagos-box {
-    border-top: 1px solid #3b1963;
-    padding-top: 12px;
-    margin-top: 10px;
-  }
-
-  .pagos-titulo {
-    color: #c4b5fd;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .pagos-logos {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .pagos-logos img {
-    height: 76px;
-    width: auto;
-    border-radius: 8px;
-    background: #ffffff;
-    padding: 4px;
-  }
-
-  .oculto { display: none !important; }
-
-  .footer-redfox {
-    background-color: #140924;
-    color: #c4b5fd;
-    padding: 18px 16px;
-    border-top: 1px solid #3b1963;
-    margin-top: auto;
-  }
-
-  .footer-contenedor {
-    max-width: 1040px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #2e154d;
-  }
-
-  .footer-col h3 {
-    font-size: 12.5px;
-    font-weight: 800;
-    color: #f3e8ff;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-  }
-
-  .footer-col p,
-  .footer-col a {
-    font-size: 12px;
-    color: #c4b5fd;
-    text-decoration: none;
-    display: block;
-    line-height: 1.45;
-  }
-
-  .footer-copy {
-    max-width: 1040px;
-    margin: 10px auto 0 auto;
-    text-align: center;
-    font-size: 11.5px;
-    color: #a78bfa;
-  }
-
-  @media (max-width: 720px) {
-    .card-juego { flex: 0 0 calc((100% - 14px) / 2); }
-    .grid-regiones-ff { grid-template-columns: repeat(2, 1fr); }
-    .fila-id-verificar { flex-direction: column; align-items: stretch; }
-    .footer-contenedor { grid-template-columns: 1fr; text-align: center; }
-  }
+:root{--bg:#10081c;--card:#1a1030;--card2:#24153f;--line:#3a2461;--ink:#f3eafc;--mut:#a995c4;--p:#8b2be2;--pl:#b45cf0;--title:#d77ef5;--y:#fbbf24;--ok:#4ade80;--err:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{width:100%;max-width:1280px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 40px}
+header{display:flex;align-items:center;justify-content:center;background:#780a96;border:1px solid var(--pl);border-radius:18px;padding:14px;margin-bottom:8px}
+header img{display:block;width:clamp(84px,14vw,120px);height:auto;aspect-ratio:1;border-radius:12px}
+.sub{color:var(--mut);font-size:13px;text-align:center;margin-bottom:14px}
+.pais{display:flex;max-width:none;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:11px;border-radius:12px;border:1px solid var(--pl);background:var(--p);color:#fff;margin-bottom:8px}
+.pais b{font-size:11px;letter-spacing:2px;opacity:.85}
+.pais.off{background:var(--card);border-color:var(--line);color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+h2{font-size:17px;font-weight:700;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tile{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-align:center;line-height:1.2;cursor:pointer}
+.tile:hover{border-color:var(--pl)}
+.tile.on{background:var(--p);border-color:var(--pl)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-align:left;cursor:pointer}
+.chip small{color:var(--y);font-weight:600;white-space:nowrap}
+.chip:hover{border-color:var(--pl)}
+.chip.on{background:var(--p);border-color:var(--pl)}
+.chip.on small{color:#fff}
+.sum{font-size:13px;color:var(--mut);margin-bottom:12px}
+input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:2px solid var(--pl);outline-offset:0}
+input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
+.line{display:flex;gap:8px}
+.btn{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--title);cursor:pointer}
+.btn.main{background:var(--y);border-color:var(--y);color:#2d1f00}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:13px;margin-top:10px;color:var(--mut)}
+.msg.ok{color:var(--ok)}.msg.warn{color:var(--y)}.msg.err{color:var(--err)}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:35%;background:var(--y);animation:mv 1.1s ease-in-out infinite}
+@keyframes mv{0%{margin-left:-35%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.qr{display:block;width:200px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff;padding:6px}
+.note{font-size:12.5px;color:var(--y);background:rgba(251,191,36,.12);border-radius:10px;padding:8px 10px}
+.cons div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.cons b{color:var(--mut);font-weight:500}
+.cons .t{justify-content:center;border:0;font-weight:800;color:var(--title);font-size:15px}
+[hidden]{display:none!important}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);margin-top:10px}
+footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
+footer a{color:var(--title);text-decoration:none}
 </style>
 </head>
 <body>
-
-  <header class="header-redfox">
-    <div class="header-contenedor">
-      <div class="marca-bloque">
-        <img
-          src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true"
-          alt="Logo RedFox"
-          class="marca-logo-img"
-        >
-        <div class="marca-textos">
-          <h1>REDFOX</h1>
-          <p>Recarga de juegos móviles</p>
-        </div>
-      </div>
-    </div>
+<main>
+<header>
+  <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
   </header>
+<div class="sub">Recargas solo con ID · Validación previa · Revisión y entrega manual</div>
 
-  <main class="main-tienda">
+<button class="pais" type="button"><b>PE</b> Perú</button>
+<button class="pais off" type="button" id="bo"><b>BO</b> Bolivia (Próximamente)</button>
 
-    <section class="barra-soporte-superior">
-      <span class="barra-soporte-texto">Soporte, recarga manual y consultas</span>
-      <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer" class="btn-ws-compacto">WhatsApp</a>
-    </section>
+<div class="card">
+  <h2>1. Juego y región / servidor</h2>
+  <div class="tiles" id="juegos"></div>
+  <div id="s-reg" hidden><div class="lbl" id="t-reg">Región</div><div class="grid" id="regs"></div></div>
+</div>
 
-    <section class="paso-pais">
-      <div class="paso-etiqueta">1. Selecciona tu país</div>
-      <div class="selector-paises">
-        <button type="button" class="btn-pais activo" onclick="seleccionarPais('peru', 'PERÚ', this)">PERÚ</button>
-        <button type="button" class="btn-pais inhabilitado" aria-disabled="true" onclick="seleccionarPais('bolivia', 'BOLIVIA', this)">BOLIVIA</button>
-      </div>
-      <div id="aviso-pais-proximamente" class="aviso-pais-proximamente oculto">PRÓXIMAMENTE</div>
-    </section>
+<div class="card" id="s-paq" hidden><h2>2. Paquete</h2><div class="grid" id="paqs"></div></div>
 
-    <section>
-      <h2 id="titulo-juegos" class="titulo-seccion">2. Elige tu juego — PERÚ</h2>
-      <div class="grid-juegos">
-        <button type="button" class="card-juego" onclick="elegirJuego('arena_breakout', 'Arena Breakout', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/ARENA%20BREAKOUT.png?raw=true" alt="Arena Breakout">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('blood_strike', 'Blood Strike', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/BLOOD%20STRIKE.png?raw=true" alt="Blood Strike">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('free_fire', 'Free Fire', true, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FREE%20FIRE.png?raw=true" alt="Free Fire">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('genshin_impact', 'Genshin Impact', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/GENSHIN%20IMPACT.png?raw=true" alt="Genshin Impact">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('honor_of_kings', 'Honor of Kings', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/HONOR%20OF%20KING.png?raw=true" alt="Honor of Kings">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('pubg_mobile', 'PUBG Mobile', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PUBG.png?raw=true" alt="PUBG Mobile">
-        </button>
-        <button type="button" class="card-juego" onclick="elegirJuego('wuthering_waves', 'Wuthering Waves', false, this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/WUTHERING%20WAVES.png?raw=true" alt="Wuthering Waves">
-        </button>
-      </div>
-    </section>
+<div class="card" id="s-buy" hidden>
+  <h2>3. Tu ID y disponibilidad</h2>
+  <div class="sum" id="sum"></div>
+  <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn" id="bver" type="button">Verificar</button></div>
+  <div class="msg" id="vid" hidden></div>
+  <div style="margin-top:14px"><button class="btn main" id="bcon" type="button">Consultar disponibilidad</button></div>
+  <div class="bar" id="bar" hidden><i></i></div>
+  <div class="msg" id="st1"></div>
+</div>
 
-    <section id="panel-regiones-ff" class="panel-regiones-ff">
-      <h2 class="titulo-seccion">3. Elige la región de Free Fire</h2>
-      <div class="grid-regiones-ff">
-        <button type="button" class="card-region" onclick="elegirRegionFF('Brasil', this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FREE%20FIRE%20BRASIL.png?raw=true" alt="Free Fire Brasil">
-        </button>
-        <button type="button" class="card-region" onclick="elegirRegionFF('Indonesia', this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FREE%20FIRE%20INDONESIA.png?raw=true" alt="Free Fire Indonesia">
-        </button>
-        <button type="button" class="card-region" onclick="elegirRegionFF('Latam', this)">
-          <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FREE%20FIRE%20LATAM.png?raw=true" alt="Free Fire Latam">
-        </button>
-      </div>
-    </section>
+<div class="card" id="pay" hidden>
+  <h2>4. Pago</h2>
+  <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
+  <img class="qr" id="qr" alt="QR de pago">
+  <div class="sum" id="det" style="text-align:center"></div>
+  <input type="file" id="cap" accept="image/*">
+  <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
+  <div class="msg" id="st2" hidden></div>
+  <a class="btn" id="bwa" href="#" target="_blank" rel="noopener" hidden style="display:inline-block;margin-top:10px;text-decoration:none">Escribir por WhatsApp</a>
+</div>
 
-    <section id="panel-region-servidor" class="panel-region-servidor">
-      <label for="select-region-servidor" class="paso-etiqueta" style="display:block; margin-bottom:7px;">
-        Selecciona la región del servidor
-      </label>
-      <select id="select-region-servidor" class="select-region-servidor" onchange="cambiarRegionServidor(this.value)">
-        <option value="AMERICA">AMERICA</option>
-        <option value="EUROPA">EUROPA</option>
-        <option value="ASIA">ASIA</option>
-        <option value="TW/HK/MO">TW/HK/MO</option>
-      </select>
-    </section>
+<div class="card cons" id="cons" hidden>
+  <div class="t">REDFOX · Constancia de recarga</div>
+  <div id="cl"></div>
+  <div class="line" style="margin-top:12px"><button class="btn" id="bcp" type="button">Copiar</button><button class="btn" id="bpng" type="button">Guardar imagen</button></div>
+</div>
 
-    <section id="panel-paquetes" class="panel-paquetes">
-      <h3 id="titulo-paquetes" class="titulo-paquetes">Paquetes disponibles</h3>
-      <div id="grid-paquetes" class="grid-paquetes"></div>
-    </section>
+<div class="card" id="diag" hidden><h2>Diagnóstico (solo administrador)</h2><button class="btn main" id="bdiag" type="button">Probar conexión con el Worker</button><pre id="dout"></pre></div>
 
-    <section id="zona-comprar" class="zona-comprar">
-      <div id="resumen-seleccion" class="resumen-seleccion"></div>
-
-      <div class="caja-paso-pedido">
-        <label for="input-player-id" class="caja-label">1) Escribe tu ID del jugador:</label>
-        <div class="fila-id-verificar">
-          <input
-            type="text"
-            id="input-player-id"
-            class="input-player-id"
-            placeholder="Ej: 123456789"
-            oninput="alCambiarPlayerId()"
-          >
-          <button
-            type="button"
-            id="btn-verificar-id"
-            class="btn-verificar-id"
-            onclick="verificarNombreJugador()"
-          >
-            Verificar ID
-          </button>
-        </div>
-        <div id="resultado-verificar-id" class="resultado-verificar-id oculto"></div>
-      </div>
-
-      <div class="caja-paso-pedido">
-        <span class="caja-label">2) Consultar disponibilidad:</span>
-        <button id="btn-consultar-linea" type="button" class="btn-linea" disabled onclick="consultarDisponibilidad()">Consultar disponibilidad</button>
-        <div id="barra-cargando" class="barra-cargando-wrap">
-          <div class="barra-cargando-fill"></div>
-        </div>
-        <div id="estado-linea" class="estado-linea">Primero valida tu ID; luego podrás consultar disponibilidad.</div>
-      </div>
-
-      <div id="panel-aprobado" class="panel-aprobado oculto">
-        <div id="titulo-qr-aprobado" class="panel-aprobado-titulo">QR DALE — PERÚ</div>
-        <div class="aviso-monto-exacto">
-          Para evitar errores o demoras, envíe el <strong>MONTO EXACTO</strong> del paquete indicado.
-        </div>
-        <img id="img-qr-aprobado" src="" alt="QR de Pago" class="qr-aprobado-img">
-        <div id="resumen-pedido-detalle" class="resumen-pedido-detalle"></div>
-
-        <div class="caja-subir-captura">
-          <label for="input-captura-pago" class="caja-label">3) Subir imagen de la captura de pago:</label>
-          <input type="file" id="input-captura-pago" class="input-archivo-captura" accept="image/*">
-          <button id="btn-subir-captura" type="button" class="btn-subir-captura" onclick="enviarCapturaPago()">
-            ENVIAR CAPTURA DE PAGO
-          </button>
-
-          <div id="estado-pago-cliente" class="estado-pago-cliente oculto"></div>
-
-          <div id="bloque-subsanacion" class="bloque-subsanacion-rf oculto">
-            <div id="subsanacion-aviso" class="estado-pago-cliente estado-pago-amarillo" style="margin-top:0;"></div>
-            <div id="paso-codigo-subsanar" class="fila-subsanar-rf">
-              <input type="text" id="input-codigo-subsanar" class="input-player-id" placeholder="PEDIDO N° (ej. FFLA000005)">
-              <button type="button" id="btn-subsanar" class="btn-verificar-id" onclick="activarSubsanarCaptura()">SUBSANAR</button>
-            </div>
-            <div id="paso-captura-subsanar" class="fila-subsanar-rf oculto">
-              <input type="file" id="input-captura-subsanar" class="input-archivo-captura" accept="image/*" style="margin-bottom:0;">
-              <button type="button" id="btn-enviar-subsanar" class="btn-verificar-id" onclick="enviarSubsanacionCaptura()">ENVIAR CAPTURA</button>
-            </div>
-          </div>
-
-          <div id="constancia-recarga" class="constancia-recarga oculto">
-            <div class="constancia-encabezado">
-              <div class="constancia-marca">REDFOX</div>
-              <div class="constancia-subtitulo">CONSTANCIA DE RECARGA</div>
-            </div>
-            <div id="constancia-cuerpo" class="constancia-cuerpo"></div>
-            <div class="constancia-pie">GRACIAS POR LA PREFERENCIA</div>
-            <div class="constancia-acciones">
-              <button type="button" class="btn-constancia-sec" onclick="copiarConstancia()">Copiar constancia</button>
-              <button type="button" class="btn-constancia-sec" onclick="guardarConstanciaComoImagen()">Guardar como imagen</button>
-            </div>
-          </div>
-
-          <a
-            id="btn-ws-soporte"
-            href="https://wa.me/51929570403"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-ws-auxiliar oculto"
-          >
-            Comunicarse por WhatsApp
-          </a>
-        </div>
-      </div>
-
-      <div id="pagos-box" class="pagos-box">
-        <div class="pagos-titulo">Medios de pago disponibles</div>
-        <div class="pagos-logos">
-          <img id="pago-yape" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/YAPE.png?raw=true" alt="Yape">
-          <img id="pago-plin" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/PLIN.png?raw=true" alt="Plin">
-          <img id="pago-qr" src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20SIMPLE.png?raw=true" alt="QR" class="oculto">
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="footer-redfox">
-    <div class="footer-contenedor">
-      <div class="footer-col">
-        <h3>RedFox</h3>
-        <p>Recargas digitales por ID de jugador. Sin pedir contraseñas ni acceso a tu cuenta.</p>
-      </div>
-      <div class="footer-col">
-        <h3>Medios de Pago</h3>
-        <p>Perú: Yape y Plin (Soles)</p>
-        <p>Bolivia: QR (Bolivianos)</p>
-      </div>
-      <div class="footer-col">
-        <h3>Atención Directa</h3>
-        <a href="https://wa.me/51929570403" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 570 403</a>
-      </div>
-    </div>
-    <div class="footer-copy">&copy; 2026 RedFox — Todos los derechos reservados.</div>
-  </footer>
-
+<footer>Nunca te pedimos contraseñas.<br><a href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp +51 929 570 403</a> · © 2026 RedFox</footer>
+</main>
 <script>
-  const WHATSAPP_NUMERO = "51929570403";
-  const ENDPOINT_CONSULTA_LINEA = "https://redfox.fulltransferencias.workers.dev";
-  const CLAVE_EXCEL_STORAGE = "redfox_registro_recargas_excel_v1";
+// ===== CONFIGURACIÓN (cambia aquí si tu Worker tiene otra URL) =====
+const API = "https://redfoxoficial.fulltransferencias.workers.dev";
+const WA = "51929570403";
+const IMG = n => "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/" + encodeURIComponent(n) + "?raw=true";
+const QR_PERU = IMG("QR LEMON.png");
 
-  const URL_QR_PERU = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20LEMON.png?raw=true";
-  const URL_QR_BOLIVIA = "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/QR%20TAKENOS.png?raw=true";
+const JUEGOS = [
+  {id:"ab",n:"Arena Breakout",img:"ARENA BREAKOUT.png"},
+  {id:"bs",n:"Blood Strike",img:"BLOOD STRIKE.png"},
+  {id:"ff",n:"Free Fire",img:"FREE FIRE.png",ff:1},
+  {id:"gi",n:"Genshin Impact",img:"GENSHIN IMPACT.png",srv:1},
+  {id:"hok",n:"Honor of Kings",img:"HONOR OF KING.png"},
+  {id:"pubg",n:"PUBG Mobile",img:"PUBG.png"},
+  {id:"ww",n:"Wuthering Waves",img:"WUTHERING WAVES.png",srv:1}
+];
+const SERV = ["AMERICA","EUROPA","ASIA","TW/HK/MO"];
+const FFR = ["Latam","Brasil","Indonesia"];
+// "Paquete|precio en soles"
+const CAT = {
+  ab:["60 Bonos|3.50","335 Bonos|17.00","675 Bonos|33.00","1690 Bonos|80.00","3400 Bonos|158.00","6820 Bonos|305.00","P. Principiante|3.50","P. Batalla Avanzado|4.00","P. Batalla Premium|16.00","P. Batalla Premium Trimestral|43.00"],
+  bs:["105 Oro|3.20","320 Oro|9.00","540 Oro|15.00","1100 Oro|29.00","2260 Oro|57.00","5800 Oro|141.00","Pase de Nivel|7.00","Pase Elite|13.00","Pase Premium|29.00"],
+  Latam:["110 Diamantes|3.00","341 Diamantes|9.50","572 Diamantes|14.50","1166 Diamantes|28.00","2398 Diamantes|55.00","6160 Diamantes|138.00","Tarjeta Semanal|7.00","Tarjeta Mensual|28.00","Pase Booyah|8.50"],
+  Brasil:["110 Diamantes|3.50","341 Diamantes|10.00","572 Diamantes|15.00","1166 Diamantes|29.00","2398 Diamantes|58.00","6160 Diamantes|138.00","Tarjeta Semanal|7.50","Tarjeta Mensual|33.00","Pase Booyah|8.00","Pase Booyah Plus|21.00"],
+  Indonesia:["100 Diamantes|3.50","355 Diamantes|11.00","720 Diamantes|21.00","1450 Diamantes|42.00","2180 Diamantes|62.00","3640 Diamantes|102.00","5820 Diamantes|162.00","Membresía Semanal|8.00","Membresía Mensual|21.00"],
+  gi:["60 Cristales|4.00","330 Cristales|19.00","1090 Cristales|57.00","2240 Cristales|112.00","3880 Cristales|190.00","Bendición Lunar|19.00"],
+  hok:["80 Fichas|3.50","240 Fichas|11.00","400 Fichas|18.00","560 Fichas|25.00","830 Fichas|35.00","1245 Fichas|52.00","2508 Fichas|101.00","4180 Fichas|168.00","Pase Semanal|4.00","Pase Semanal Plus|12.00"],
+  pubg:["60 UC|4.00","325 UC|18.00","660 UC|35.00","1800 UC|85.00","3850 UC|168.00"],
+  ww:["60 Lunitas|3.50","330 Lunitas|17.00","1090 Lunitas|50.00","2240 Lunitas|98.00","3880 Lunitas|165.00","Suscripción Lunita|17.00"]
+};
 
-  const JUEGOS_CON_SERVIDOR = ["genshin_impact", "wuthering_waves"];
+const $ = id => document.getElementById(id);
+const S = {j:null, region:"", pi:-1, nombre:"", pid:"", reqId:"", sub:false, t1:null, t2:null, cons:null};
 
-  const catalogoPaquetes = {
-    arena_breakout: [
-      { nombre: "60 Bonos", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-      { nombre: "335 Bonos", peru: "S/ 17.00", bolivia: "Bs 34.00" },
-      { nombre: "675 Bonos", peru: "S/ 33.00", bolivia: "Bs 66.00" },
-      { nombre: "1690 Bonos", peru: "S/ 80.00", bolivia: "Bs 160.00" },
-      { nombre: "3400 Bonos", peru: "S/ 158.00", bolivia: "Bs 316.00" },
-      { nombre: "6820 Bonos", peru: "S/ 305.00", bolivia: "Bs 610.00" },
-      { nombre: "P. Principiante", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-      { nombre: "P. Batalla Avanzado", peru: "S/ 4.00", bolivia: "Bs 8.00" },
-      { nombre: "P. Batalla Premium", peru: "S/ 16.00", bolivia: "Bs 32.00" },
-      { nombre: "P. Batalla Premium Trimestral", peru: "S/ 43.00", bolivia: "Bs 86.00" }
-    ],
-    blood_strike: [
-      { nombre: "105 Oro", peru: "S/ 3.20", bolivia: "Bs 6.40" },
-      { nombre: "320 Oro", peru: "S/ 9.00", bolivia: "Bs 18.00" },
-      { nombre: "540 Oro", peru: "S/ 15.00", bolivia: "Bs 30.00" },
-      { nombre: "1100 Oro", peru: "S/ 29.00", bolivia: "Bs 58.00" },
-      { nombre: "2260 Oro", peru: "S/ 57.00", bolivia: "Bs 114.00" },
-      { nombre: "5800 Oro", peru: "S/ 141.00", bolivia: "Bs 282.00" },
-      { nombre: "Pase de Nivel", peru: "S/ 7.00", bolivia: "Bs 14.00" },
-      { nombre: "Pase Elite", peru: "S/ 13.00", bolivia: "Bs 26.00" },
-      { nombre: "Pase Premium", peru: "S/ 29.00", bolivia: "Bs 58.00" }
-    ],
-    free_fire: {
-      Latam: [
-        { nombre: "110 Diamantes", peru: "S/ 3.00", bolivia: "Bs 6.00" },
-        { nombre: "341 Diamantes", peru: "S/ 9.50", bolivia: "Bs 17.00" },
-        { nombre: "572 Diamantes", peru: "S/ 14.50", bolivia: "Bs 27.00" },
-        { nombre: "1166 Diamantes", peru: "S/ 28.00", bolivia: "Bs 52.00" },
-        { nombre: "2398 Diamantes", peru: "S/ 56.00", bolivia: "Bs 102.00" },
-        { nombre: "6160 Diamantes", peru: "S/ 138.00", bolivia: "Bs 256.00" },
-        { nombre: "Tarjeta Semanal", peru: "S/ 7.00", bolivia: "Bs 14.00" },
-        { nombre: "Tarjeta Mensual", peru: "S/ 28.00", bolivia: "Bs 56.00" },
-        { nombre: "Pase Booyah", peru: "S/ 8.50", bolivia: "Bs 17.00" }
-      ],
-      Brasil: [
-        { nombre: "110 Diamantes", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-        { nombre: "341 Diamantes", peru: "S/ 10.00", bolivia: "Bs 20.00" },
-        { nombre: "572 Diamantes", peru: "S/ 15.00", bolivia: "Bs 30.00" },
-        { nombre: "1166 Diamantes", peru: "S/ 29.00", bolivia: "Bs 58.00" },
-        { nombre: "2398 Diamantes", peru: "S/ 58.00", bolivia: "Bs 116.00" },
-        { nombre: "6160 Diamantes", peru: "S/ 138.00", bolivia: "Bs 276.00" },
-        { nombre: "Tarjeta Semanal", peru: "S/ 7.50", bolivia: "Bs 15.00" },
-        { nombre: "Tarjeta Mensual", peru: "S/ 33.00", bolivia: "Bs 66.00" },
-        { nombre: "Pase Booyah", peru: "S/ 8.00", bolivia: "Bs 16.00" },
-        { nombre: "Pase Booyah Plus", peru: "S/ 21.00", bolivia: "Bs 42.00" }
-      ],
-      Indonesia: [
-        { nombre: "100 Diamantes", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-        { nombre: "355 Diamantes", peru: "S/ 11.00", bolivia: "Bs 22.00" },
-        { nombre: "720 Diamantes", peru: "S/ 21.00", bolivia: "Bs 42.00" },
-        { nombre: "1450 Diamantes", peru: "S/ 42.00", bolivia: "Bs 84.00" },
-        { nombre: "2180 Diamantes", peru: "S/ 62.00", bolivia: "Bs 124.00" },
-        { nombre: "3640 Diamantes", peru: "S/ 102.00", bolivia: "Bs 204.00" },
-        { nombre: "5820 Diamantes", peru: "S/ 162.00", bolivia: "Bs 324.00" },
-        { nombre: "Membresía Semanal", peru: "S/ 8.00", bolivia: "Bs 16.00" },
-        { nombre: "Membresía Mensual", peru: "S/ 21.00", bolivia: "Bs 42.00" }
-      ]
-    },
-    genshin_impact: [
-      { nombre: "60 Cristales", peru: "S/ 4.00", bolivia: "Bs 8.00" },
-      { nombre: "330 Cristales", peru: "S/ 19.00", bolivia: "Bs 38.00" },
-      { nombre: "1090 Cristales", peru: "S/ 57.00", bolivia: "Bs 114.00" },
-      { nombre: "2240 Cristales", peru: "S/ 112.00", bolivia: "Bs 224.00" },
-      { nombre: "3880 Cristales", peru: "S/ 190.00", bolivia: "Bs 380.00" },
-      { nombre: "Bendición Lunar", peru: "S/ 19.00", bolivia: "Bs 38.00" }
-    ],
-    honor_of_kings: [
-      { nombre: "80 Fichas", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-      { nombre: "240 Fichas", peru: "S/ 11.00", bolivia: "Bs 22.00" },
-      { nombre: "400 Fichas", peru: "S/ 18.00", bolivia: "Bs 36.00" },
-      { nombre: "560 Fichas", peru: "S/ 25.00", bolivia: "Bs 50.00" },
-      { nombre: "830 Fichas", peru: "S/ 35.00", bolivia: "Bs 70.00" },
-      { nombre: "1245 Fichas", peru: "S/ 52.00", bolivia: "Bs 104.00" },
-      { nombre: "2508 Fichas", peru: "S/ 101.00", bolivia: "Bs 202.00" },
-      { nombre: "4180 Fichas", peru: "S/ 168.00", bolivia: "Bs 336.00" },
-      { nombre: "Pase Semanal", peru: "S/ 4.00", bolivia: "Bs 8.00" },
-      { nombre: "Pase Semanal Plus", peru: "S/ 12.00", bolivia: "Bs 24.00" }
-    ],
-    pubg_mobile: [
-      { nombre: "60 UC", peru: "S/ 4.00", bolivia: "Bs 8.00" },
-      { nombre: "325 UC", peru: "S/ 18.00", bolivia: "Bs 36.00" },
-      { nombre: "660 UC", peru: "S/ 35.00", bolivia: "Bs 70.00" },
-      { nombre: "1800 UC", peru: "S/ 85.00", bolivia: "Bs 170.00" },
-      { nombre: "3850 UC", peru: "S/ 168.00", bolivia: "Bs 336.00" }
-    ],
-    wuthering_waves: [
-      { nombre: "60 Lunitas", peru: "S/ 3.50", bolivia: "Bs 7.00" },
-      { nombre: "330 Lunitas", peru: "S/ 17.00", bolivia: "Bs 34.00" },
-      { nombre: "1090 Lunitas", peru: "S/ 50.00", bolivia: "Bs 100.00" },
-      { nombre: "2240 Lunitas", peru: "S/ 98.00", bolivia: "Bs 196.00" },
-      { nombre: "3880 Lunitas", peru: "S/ 165.00", bolivia: "Bs 330.00" },
-      { nombre: "Suscripción Lunita", peru: "S/ 17.00", bolivia: "Bs 34.00" }
-    ]
-  };
+function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
+function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
+async function post(path, body){ const r = await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); return r.json(); }
+function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); S.t1=S.t2=null; }
+function lista(){ if(!S.j) return []; return CAT[S.j.ff ? S.region : S.j.id] || []; }
+function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>1 ? {n:p[0], precio:"S/ "+p[1]} : null; }
 
-  let paisCodigo = "peru", paisNombre = "PERÚ", juegoId = "", juegoNombre = "", esJuegoFF = false;
-  let regionActual = "", regionServidor = "AMERICA", paqueteIndice = -1;
-  let jugadorValidadoNombre = "", idValidadoConfirmado = false, idValidadoValor = "";
-  let reqIdActual = "", disponibilidadConfirmada = false;
-  let intervaloConsulta = null, intervaloPago = null;
-  let ultimoEstadoPagoRenderizado = "", ultimaConstanciaTexto = "", ultimaConstanciaDatos = null;
-  let temporizadorAvisoPais = null;
+// ---------- pasos ----------
+JUEGOS.forEach(j=>{
+  const b=mk("button","tile",null,()=>pickJuego(j)); b.type="button"; b.title=j.n;
+  b.appendChild(mk("span",null,j.n));
+  j.el=b; $("juegos").appendChild(b);
+});
+$("bo").onclick=()=>{ $("bo").querySelector("small").textContent="próximamente"; };
 
-  const tieneRegionServidor = () => JUEGOS_CON_SERVIDOR.includes(juegoId);
-  const obtenerRegionActiva = () => (esJuegoFF && regionActual) ? regionActual : (tieneRegionServidor() && regionServidor) ? regionServidor : "";
-  const obtenerPlayerId = () => (document.getElementById("input-player-id")?.value || "").trim();
-  const obtenerListaPaquetesActual = () => !juegoId ? [] : esJuegoFF ? (catalogoPaquetes.free_fire?.[regionActual] || []) : (catalogoPaquetes[juegoId] || []);
-  const obtenerItemSeleccionado = () => obtenerListaPaquetesActual()[paqueteIndice] || null;
+function resetPedido(){
+  stopTimers(); S.reqId=""; S.sub=false; S.cons=null;
+  $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); $("bar").hidden=true;
+  $("bwa").hidden=true; $("bcon").disabled=false; $("bcap").disabled=false; $("cap").value="";
+}
+function pickJuego(j){
+  S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
+  JUEGOS.forEach(x=>x.el.classList.toggle("on",x===j));
+  resetPedido();
+  const regs=$("regs"); regs.innerHTML="";
+  if(j.ff||j.srv){
+    const opts=j.ff?FFR:SERV; $("t-reg").textContent=j.ff?"Región de Free Fire":"Servidor";
+    if(j.srv) S.region=SERV[0];
+    opts.forEach(o=>{ const c=mk("button","chip"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); resetPedido(); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
+    $("s-reg").hidden=false;
+  } else $("s-reg").hidden=true;
+  drawPaq();
+  (j.ff||j.srv?$("s-reg"):$("s-paq")).scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function drawPaq(){
+  const box=$("paqs"); box.innerHTML="";
+  const l=lista(); $("s-buy").hidden=true;
+  if(!l.length){ $("s-paq").hidden=true; return; }
+  l.forEach((p,i)=>{ const [n,pr]=p.split("|"); const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; resetPedido(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,"S/ "+pr)); box.appendChild(c); });
+  $("s-paq").hidden=false;
+  if(S.pi>=0) showBuy();
+}
+function datos(){
+  const it=item();
+  return { pais:"PERÚ", juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:S.pid||$("pid").value.trim(), nombre:S.nombre };
+}
+function showBuy(){
+  const it=item(); if(!it) return;
+  $("sum").textContent=S.j.n+(S.region?" · "+S.region:"")+" · "+it.n+" · "+it.precio;
+  $("s-buy").hidden=false;
+  $("s-buy").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("pid").oninput=()=>{ S.nombre=""; msg("vid",""); };
 
-  function limpiarVerificacionId() {
-    jugadorValidadoNombre = ""; idValidadoConfirmado = false; idValidadoValor = "";
-    const btnVer = document.getElementById("btn-verificar-id");
-    const btnDisp = document.getElementById("btn-consultar-linea");
-    const estadoLinea = document.getElementById("estado-linea");
-    const caja = document.getElementById("resultado-verificar-id");
-    if (btnVer) btnVer.disabled = false;
-    if (btnDisp) btnDisp.disabled = true;
-    if (estadoLinea && !disponibilidadConfirmada) estadoLinea.textContent = 'Primero valida tu ID; luego podrás consultar disponibilidad.';
-    if (caja) { caja.className = "resultado-verificar-id oculto"; caja.textContent = ""; }
-  }
+// ---------- diagnóstico: abrir la web con #diag al final de la URL ----------
+if(location.hash==="#diag") $("diag").hidden=false;
+$("bdiag").onclick=async()=>{
+  const out=[]; $("dout").textContent="Probando…";
+  const t=async(n,fn)=>{ try{ out.push(n+": "+await fn()); }catch(e){ out.push(n+": FALLÓ → "+e.message); } $("dout").textContent=out.join("\n\n"); };
+  await t("1) Worker en línea",async()=>{const r=await fetch(API+"/");return r.status+" "+await r.text();});
+  await t("2) Variables del Worker",async()=>{const r=await fetch(API+"/debug-env");return r.status+" "+await r.text();});
+  await t("3) Verificar ID (Free Fire Latam)",async()=>{const r=await fetch(API+"/validar-id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({juego:"Free Fire",region:"Latam",playerId:$("pid").value.trim()||"123456789"})});return r.status+" "+await r.text();});
+};
 
-  function alCambiarPlayerId() {
-    const actual = obtenerPlayerId();
-    if (!actual || (idValidadoConfirmado && actual !== idValidadoValor)) limpiarVerificacionId();
-    actualizarResumenSeleccion();
-  }
+// ---------- verificar ID ----------
+$("bver").onclick=async()=>{
+  const id=$("pid").value.trim();
+  if(!id) return msg("vid","Escribe tu ID del jugador.","warn");
+  $("bver").disabled=true; msg("vid","Verificando…");
+  try{
+    const res=await fetch(API+"/validar-id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({juego:S.j.n,region:S.region,playerId:id})});
+    const r=await res.json().catch(()=>({}));
+    if(r.valid && r.name){ S.nombre=r.name; msg("vid","Jugador: "+r.name,"ok"); }
+    else if(r.status==="invalid") msg("vid","ID inválido o no encontrado. Revísalo.","warn");
+    else if(r.valid && r.status==="unverified") msg("vid","Este juego no muestra nombre; puedes continuar.");
+    else msg("vid","No se pudo verificar ("+(r.error||("HTTP "+res.status))+"). Puedes continuar con tu pedido.","warn");
+  }catch(e){ msg("vid","No se pudo conectar para verificar ("+e.message+"). Puedes continuar.","warn"); }
+  $("bver").disabled=false;
+};
 
-  async function verificarNombreJugador() {
-    const btn = document.getElementById("btn-verificar-id");
-    const btnDisp = document.getElementById("btn-consultar-linea");
-    const estadoLinea = document.getElementById("estado-linea");
-    const caja = document.getElementById("resultado-verificar-id");
-    const playerId = obtenerPlayerId();
-    const region = obtenerRegionActiva();
+// ---------- disponibilidad ----------
+$("bcon").onclick=async()=>{
+  const id=$("pid").value.trim();
+  if(!id) return msg("st1","Escribe tu ID del jugador primero.","warn");
+  resetPedido(); S.pid=id; $("bcon").disabled=true; $("bar").hidden=false; msg("st1","Consultando, espera un momento…");
+  const d=datos();
+  try{
+    const r=await post("/solicitar",{pais:d.pais,juego:d.juego,region:d.region,playerId:d.id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
+    if(!r.ok||!r.reqId){ $("bar").hidden=true; $("bcon").disabled=false; return msg("st1",r.error||"No se pudo crear el pedido. Intenta de nuevo.","err"); }
+    S.reqId=r.reqId; let n=0;
+    S.t1=setInterval(async()=>{
+      if(++n>150){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; return msg("st1","Sin respuesta a tiempo. Consulta de nuevo o escribe por WhatsApp.","warn"); }
+      try{
+        const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
+        if(e.estado==="aprobado"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); showPay(); }
+        else if(e.estado==="rechazado"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","No disponible por ahora.","err"); }
+        else if(e.estado==="caducado_10m"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","El pedido caducó. Vuelve a consultar.","warn"); }
+      }catch(_){}
+    },2000);
+  }catch(e){ $("bar").hidden=true; $("bcon").disabled=false; msg("st1","Error de conexión con el sistema.","err"); }
+};
 
-    jugadorValidadoNombre = ""; idValidadoConfirmado = false;
-    if (btnDisp) btnDisp.disabled = true;
-    if (!juegoNombre || !playerId) {
-      caja.className = "resultado-verificar-id verificar-aviso";
-      caja.textContent = "Escribe primero tu ID del jugador.";
-      return;
-    }
+function showPay(){
+  const d=datos();
+  $("qr").src=QR_PERU;
+  $("det").textContent="Pedido "+S.reqId+" · "+d.paquete+" · "+d.costo;
+  $("pay").hidden=false; $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function waLink(){
+  const d=datos();
+  $("bwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, consulta por mi pedido "+S.reqId+"\n"+d.juego+(d.region?" ("+d.region+")":"")+" · ID "+d.id+" · "+d.paquete+" · "+d.costo);
+  $("bwa").hidden=false;
+}
 
-    btn.disabled = true;
-    caja.className = "resultado-verificar-id verificar-aviso";
-    caja.textContent = "Verificando ID...";
-
-    try {
-      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/validar-id`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ juego: juegoNombre, region, playerId, player_id: playerId })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok !== false && data.valid !== false && data.status !== "invalid") {
-        jugadorValidadoNombre = data.name ? String(data.name).trim() : "";
-        idValidadoConfirmado = true; idValidadoValor = playerId;
-        caja.className = "resultado-verificar-id verificar-ok";
-        caja.textContent = jugadorValidadoNombre ? `ID validado: ${jugadorValidadoNombre}` : "ID validado. Ya puedes consultar disponibilidad.";
-        btn.disabled = true;
-        if (btnDisp) btnDisp.disabled = false;
-        if (estadoLinea) estadoLinea.textContent = 'ID validado. Ya puedes pulsar "Consultar disponibilidad".';
-      } else {
-        caja.className = "resultado-verificar-id verificar-aviso";
-        caja.textContent = data.error || data.mensaje || "ID inválido o no encontrado.";
-        btn.disabled = false;
-      }
-    } catch {
-      caja.className = "resultado-verificar-id verificar-aviso";
-      caja.textContent = "No se pudo consultar el ID; intenta de nuevo.";
-      btn.disabled = false;
-    } finally {
-      actualizarResumenSeleccion();
-      if (disponibilidadConfirmada) actualizarPanelAprobado();
-    }
-  }
-
-  function obtenerDatosOrdenadosActuales() {
-    const item = obtenerItemSeleccionado();
-    const precio = item ? (paisCodigo === "peru" ? item.peru : item.bolivia) : "-";
-    const paquete = item ? item.nombre : "-";
-    const region = obtenerRegionActiva();
-    const idJugador = obtenerPlayerId() || "Por indicar";
-    const lineas = [];
-    if (reqIdActual) lineas.push({ label: "PEDIDO N°", valor: reqIdActual });
-    lineas.push({ label: "País", valor: paisNombre }, { label: "Juego", valor: juegoNombre });
-    if (region) lineas.push({ label: "Región", valor: region });
-    lineas.push({ label: "ID", valor: idJugador });
-    if (jugadorValidadoNombre) lineas.push({ label: "Jugador", valor: jugadorValidadoNombre });
-    lineas.push({ label: "Paquete", valor: paquete }, { label: "Precio", valor: precio });
-    return { pedidoId: reqIdActual, pais: paisNombre, juego: juegoNombre, region, id: idJugador, player_name: jugadorValidadoNombre, paquete, precio, lineas };
-  }
-
-  function actualizarPagosPorPais() {
-    const y = document.getElementById("pago-yape"), p = document.getElementById("pago-plin"), q = document.getElementById("pago-qr");
-    if (paisCodigo === "peru") { y.classList.remove("oculto"); p.classList.remove("oculto"); q.classList.add("oculto"); }
-    else { y.classList.add("oculto"); p.classList.add("oculto"); q.classList.remove("oculto"); }
-  }
-
-  function actualizarEnlaceWsSoporte() {
-    const datos = obtenerDatosOrdenadosActuales();
-    const texto = ["Hola RedFox, consulta sobre mi pedido:", ...datos.lineas.map(l => `${l.label}: ${l.valor}`)].join("\n");
-    document.getElementById("btn-ws-soporte").href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
-  }
-
-  function actualizarPanelAprobado() {
-    const panel = document.getElementById("panel-aprobado"), pagos = document.getElementById("pagos-box");
-    if (!disponibilidadConfirmada) { panel.classList.add("oculto"); pagos.classList.remove("oculto"); return; }
-    pagos.classList.add("oculto");
-    document.getElementById("titulo-qr-aprobado").textContent = paisCodigo === "peru" ? "QR DALE — PERÚ" : "QR — BOLIVIA";
-    document.getElementById("img-qr-aprobado").src = paisCodigo === "peru" ? URL_QR_PERU : URL_QR_BOLIVIA;
-    const datos = obtenerDatosOrdenadosActuales();
-    document.getElementById("resumen-pedido-detalle").innerHTML = datos.lineas.map(l => `<strong>${l.label}:</strong> ${l.valor}`).join("<br>");
-    actualizarEnlaceWsSoporte();
-    panel.classList.remove("oculto");
-  }
-
-  function ocultarSubsanacion() {
-    document.getElementById("bloque-subsanacion")?.classList.add("oculto");
-    document.getElementById("paso-codigo-subsanar")?.classList.remove("oculto");
-    document.getElementById("paso-captura-subsanar")?.classList.add("oculto");
-    const c = document.getElementById("input-codigo-subsanar"), f = document.getElementById("input-captura-subsanar");
-    if (c) c.value = ""; if (f) f.value = "";
-  }
-
-  function mostrarSubsanacion(pedidoId, vencida) {
-    const bloque = document.getElementById("bloque-subsanacion"), aviso = document.getElementById("subsanacion-aviso"), ws = document.getElementById("btn-ws-soporte");
-    if (!bloque || !aviso) return;
-    bloque.classList.remove("oculto");
-    aviso.className = "estado-pago-cliente estado-pago-amarillo";
-    aviso.textContent = vencida
-      ? `PAGO INCOMPLETO — PEDIDO N°: ${pedidoId}. Pasó 1 hora; escríbenos por WhatsApp (${WHATSAPP_NUMERO}).`
-      : `PAGO INCOMPLETO — PEDIDO N°: ${pedidoId}. Subsanación vigente 1 hora.`;
-    if (ws) { ws.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("Hola RedFox, consulta por PEDIDO N°: " + pedidoId)}`; ws.classList.remove("oculto"); }
-  }
-
-  function activarSubsanarCaptura() {
-    const code = (document.getElementById("input-codigo-subsanar")?.value || "").trim().toUpperCase();
-    const aviso = document.getElementById("subsanacion-aviso");
-    if (!code || (reqIdActual && code !== reqIdActual)) {
-      if (aviso) { aviso.className = "estado-pago-cliente estado-pago-rechazado"; aviso.textContent = `Ingresa el código exacto: ${reqIdActual || "PEDIDO N°"}`; }
-      return;
-    }
-    reqIdActual = code;
-    document.getElementById("paso-codigo-subsanar")?.classList.add("oculto");
-    document.getElementById("paso-captura-subsanar")?.classList.remove("oculto");
-    if (aviso) { aviso.className = "estado-pago-cliente estado-pago-verde"; aviso.textContent = `Código ${code} verificado. Sube la captura restante.`; }
-  }
-
-  async function enviarSubsanacionCaptura() {
-    const inp = document.getElementById("input-captura-subsanar"), btn = document.getElementById("btn-enviar-subsanar"), aviso = document.getElementById("subsanacion-aviso");
-    const archivo = inp?.files?.[0];
-    if (!archivo || !reqIdActual) return;
-    btn.disabled = true;
-    const datos = obtenerDatosOrdenadosActuales();
-    const fd = new FormData();
-    fd.append("captura", archivo); fd.append("reqId", reqIdActual); fd.append("subsanacion", "true");
-    fd.append("pais", datos.pais); fd.append("juego", datos.juego); fd.append("region", datos.region);
-    fd.append("player_id", datos.id); if (datos.player_name) fd.append("player_name", datos.player_name);
-    fd.append("paquete", datos.paquete); fd.append("precio", datos.precio);
-    try {
-      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/enviar-captura`, { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        inp.value = ""; ultimoEstadoPagoRenderizado = "esperando";
-        if (aviso) { aviso.className = "estado-pago-cliente estado-pago-verde"; aviso.textContent = `Subsanación enviada para PEDIDO N°: ${reqIdActual}.`; }
-        iniciarPollingPago(reqIdActual, reqIdActual);
-      } else { btn.disabled = false; if (aviso) { aviso.className = "estado-pago-cliente estado-pago-rechazado"; aviso.textContent = data.error || "Error al subsanar."; } }
-    } catch { btn.disabled = false; }
-  }
-
-  function limpiarConstanciaVisual() {
-    document.getElementById("constancia-recarga")?.classList.add("oculto");
-    const c = document.getElementById("constancia-cuerpo"); if (c) c.innerHTML = "";
-    ultimaConstanciaTexto = ""; ultimaConstanciaDatos = null;
-  }
-
-  function guardarRecargaEnExcel(codigo, fechaHora, datos) {
-    try {
-      const arr = JSON.parse(localStorage.getItem(CLAVE_EXCEL_STORAGE) || "[]");
-      if (Array.isArray(arr) && !arr.some(r => r.codigo === codigo)) {
-        arr.push({ codigo, fecha_hora: fechaHora, pais: datos.pais, juego: datos.juego, region: datos.region || "-", id_jugador: datos.id, jugador: datos.player_name || "-", paquete: datos.paquete, precio: datos.precio });
-        localStorage.setItem(CLAVE_EXCEL_STORAGE, JSON.stringify(arr));
-      }
-    } catch {}
-  }
-
-  function mostrarConstanciaYRegistrar(codigoOperacion, datos, cApi) {
-    const codigoFinal = String((cApi && cApi.pedidoId) || codigoOperacion || reqIdActual || "").trim().replace(/^#/, "");
-    const ahora = new Date();
-    const fechaHora = (cApi && cApi.fecha) || ahora.toLocaleString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const estadoTexto = (cApi && cApi.estadoRecarga) || `COMPLETADO ${ahora.toLocaleTimeString("es-PE", { hour12: false })}`;
-    const lineas = [
-      { label: "PEDIDO N°", valor: codigoFinal },
-      { label: "Fecha", valor: fechaHora },
-      { label: "País", valor: (cApi && cApi.pais) || datos.pais },
-      { label: "JUEGO", valor: (cApi && cApi.juego) || datos.juego },
-      ...(((cApi && cApi.region) || datos.region) ? [{ label: "REGION", valor: (cApi && cApi.region) || datos.region }] : []),
-      { label: "ID", valor: (cApi && cApi.id) || datos.id },
-      ...(((cApi && cApi.nombreJugador) || datos.player_name) ? [{ label: "NOMBRE DE JUGADOR", valor: (cApi && cApi.nombreJugador) || datos.player_name }] : []),
-      { label: "PAQUETE", valor: (cApi && cApi.paquete) || datos.paquete },
-      { label: "COSTO", valor: (cApi && cApi.costo) || datos.precio },
-      { label: "Estado", valor: estadoTexto, esEstado: true }
-    ];
-    document.getElementById("constancia-cuerpo").innerHTML = lineas.map(l => l.esEstado ? `<strong>${l.label}:</strong> <span class="estado-completado-verde">${l.valor}</span>` : `<strong>${l.label}:</strong> ${l.valor}`).join("<br>");
-    ultimaConstanciaTexto = ["REDFOX", "CONSTANCIA DE RECARGA", ...lineas.map(l => `${l.label}: ${l.valor}`), "GRACIAS POR LA PREFERENCIA"].join("\n");
-    ultimaConstanciaDatos = { codigo: codigoFinal, lineas };
-    document.getElementById("constancia-recarga").classList.remove("oculto");
-    guardarRecargaEnExcel(codigoFinal, fechaHora, datos);
-  }
-
-  async function copiarConstancia() {
-    if (!ultimaConstanciaTexto) return;
-    try { await navigator.clipboard.writeText(ultimaConstanciaTexto); } catch {}
-  }
-
-  function guardarConstanciaComoImagen() {
-    if (!ultimaConstanciaDatos) return;
-    const lineas = ultimaConstanciaDatos.lineas;
-    const canvas = document.createElement("canvas");
-    canvas.width = 460; canvas.height = 166 + lineas.length * 36;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#6b21a8"; ctx.lineWidth = 6; ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
-    ctx.fillStyle = "#6b21a8"; ctx.textAlign = "center"; ctx.font = "900 22px system-ui, sans-serif";
-    ctx.fillText("REDFOX", canvas.width / 2, 48);
-    ctx.fillStyle = "#7e22ce"; ctx.font = "800 15px system-ui, sans-serif";
-    ctx.fillText("CONSTANCIA DE RECARGA", canvas.width / 2, 76);
-    ctx.textAlign = "left"; ctx.font = "700 16px system-ui, sans-serif";
-    let y = 120;
-    lineas.forEach(item => {
-      const pre = `${item.label}: `; ctx.fillStyle = "#4c1d95"; ctx.fillText(pre, 38, y);
-      const w = ctx.measureText(pre).width;
-      ctx.fillStyle = item.esEstado ? "#16a34a" : "#3a0347";
-      ctx.fillText(String(item.valor || ""), 38 + w, y);
-      y += 36;
-    });
-    ctx.fillStyle = "#581c87"; ctx.textAlign = "center"; ctx.font = "900 14px system-ui, sans-serif";
-    ctx.fillText("GRACIAS POR LA PREFERENCIA", canvas.width / 2, canvas.height - 28);
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png"); a.download = `Constancia_${ultimaConstanciaDatos.codigo || "RedFox"}.png`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  }
-
-  function resetearEstadoConsulta() {
-    if (intervaloConsulta) { clearInterval(intervaloConsulta); intervaloConsulta = null; }
-    if (intervaloPago) { clearInterval(intervaloPago); intervaloPago = null; }
-    reqIdActual = ""; disponibilidadConfirmada = false; ultimoEstadoPagoRenderizado = "";
-    document.getElementById("barra-cargando").classList.remove("activa");
-    document.getElementById("panel-aprobado").classList.add("oculto");
-    document.getElementById("pagos-box").classList.remove("oculto");
-    document.getElementById("btn-consultar-linea").disabled = !idValidadoConfirmado;
-    document.getElementById("estado-linea").textContent = idValidadoConfirmado ? 'ID validado. Ya puedes pulsar "Consultar disponibilidad".' : 'Primero valida tu ID; luego podrás consultar disponibilidad.';
-    const ep = document.getElementById("estado-pago-cliente"); ep.className = "estado-pago-cliente oculto"; ep.innerHTML = "";
-    document.getElementById("btn-ws-soporte").classList.add("oculto");
-    ocultarSubsanacion(); limpiarConstanciaVisual();
-    const f = document.getElementById("input-captura-pago"); if (f) f.value = "";
-  }
-
-  async function consultarDisponibilidad() {
-    if (!idValidadoConfirmado) return;
-    resetearEstadoConsulta();
-    const btn = document.getElementById("btn-consultar-linea"), barra = document.getElementById("barra-cargando"), estado = document.getElementById("estado-linea");
-    const datos = obtenerDatosOrdenadosActuales();
-    btn.disabled = true; barra.classList.add("activa"); estado.textContent = "Espere un momento.";
-    try {
-      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/solicitar`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pais: datos.pais, juego: datos.juego, region: datos.region, playerId: datos.id, player_id: datos.id, nombreJugador: datos.player_name, player_name: datos.player_name, paquete: datos.paquete, costo: datos.precio, precio: datos.precio })
-      });
-      const data = await res.json().catch(() => ({}));
-      const reqId = data.pedidoId || data.reqId;
-      if (!reqId) { barra.classList.remove("activa"); btn.disabled = false; estado.textContent = "No se generó el código de pedido."; return; }
-      reqIdActual = reqId;
-      let intentos = 0;
-      intervaloConsulta = setInterval(async () => {
-        if (++intentos > 60) { clearInterval(intervaloConsulta); intervaloConsulta = null; barra.classList.remove("activa"); btn.disabled = false; estado.textContent = "Tiempo agotado."; return; }
-        try {
-          const r = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(reqId)}&_t=${Date.now()}`, { cache: "no-store" });
-          const d = await r.json();
-          if (d.estado === "aprobado") {
-            clearInterval(intervaloConsulta); intervaloConsulta = null; barra.classList.remove("activa"); btn.disabled = false;
-            disponibilidadConfirmada = true; actualizarPanelAprobado();
-            estado.textContent = `Servicio disponible (PEDIDO N°: ${reqId}).`;
-            document.getElementById("panel-aprobado").scrollIntoView({ behavior: "smooth", block: "nearest" });
-          } else if (d.estado === "rechazado") {
-            clearInterval(intervaloConsulta); intervaloConsulta = null; barra.classList.remove("activa"); btn.disabled = false;
-            estado.textContent = "No disponible en este momento.";
-          }
-        } catch {}
-      }, 1000);
-    } catch { barra.classList.remove("activa"); btn.disabled = false; estado.textContent = "Error al conectar."; }
-  }
-
-  function iniciarPollingPago(codigoConsulta, codigoParaConstancia) {
-    if (intervaloPago) { clearInterval(intervaloPago); intervaloPago = null; }
-    const estadoPago = document.getElementById("estado-pago-cliente"), btnSubir = document.getElementById("btn-subir-captura"), btnWs = document.getElementById("btn-ws-soporte");
-    const datos = obtenerDatosOrdenadosActuales();
-    let busy = false, intentos = 0;
-    intervaloPago = setInterval(async () => {
-      if (busy) return; busy = true;
-      if (++intentos > 240) { clearInterval(intervaloPago); intervaloPago = null; btnSubir.disabled = false; btnWs.classList.remove("oculto"); busy = false; return; }
-      try {
-        const r = await fetch(`${ENDPOINT_CONSULTA_LINEA}/estado?id=${encodeURIComponent(codigoConsulta)}&_t=${Date.now()}`, { cache: "no-store" });
-        const d = await r.json();
-        if (d.estado === "procesando_recarga" || d.estado === "pago_aprobado") {
-          if (ultimoEstadoPagoRenderizado !== d.estado) { ultimoEstadoPagoRenderizado = d.estado; ocultarSubsanacion(); btnWs.classList.add("oculto"); estadoPago.className = "estado-pago-cliente estado-pago-amarillo"; estadoPago.textContent = "Pago aprobado: recarga en proceso..."; }
-        } else if (d.estado === "recarga_realizada") {
-          clearInterval(intervaloPago); intervaloPago = null; ultimoEstadoPagoRenderizado = "recarga_realizada"; btnSubir.disabled = false; ocultarSubsanacion(); btnWs.classList.add("oculto");
-          estadoPago.className = "estado-pago-cliente estado-pago-verde"; estadoPago.textContent = "Recarga realizada con éxito";
-          mostrarConstanciaYRegistrar(codigoParaConstancia, datos, d.constancia);
-        } else if (d.estado === "pago_incompleto" || d.estado === "monto_incorrecto") {
-          clearInterval(intervaloPago); intervaloPago = null; ultimoEstadoPagoRenderizado = "pago_incompleto"; btnSubir.disabled = false;
-          estadoPago.className = "estado-pago-cliente estado-pago-rechazado"; estadoPago.textContent = "El pago no se envió completo o el monto no coincide.";
-          mostrarSubsanacion(codigoParaConstancia, Boolean(d.subsanacionVencida));
-        } else if (d.estado === "pago_rechazado") {
-          clearInterval(intervaloPago); intervaloPago = null; ultimoEstadoPagoRenderizado = "pago_rechazado"; btnSubir.disabled = false; ocultarSubsanacion();
-          estadoPago.className = "estado-pago-cliente estado-pago-rechazado"; estadoPago.textContent = `Pago rechazado — PEDIDO N°: ${codigoParaConstancia}.`; btnWs.classList.remove("oculto");
+// ---------- captura de pago ----------
+$("bcap").onclick=async()=>{
+  const f=$("cap").files[0];
+  if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
+  stopTimers(); $("bcap").disabled=true; $("bwa").hidden=true; msg("st2","Enviando captura…");
+  const d=datos(), fd=new FormData();
+  fd.append("captura",f); fd.append("reqId",S.reqId); fd.append("pais",d.pais); fd.append("juego",d.juego);
+  fd.append("region",d.region); fd.append("player_id",d.id); fd.append("player_name",d.nombre);
+  fd.append("paquete",d.paquete); fd.append("costo",d.costo); fd.append("subsanacion",S.sub?"true":"false");
+  try{
+    const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
+    if(!r.ok){ $("bcap").disabled=false; waLink(); return msg("st2",r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
+    msg("st2","Captura enviada. Esperando aprobación del pago…"); let n=0;
+    S.t2=setInterval(async()=>{
+      if(++n>600){ stopTimers(); $("bcap").disabled=false; waLink(); return msg("st2","La verificación demora más de lo normal. Escríbenos por WhatsApp.","warn"); }
+      try{
+        const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
+        switch(e.estado){
+          case "procesando_recarga": msg("st2","Pago aprobado. Recargando…","ok"); break;
+          case "recarga_realizada": stopTimers(); $("bcap").disabled=false; msg("st2","Recarga realizada con éxito.","ok"); showCons(e.constancia||null); break;
+          case "pago_incompleto": stopTimers(); S.sub=true; $("bcap").disabled=false; $("cap").value=""; waLink(); msg("st2","Pago incompleto. Envía otra captura con la diferencia (tienes 1 hora) o escríbenos.","warn"); break;
+          case "pago_rechazado": stopTimers(); $("bcap").disabled=false; waLink(); msg("st2","Pago rechazado. Escríbenos por WhatsApp.","err"); break;
+          case "recarga_manual_pendiente": stopTimers(); waLink(); msg("st2","Pago aprobado. Tu recarga se hará de forma manual; te avisamos por WhatsApp.","ok"); break;
+          case "error_recarga": stopTimers(); waLink(); msg("st2","Pago aprobado, pero hubo un error en la recarga. Escríbenos por WhatsApp.","err"); break;
         }
-      } catch {} finally { busy = false; }
-    }, 1500);
-  }
+      }catch(_){}
+    },3000);
+  }catch(e){ $("bcap").disabled=false; waLink(); msg("st2","Error al subir la captura. Intenta nuevamente.","err"); }
+};
 
-  async function enviarCapturaPago() {
-    const inp = document.getElementById("input-captura-pago"), btn = document.getElementById("btn-subir-captura"), estadoPago = document.getElementById("estado-pago-cliente"), btnWs = document.getElementById("btn-ws-soporte");
-    if (!inp?.files?.length) { estadoPago.className = "estado-pago-cliente estado-pago-rechazado"; estadoPago.textContent = "Selecciona primero la imagen de tu captura de pago."; return; }
-    if (intervaloConsulta) { clearInterval(intervaloConsulta); intervaloConsulta = null; }
-    if (intervaloPago) { clearInterval(intervaloPago); intervaloPago = null; }
-    const datos = obtenerDatosOrdenadosActuales(), idConsulta = reqIdActual || "";
-    ultimoEstadoPagoRenderizado = "esperando"; ocultarSubsanacion(); limpiarConstanciaVisual(); btn.disabled = true; btnWs.classList.add("oculto");
-    estadoPago.className = "estado-pago-cliente estado-pago-espera"; estadoPago.textContent = "Captura enviada, esperando aprobación...";
-    const fd = new FormData();
-    fd.append("captura", inp.files[0]); if (idConsulta) fd.append("reqId", idConsulta);
-    fd.append("pais", datos.pais); fd.append("juego", datos.juego); fd.append("region", datos.region);
-    fd.append("player_id", datos.id); if (datos.player_name) fd.append("player_name", datos.player_name);
-    fd.append("paquete", datos.paquete); fd.append("precio", datos.precio); fd.append("monto", datos.precio);
-    try {
-      const res = await fetch(`${ENDPOINT_CONSULTA_LINEA}/enviar-captura`, { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) { btn.disabled = false; estadoPago.className = "estado-pago-cliente estado-pago-rechazado"; estadoPago.textContent = data.error || "No se pudo enviar la captura."; btnWs.classList.remove("oculto"); return; }
-      inp.value = "";
-      iniciarPollingPago(data.pagoId || data.pedidoId || idConsulta, data.codigo || data.pedidoId || idConsulta);
-    } catch { btn.disabled = false; estadoPago.className = "estado-pago-cliente estado-pago-rechazado"; estadoPago.textContent = "Error al subir la captura."; btnWs.classList.remove("oculto"); }
-  }
-
-  function actualizarResumenSeleccion() {
-    const zona = document.getElementById("zona-comprar"), resumen = document.getElementById("resumen-seleccion"), item = obtenerItemSeleccionado();
-    if (!juegoId || (esJuegoFF && !regionActual) || !item) { zona.classList.remove("visible"); return; }
-    const datos = obtenerDatosOrdenadosActuales();
-    resumen.textContent = `${datos.juego.toUpperCase()}${datos.region ? " (" + datos.region.toUpperCase() + ")" : ""} — ${datos.paquete} [${datos.precio}] (${datos.pais})`;
-    zona.classList.add("visible");
-    if (disponibilidadConfirmada) actualizarPanelAprobado();
-  }
-
-  function renderizarPaquetes() {
-    const panel = document.getElementById("panel-paquetes"), titulo = document.getElementById("titulo-paquetes"), grid = document.getElementById("grid-paquetes");
-    if (!juegoId || (esJuegoFF && !regionActual)) { panel.classList.remove("visible"); return; }
-    const lista = obtenerListaPaquetesActual(), reg = obtenerRegionActiva();
-    titulo.textContent = `Paquetes — ${juegoNombre}${reg ? " (" + reg + ")" : ""} (${paisNombre})`;
-    grid.innerHTML = "";
-    lista.forEach((item, idx) => {
-      const btn = document.createElement("button"); btn.type = "button";
-      btn.className = "btn-paquete" + (idx === paqueteIndice ? " seleccionado" : "");
-      btn.innerHTML = `${item.nombre}<span class="precio-paquete">${paisCodigo === "peru" ? item.peru : item.bolivia}</span>`;
-      btn.onclick = () => { paqueteIndice = idx; resetearEstadoConsulta(); renderizarPaquetes(); actualizarResumenSeleccion(); document.getElementById("zona-comprar").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
-      grid.appendChild(btn);
-    });
-    panel.classList.add("visible");
-  }
-
-  function cambiarRegionServidor(r) { regionServidor = r; limpiarVerificacionId(); resetearEstadoConsulta(); renderizarPaquetes(); actualizarResumenSeleccion(); }
-
-  function seleccionarPais(codigo, nombre, boton) {
-    if (codigo !== "peru") {
-      const av = document.getElementById("aviso-pais-proximamente"); av.classList.remove("oculto");
-      clearTimeout(temporizadorAvisoPais); temporizadorAvisoPais = setTimeout(() => av.classList.add("oculto"), 2500);
-      return;
-    }
-    paisCodigo = codigo; paisNombre = nombre;
-    document.querySelectorAll(".btn-pais").forEach(b => b.classList.remove("activo")); boton.classList.add("activo");
-    document.getElementById("titulo-juegos").textContent = `2. Elige tu juego — ${nombre}`;
-    resetearEstadoConsulta(); actualizarPagosPorPais(); renderizarPaquetes(); actualizarResumenSeleccion();
-  }
-
-  function elegirJuego(id, nombre, esFF, tarjeta) {
-    juegoId = id; juegoNombre = nombre; esJuegoFF = esFF; regionActual = ""; paqueteIndice = -1;
-    limpiarVerificacionId();
-    document.querySelectorAll(".card-juego").forEach(c => c.classList.remove("seleccionado")); tarjeta.classList.add("seleccionado");
-    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado"));
-    document.getElementById("panel-regiones-ff").classList.toggle("visible", esFF);
-    const srv = tieneRegionServidor();
-    if (srv) { regionServidor = "AMERICA"; document.getElementById("select-region-servidor").value = "AMERICA"; }
-    document.getElementById("panel-region-servidor").classList.toggle("visible", srv);
-    resetearEstadoConsulta(); renderizarPaquetes(); actualizarResumenSeleccion();
-  }
-
-  function elegirRegionFF(region, tarjeta) {
-    regionActual = region; paqueteIndice = -1; limpiarVerificacionId();
-    document.querySelectorAll(".card-region").forEach(r => r.classList.remove("seleccionado")); tarjeta.classList.add("seleccionado");
-    resetearEstadoConsulta(); renderizarPaquetes(); actualizarResumenSeleccion();
-  }
-
-  actualizarPagosPorPais();
+// ---------- constancia ----------
+function showCons(c){
+  const d=datos(); c=c||{};
+  S.cons=[["Pedido",c.pedidoId||S.reqId],["Fecha",c.fecha||new Date().toLocaleString("es-PE")],["País",c.pais||d.pais],["Juego",c.juego||d.juego]];
+  if(c.region||d.region) S.cons.push(["Región",c.region||d.region]);
+  S.cons.push(["ID",c.id||d.id]);
+  if(c.nombreJugador&&c.nombreJugador!=="N/A"||d.nombre) S.cons.push(["Jugador",(c.nombreJugador&&c.nombreJugador!=="N/A")?c.nombreJugador:d.nombre]);
+  S.cons.push(["Paquete",c.paquete||d.paquete],["Costo",c.costo||d.costo],["Estado",c.estadoRecarga||"COMPLETADO"]);
+  const box=$("cl"); box.innerHTML="";
+  S.cons.forEach(([k,v])=>{ const r=mk("div"); r.appendChild(mk("b",null,k)); r.appendChild(mk("span",null,String(v))); box.appendChild(r); });
+  $("cons").hidden=false; $("cons").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("bcp").onclick=async()=>{
+  if(!S.cons) return;
+  const t="REDFOX\nCONSTANCIA DE RECARGA\n"+S.cons.map(x=>x[0]+": "+x[1]).join("\n")+"\nGRACIAS POR SU COMPRA";
+  try{ await navigator.clipboard.writeText(t); $("bcp").textContent="Copiado"; setTimeout(()=>$("bcp").textContent="Copiar",1500); }catch(e){}
+};
+$("bpng").onclick=()=>{
+  if(!S.cons) return;
+  const w=460,h=150+S.cons.length*34,cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+  const x=cv.getContext("2d"), f="system-ui,Segoe UI,sans-serif";
+  x.fillStyle="#1a1030"; x.fillRect(0,0,w,h);
+  x.fillStyle="#8b2be2"; x.fillRect(0,0,w,8); x.fillStyle="#fbbf24"; x.fillRect(0,8,w,3);
+  x.textAlign="center"; x.font="700 22px "+f; x.fillStyle="#d77ef5"; x.fillText("REDFOX",w/2,52);
+  x.font="600 14px "+f; x.fillStyle="#a995c4"; x.fillText("CONSTANCIA DE RECARGA",w/2,76);
+  x.textAlign="left"; let y=112;
+  S.cons.forEach(([k,v])=>{ x.font="500 15px "+f; x.fillStyle="#a995c4"; x.fillText(k+":",32,y); x.font="600 15px "+f; x.fillStyle="#f3eafc"; x.fillText(String(v),130,y); y+=34; });
+  x.textAlign="center"; x.font="600 13px "+f; x.fillStyle="#d77ef5"; x.fillText("GRACIAS POR SU COMPRA",w/2,h-22);
+  const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="Constancia_"+S.cons[0][1]+".png"; a.click();
+};
 </script>
 </body>
 </html>
-```[cite: 1, 2, 3]
