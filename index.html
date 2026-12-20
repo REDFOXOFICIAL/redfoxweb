@@ -31,7 +31,8 @@ h2{font-size:17px;font-weight:700;margin-bottom:12px}
 .sum{font-size:13px;color:var(--mut);margin-bottom:12px}
 input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input[type=text]:focus{outline:2px solid var(--pl);outline-offset:0}
-input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
+input[type=file]{display:block;width:100%;max-width:100%;font:inherit;font-size:14px;margin:10px 0;color:var(--mut)}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15px;padding:12px 20px;margin-right:12px;border:1px solid var(--pl);border-radius:10px;background:var(--p);color:#fff;cursor:pointer}
 .line{display:flex;gap:8px}
 .btn{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--title);cursor:pointer}
 .btn.main{background:var(--y);border-color:var(--y);color:#2d1f00}
@@ -40,11 +41,21 @@ input[type=file]{font-size:12px;margin:8px 0;max-width:100%;color:var(--mut)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .msg{font-size:13px;margin-top:10px;color:var(--mut)}
 .msg.ok{color:var(--ok)}.msg.warn{color:var(--y)}.msg.err{color:var(--err)}
-.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:35%;background:var(--y);animation:mv 1.1s ease-in-out infinite}
-@keyframes mv{0%{margin-left:-35%}100%{margin-left:100%}}
-@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
-.qr{display:block;width:200px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff;padding:6px}
+.scan{margin-top:12px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:linear-gradient(90deg,rgba(139,43,226,.2),rgba(251,191,36,.08))}
+.scan-t{font-size:13px;font-weight:700;color:var(--title);letter-spacing:.3px}
+.scan-t::after{content:"▌";margin-left:4px;color:var(--y);animation:blink 1s steps(1) infinite}
+.scan-b{position:relative;height:4px;margin-top:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.scan-b i{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pl),var(--y));box-shadow:0 0 10px var(--y);animation:scan 1.1s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes scan{to{left:100%}}
+@keyframes blink{50%{opacity:0}}
+@keyframes flow{to{background-position:-200% 0}}
+@keyframes glow{50%{box-shadow:0 0 16px rgba(180,92,240,.5)}}
+.bn.live{animation:glow 2s ease-in-out infinite}
+.bn.live::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--y),var(--pl),var(--line));background-size:200% 100%;animation:flow 1.6s linear infinite}
+@media(prefers-reduced-motion:reduce){.scan-b i{animation:none;left:0;width:100%}.scan-t::after,.bn.live,.bn.live::after{animation:none}}
+.cd{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mut)}
+.cd b{color:var(--y);font-size:17px;font-variant-numeric:tabular-nums}
+.qr{display:block;width:min(100%,300px);margin:10px auto;border-radius:12px;background:#fff;padding:6px}
 .note{font-size:12.5px;color:var(--y);background:rgba(251,191,36,.12);border-radius:10px;padding:8px 10px}
 .res{white-space:pre-line;text-align:left;font-size:13.5px;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
 .cons .t{text-align:center;font-weight:800;color:var(--title);font-size:18px}
@@ -90,13 +101,14 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
   <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn verif" id="bver" type="button">Verificar</button></div>
   <div class="msg" id="vid" hidden></div>
   <div style="margin-top:14px"><button class="btn main" id="bcon" type="button" disabled>Consultar disponibilidad</button></div>
-  <div class="bar" id="bar" hidden><i></i></div>
+  <div class="scan" id="bar" hidden><div class="scan-t" id="scant">Conectando…</div><div class="scan-b"><i></i></div></div>
   <div class="msg" id="st1"></div>
 </div>
 
 <div class="card" id="pay" hidden>
   <h2>4. Pago</h2>
   <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
+  <div class="cd" id="cd" hidden>El QR vence en <b id="cdt">15:00</b></div>
   <img class="qr" id="qr" alt="QR de pago">
   <div class="res" id="det"></div>
   <div class="bn" id="bn" hidden><b></b><span></span></div>
@@ -160,17 +172,30 @@ const CAT = {
 };
 
 const $ = id => document.getElementById(id);
-const S = {verif:false, j:null, region:"", pi:-1, nombre:"", pid:"", reqId:"", sub:false, t1:null, t2:null, cons:null};
+const QR_MS=15*60*1000, SUB_MS=15*60*1000;
+const S = {verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0};
 
 function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
 function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
 async function post(path, body){ const r = await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); return r.json(); }
-function setVerif(v){ S.verif=v; $("bver").disabled=v; $("bcon").disabled=!v; msg("st1", v?"":"Verifica tu ID para consultar disponibilidad."); }
+const HINT="Verifica tu ID para consultar disponibilidad.";
+const claveVerif=()=>(S.j?S.j.id:"")+"|"+S.region+"|"+$("pid").value.trim();
+function refrescarHint(){ if(!S.enCurso) msg("st1", S.verif?"":HINT); }
+function setVerif(v){ S.verif=v; if(v) S.verKey=claveVerif(); $("bver").disabled=v||S.enCurso; $("bcon").disabled=!v||S.enCurso; refrescarHint(); }
+function cambioSel(){ if(!S.enCurso) setVerif(false); }
+// Al terminar el pedido (completado, rechazado, caducado, etc.) se desbloquean los botones
+function liberar(){ S.enCurso=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
 const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="Indonesia"));
 const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
-function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); S.t1=S.t2=null; }
+function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); S.t1=S.t2=S.t3=null; }
+const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
 function lista(){ if(!S.j) return []; return CAT[S.j.ff ? S.region : S.j.id] || []; }
 function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>1 ? {n:p[0], precio:"S/ "+p[1]} : null; }
+
+// ---------- animación de espera (estilo gamer) ----------
+const FRASES=["Conectando con la tienda…","Verificando disponibilidad…","Esperando confirmación…"];
+function scanOn(){ $("bar").hidden=false; let i=0; $("scant").textContent=FRASES[0]; clearInterval(S.tm); S.tm=setInterval(()=>{ i=(i+1)%FRASES.length; $("scant").textContent=FRASES[i]; },1800); }
+function scanOff(){ clearInterval(S.tm); S.tm=null; $("bar").hidden=true; }
 
 // ---------- pasos ----------
 JUEGOS.forEach(j=>{
@@ -180,20 +205,21 @@ JUEGOS.forEach(j=>{
 });
 $("bo").onclick=()=>{ $("bo").querySelector("small").textContent="próximamente"; };
 
+// Prepara la pantalla para un pedido NUEVO (se llama al pulsar Consultar disponibilidad)
 function resetPedido(){
-  stopTimers(); S.reqId=""; S.sub=false; S.cons=null;
-  $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); $("bar").hidden=true;
-  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcon").disabled=!S.verif; $("bcap").disabled=false; $("cap").value="";
+  stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null;
+  $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); msg("st3","");
+  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
 }
 function pickJuego(j){
   S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
   JUEGOS.forEach(x=>x.el.classList.toggle("on",x===j));
-  resetPedido(); setVerif(false);
+  cambioSel();
   const regs=$("regs"); regs.innerHTML="";
   if(j.ff||j.srv){
     const opts=j.ff?FFR:SERV; $("t-reg").textContent=j.ff?"Región de Free Fire":"Servidor";
     if(j.srv) S.region=SERV[0];
-    opts.forEach(o=>{ const c=mk("button","tile"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); resetPedido(); setVerif(false); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
+    opts.forEach(o=>{ const c=mk("button","tile"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); cambioSel(); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
     $("s-reg").hidden=false;
   } else $("s-reg").hidden=true;
   drawPaq();
@@ -203,22 +229,23 @@ function drawPaq(){
   const box=$("paqs"); box.innerHTML="";
   const l=lista(); $("s-buy").hidden=true;
   if(!l.length){ $("s-paq").hidden=true; return; }
-  l.forEach((p,i)=>{ const [n,pr]=p.split("|"); const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; resetPedido(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,"S/ "+pr)); box.appendChild(c); });
+  l.forEach((p,i)=>{ const [n,pr]=p.split("|"); const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,"S/ "+pr)); box.appendChild(c); });
   $("s-paq").hidden=false;
   if(S.pi>=0) showBuy();
 }
 function datos(){
   const it=item();
-  return { pais:"PERÚ", juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:S.pid||$("pid").value.trim(), nombre:S.nombre };
+  return { pais:"PERÚ", juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:$("pid").value.trim(), nombre:S.nombre };
 }
 function showBuy(){
   const it=item(); if(!it) return;
   $("sum").textContent=S.j.n+(S.region?" · "+S.region:"")+" · "+it.n+" · "+it.precio;
   $("s-buy").hidden=false;
-  if(!S.verif) msg("st1","Verifica tu ID para consultar disponibilidad.");
+  refrescarHint();
   $("s-buy").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-$("pid").oninput=()=>{ S.nombre=""; msg("vid",""); if(S.verif){ resetPedido(); setVerif(false); } };
+// La casilla del ID siempre se puede editar; el pedido en curso conserva su ID original
+$("pid").oninput=()=>{ if(S.enCurso) return; S.nombre=""; msg("vid",""); if(S.verif) setVerif(false); };
 
 // ---------- diagnóstico: abrir la web con #diag al final de la URL ----------
 if(location.hash==="#diag") $("diag").hidden=false;
@@ -232,6 +259,7 @@ $("bdiag").onclick=async()=>{
 
 // ---------- verificar ID ----------
 $("bver").onclick=async()=>{
+  if(S.enCurso) return;
   const id=$("pid").value.trim();
   if(!id) return msg("vid","Escribe tu ID del jugador.","warn");
   $("bver").disabled=true; msg("vid","Verificando…"); let ok=false;
@@ -249,68 +277,79 @@ $("bver").onclick=async()=>{
 
 // ---------- disponibilidad ----------
 $("bcon").onclick=async()=>{
+  if(S.enCurso) return;
   const id=$("pid").value.trim();
   if(!S.verif) return msg("st1","Verifica tu ID primero.","warn");
   if(!id) return msg("st1","Escribe tu ID del jugador primero.","warn");
-  resetPedido(); S.pid=id; $("bcon").disabled=true; $("bar").hidden=false; msg("st1","Consultando, espera un momento…");
+  resetPedido();
   const d=datos();
+  S.ped={pais:d.pais, juego:GAME_NAME(), region:d.region, id, nombre:d.nombre, paquete:d.paquete, costo:d.costo}; // copia del pedido: no cambia aunque elijan otra cosa
+  S.enCurso=true; $("bver").disabled=true; $("bcon").disabled=true; scanOn();
+  const fin=(texto,kind)=>{ stopTimers(); scanOff(); liberar(); msg("st1",texto,kind); };
   try{
-    const r=await post("/solicitar",{pais:d.pais,juego:d.juego,region:d.region,playerId:d.id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
-    if(!r.ok||!r.reqId){ $("bar").hidden=true; $("bcon").disabled=false; return msg("st1",r.error||"No se pudo crear el pedido. Intenta de nuevo.","err"); }
+    const r=await post("/solicitar",{pais:d.pais,juego:d.juego,region:d.region,playerId:id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
+    if(!r.ok||!r.reqId) return fin(r.error||"No se pudo crear el pedido. Intenta de nuevo.","err");
     S.reqId=r.reqId; let n=0;
     S.t1=setInterval(async()=>{
-      if(++n>150){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; return msg("st1","Sin respuesta a tiempo. Consulta de nuevo o escribe por WhatsApp.","warn"); }
+      if(++n>150) return fin("Sin respuesta a tiempo. Intenta de nuevo.","warn");
       try{
         const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
-        if(e.estado==="aprobado"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); showPay(); }
-        else if(e.estado==="rechazado"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","No disponible por ahora.","err"); }
-        else if(e.estado==="caducado_10m"){ stopTimers(); $("bar").hidden=true; $("bcon").disabled=false; msg("st1","El pedido caducó. Vuelve a consultar.","warn"); }
+        if(e.estado==="aprobado"){ stopTimers(); scanOff(); msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); S.venceEn=Date.now()+(typeof e.restanteMs==="number"?e.restanteMs:QR_MS); showPay(); }
+        else if(e.estado==="rechazado") fin("No disponible por ahora.","err");
+        else if(e.estado==="caducado_10m") fin("El pedido caducó. Vuelve a consultar.","warn");
       }catch(_){}
     },2000);
-  }catch(e){ $("bar").hidden=true; $("bcon").disabled=false; msg("st1","Error de conexión con el sistema.","err"); }
+  }catch(e){ fin("Error de conexión con el sistema.","err"); }
 };
 
 const RE_COD=/^(BS|AB|GI|HOK|PUBG|WW|FFLA|FFBR|FFID|RF)\d{6}$/;
 const GAME_NAME=()=>S.j.ff?"Free Fire ("+S.region+")":S.j.n;
 function resumenLineas(o){
   const nom=(o.nombre&&o.nombre!=="N/A")?o.nombre:"N/A";
-  return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"N/A"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
+  return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"Global"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
 }
-function resumenActual(){ const d=datos(); return resumenLineas({pedido:S.reqId,juego:GAME_NAME(),region:S.region,id:d.id,nombre:d.nombre,paquete:d.paquete,costo:d.costo}); }
-function banner(t,titulo,sub){ const e=$("bn"); e.className="bn "+t; e.hidden=false; e.querySelector("b").textContent=titulo; e.querySelector("span").textContent=sub||""; }
+function resumenActual(){ const p=S.ped; return resumenLineas({pedido:S.reqId,juego:p.juego,region:p.region,id:p.id,nombre:p.nombre,paquete:p.paquete,costo:p.costo}); }
+function banner(t,titulo,sub,live){ const e=$("bn"); e.className="bn "+t+(live?" live":""); e.hidden=false; e.querySelector("b").textContent=titulo; e.querySelector("span").textContent=sub||""; }
+const NO_CERRAR="No cierres ni actualices esta página para evitar errores.";
+
+// ---------- cuenta regresiva del QR (si no envían captura, la página se refresca sola) ----------
+function pintarCuentaQR(){ const rem=S.venceEn-Date.now(); $("cdt").textContent=fmt(rem); if(rem<=0&&!S.subiendo){ clearInterval(S.t3); location.reload(); } }
+function iniciarCuentaQR(){ clearInterval(S.t3); $("cd").hidden=false; pintarCuentaQR(); S.t3=setInterval(pintarCuentaQR,1000); }
+function pararCuenta(){ clearInterval(S.t3); S.t3=null; $("cd").hidden=true; }
 function showPay(){
   $("qr").src=QR_PERU;
   $("det").textContent=resumenActual().join("\n");
-  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true;
-  $("pay").hidden=false; $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
+  $("pay").hidden=false; iniciarCuentaQR(); $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-const NO_CERRAR="No cierres ni actualices esta página para evitar errores.";
 
 // ---------- captura de pago (normal y subsanación) ----------
 async function enviarCaptura(o){
-  stopTimers(); o.btn.disabled=true; msg(o.st,"Enviando captura…");
+  clearInterval(S.t2); S.subiendo=true; o.btn.disabled=true; msg(o.st,"Enviando captura…");
   const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false");
-  if(!o.sub&&S.j){ const d=datos(); fd.append("pais",d.pais); fd.append("juego",GAME_NAME()); fd.append("region",d.region); fd.append("player_id",d.id); fd.append("player_name",d.nombre); fd.append("paquete",d.paquete); fd.append("costo",d.costo); }
+  const p=S.ped;
+  if(!o.sub&&p){ fd.append("pais",p.pais); fd.append("juego",p.juego); fd.append("region",p.region); fd.append("player_id",p.id); fd.append("player_name",p.nombre); fd.append("paquete",p.paquete); fd.append("costo",p.costo); }
   try{
     const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
+    S.subiendo=false;
     if(!r.ok){ o.btn.disabled=false; return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
-    msg(o.st,""); $("boxcap").hidden=true; $("subbox").hidden=true;
-    banner("info","Captura enviada","Esperando aprobación del pago… "+NO_CERRAR);
+    msg(o.st,""); pararCuenta(); $("boxcap").hidden=true; $("subbox").hidden=true;
+    banner("info","Captura enviada","Esperando aprobación del pago… "+NO_CERRAR,true);
     seguirPago(o);
-  }catch(e){ o.btn.disabled=false; msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
+  }catch(e){ S.subiendo=false; o.btn.disabled=false; msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
 }
 function seguirPago(o){
   let n=0;
   S.t2=setInterval(async()=>{
-    if(++n>1200){ stopTimers(); return banner("warn","Tu pedido sigue en proceso","Escríbenos por el botón verde de soporte con tu número de pedido: "+o.code); }
+    if(++n>1200){ clearInterval(S.t2); banner("warn","Tu pedido sigue en proceso","Escríbenos por el botón verde de soporte con tu número de pedido: "+o.code); return liberar(); }
     try{
       const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&_t="+Date.now(),{cache:"no-store"})).json();
       switch(e.estado){
         case "procesando_recarga": case "recarga_manual_pendiente": case "error_recarga":
-          banner("ok","Pago aprobado","Recargando… "+NO_CERRAR); break;
-        case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); break;
-        case "pago_incompleto": stopTimers(); banner("warn","Pago incompleto","Envía la captura con la diferencia. Tienes 1 hora."); mostrarSub(); break;
-        case "pago_rechazado": stopTimers(); banner("err","Pago rechazado","Tu pago no pudo ser validado."); break;
+          banner("ok","Pago aprobado","Recargando… "+NO_CERRAR,true); break;
+        case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); liberar(); break;
+        case "pago_incompleto": stopTimers(); mostrarSub(e); break;
+        case "pago_rechazado": stopTimers(); banner("err","Pago rechazado","Tu pago no pudo ser validado."); liberar(); break;
       }
     }catch(_){}
   },3000);
@@ -321,10 +360,20 @@ $("bcap").onclick=()=>{
   enviarCaptura({file:f,code:S.reqId,sub:false,btn:$("bcap"),st:"st2"});
 };
 
-// ---------- subsanar: aparece SOLO cuando el pago quedó incompleto ----------
+// ---------- subsanar: aparece SOLO cuando el pago quedó incompleto (15 min) ----------
 let subOk=false, subSeq=0;
-function mostrarSub(){
-  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; chequearCodigo();
+function mostrarSub(e){
+  S.venceSub=Date.now()+(typeof e.restanteSubMs==="number"?e.restanteSubMs:SUB_MS);
+  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; $("bsub").disabled=true; chequearCodigo();
+  const pintar=()=>{
+    const rem=S.venceSub-Date.now();
+    if(rem<=0){
+      if(S.subiendo) return;
+      clearInterval(S.t3); S.t3=null; $("subbox").hidden=true; banner("warn","Pago incompleto","El tiempo para subsanar terminó."); liberar(); return;
+    }
+    banner("warn","Pago incompleto","Envía la captura con la diferencia. Te quedan "+fmt(rem)+".");
+  };
+  clearInterval(S.t3); pintar(); S.t3=setInterval(pintar,1000);
   $("subbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function chequearCodigo(){
@@ -338,7 +387,7 @@ async function chequearCodigo(){
     if(seq!==subSeq) return;
     if(e.existe===false) msg("subv","Ese número de pedido no existe en el sistema.","err");
     else if(e.estado!=="pago_incompleto") msg("subv","Este pedido no tiene un pago incompleto pendiente.","warn");
-    else if(e.subsanacionVencida) msg("subv","El plazo de 1 hora venció. Usa el botón verde de soporte.","warn");
+    else if(e.subsanacionVencida) msg("subv","El tiempo para subsanar terminó.","warn");
     else{ subOk=true; $("bsub").disabled=false; msg("subv","Pedido válido. Sube la captura con la diferencia.","ok"); }
   }catch(_){ if(seq===subSeq) msg("subv","No se pudo verificar el pedido. Intenta de nuevo.","err"); }
 }
@@ -352,12 +401,12 @@ $("bsub").onclick=()=>{
 
 // ---------- constancia (mismo formato que el resumen y que Telegram) ----------
 function showCons(c){
-  c=c||{}; const d=S.j?datos():{};
+  c=c||{}; const p=S.ped||{};
   const lima=o=>new Date().toLocaleString("es-PE",Object.assign({timeZone:"America/Lima"},o));
   const fecha=String(c.fecha||"").split(",")[0].trim()||lima({day:"2-digit",month:"2-digit",year:"numeric"});
   const hora=c.hora||lima({hour12:true,hour:"2-digit",minute:"2-digit",second:"2-digit"});
   const pedido=c.pedidoId||S.reqId;
-  S.cons=resumenLineas({pedido,juego:c.juego||(S.j?GAME_NAME():"N/A"),region:c.region||d.region,id:c.id||d.id,nombre:c.nombreJugador||d.nombre,paquete:c.paquete||d.paquete,costo:c.costo||d.costo})
+  S.cons=resumenLineas({pedido,juego:c.juego||p.juego||"N/A",region:c.region||p.region,id:c.id||p.id,nombre:c.nombreJugador||p.nombre,paquete:c.paquete||p.paquete,costo:c.costo||p.costo})
     .concat(["ESTADO: COMPLETADO","FECHA: "+fecha,"HORA: "+hora]);
   $("cl").textContent=S.cons.join("\n");
   if(!$("pay").hidden&&pedido===S.reqId) $("det").textContent=S.cons.join("\n"); // el resumen de arriba se actualiza a COMPLETADO
