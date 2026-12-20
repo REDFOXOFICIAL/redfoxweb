@@ -2,6 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<!-- =====================================================================
+     INTERRUPTOR DE BOLIVIA: es la ÚNICA línea que debes cambiar
+     false = Bolivia aparece como "Próximamente"
+     true  = Bolivia activa (precios en Bs y su QR)
+     ===================================================================== -->
+<script>
+const BOLIVIA_ACTIVA = false;
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RedFox — Recargas de juegos por ID</title>
 <style>
@@ -12,9 +20,12 @@ main{width:100%;max-width:1280px;margin:0 auto;padding:16px clamp(12px,3vw,32px)
 header{display:flex;justify-content:center;margin:4px 0 10px}
 header img{display:block;width:clamp(92px,12vw,116px);height:auto;aspect-ratio:1;border-radius:22px;border:1px solid var(--pl);box-shadow:0 6px 22px rgba(120,10,150,.45)}
 .sub{color:var(--mut);font-size:13px;text-align:center;margin-bottom:14px}
-.pais{display:flex;max-width:none;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:11px;border-radius:12px;border:1px solid var(--pl);background:var(--p);color:#fff;margin-bottom:8px}
+.pais{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);margin-bottom:8px;cursor:pointer}
 .pais b{font-size:11px;letter-spacing:2px;opacity:.85}
-.pais.off{background:var(--card);border-color:var(--line);color:var(--mut)}
+.pais.on{background:var(--p);border-color:var(--pl);color:#fff}
+.pais.off{cursor:not-allowed;opacity:.8}
+.brand{text-align:center;font-size:30px;font-weight:800;letter-spacing:4px;color:#fff;line-height:1.1;margin:2px 0 4px}
+.brand span{color:#fffc02}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 h2{font-size:17px;font-weight:700;margin-bottom:12px}
 .lbl{font-size:13px;color:var(--mut);margin:14px 0 8px}
@@ -32,7 +43,7 @@ h2{font-size:17px;font-weight:700;margin-bottom:12px}
 input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input[type=text]:focus{outline:2px solid var(--pl);outline-offset:0}
 input[type=file]{display:block;width:100%;max-width:100%;font:inherit;font-size:14px;margin:10px 0;color:var(--mut)}
-input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15px;padding:12px 20px;margin-right:12px;border:1px solid var(--pl);border-radius:10px;background:var(--p);color:#fff;cursor:pointer}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15px;padding:12px 20px;min-width:170px;text-align:center;margin-right:12px;border:1px solid var(--pl);border-radius:10px;background:var(--p);color:#fff;cursor:pointer}
 .line{display:flex;gap:8px}
 .btn{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--title);cursor:pointer}
 .btn.main{background:var(--y);border-color:var(--y);color:#2d1f00}
@@ -53,6 +64,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15
 .bn.live{animation:glow 2s ease-in-out infinite}
 .bn.live::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--y),var(--pl),var(--line));background-size:200% 100%;animation:flow 1.6s linear infinite}
 @media(prefers-reduced-motion:reduce){.scan-b i{animation:none;left:0;width:100%}.scan-t::after,.bn.live,.bn.live::after{animation:none}}
+#bcap,#bsub{font-size:15px;padding:12px 20px;min-width:170px;border-radius:10px}
 .cd{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 .cd b{color:var(--y);font-size:17px;font-variant-numeric:tabular-nums}
 .qr{display:block;width:min(100%,300px);margin:10px auto;border-radius:12px;background:#fff;padding:6px}
@@ -81,11 +93,12 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
 <header>
   <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
   </header>
+<div class="brand"><span>R</span>EDFO<span>X</span></div>
 <div class="sub">Recargas solo con ID · Validación previa · Revisión y entrega manual</div>
 <div class="sup"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
 
-<button class="pais" type="button"><b>PE</b> Perú</button>
-<button class="pais off" type="button" id="bo"><b>BO</b> Bolivia (Próximamente)</button>
+<button class="pais on" type="button" id="bpe"><b>PE</b> Perú</button>
+<button class="pais off" type="button" id="bbo"><b>BO</b> <span id="bbot">Bolivia (Próximamente)</span></button>
 
 <div class="card">
   <h2>1. Juego y región / servidor</h2>
@@ -146,6 +159,8 @@ const API = "https://redfoxoficial.fulltransferencias.workers.dev";
 const WA = "51929570403";
 const IMG = n => "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/" + encodeURIComponent(n) + "?raw=true";
 const QR_PERU = IMG("QR LEMON.png");
+const QR_BOLIVIA = IMG("QR TAKENOS.png");
+const MONEDA = {"PERÚ":"S/","BOLIVIA":"Bs"};
 
 const JUEGOS = [
   {id:"ab",n:"Arena Breakout",img:"ARENA BREAKOUT.png"},
@@ -158,22 +173,22 @@ const JUEGOS = [
 ];
 const SERV = ["AMERICA","EUROPA","ASIA","TW/HK/MO"];
 const FFR = ["Latam","Brasil","Indonesia"];
-// "Paquete|precio en soles"
+// "Paquete|precio en soles|precio en bolivianos"  (edita aquí los precios)
 const CAT = {
-  ab:["60 Bonos|3.50","335 Bonos|17.00","675 Bonos|33.00","1690 Bonos|80.00","3400 Bonos|158.00","6820 Bonos|305.00","P. Principiante|3.50","P. Batalla Avanzado|4.00","P. Batalla Premium|16.00","P. Batalla Premium Trimestral|43.00"],
-  bs:["105 Oro|3.20","320 Oro|9.00","540 Oro|15.00","1100 Oro|29.00","2260 Oro|57.00","5800 Oro|141.00","Pase de Nivel|7.00","Pase Elite|13.00","Pase Premium|29.00"],
-  Latam:["110 Diamantes|3.00","341 Diamantes|9.50","572 Diamantes|14.50","1166 Diamantes|28.00","2398 Diamantes|55.00","6160 Diamantes|138.00","Tarjeta Semanal|7.00","Tarjeta Mensual|28.00","Pase Booyah|8.50"],
-  Brasil:["110 Diamantes|3.50","341 Diamantes|10.00","572 Diamantes|15.00","1166 Diamantes|29.00","2398 Diamantes|58.00","6160 Diamantes|138.00","Tarjeta Semanal|7.50","Tarjeta Mensual|33.00","Pase Booyah|8.00","Pase Booyah Plus|21.00"],
-  Indonesia:["100 Diamantes|3.50","355 Diamantes|11.00","720 Diamantes|21.00","1450 Diamantes|42.00","2180 Diamantes|62.00","3640 Diamantes|102.00","5820 Diamantes|162.00","Membresía Semanal|8.00","Membresía Mensual|21.00"],
-  gi:["60 Cristales|4.00","330 Cristales|19.00","1090 Cristales|57.00","2240 Cristales|112.00","3880 Cristales|190.00","Bendición Lunar|19.00"],
-  hok:["80 Fichas|3.50","240 Fichas|11.00","400 Fichas|18.00","560 Fichas|25.00","830 Fichas|35.00","1245 Fichas|52.00","2508 Fichas|101.00","4180 Fichas|168.00","Pase Semanal|4.00","Pase Semanal Plus|12.00"],
-  pubg:["60 UC|4.00","325 UC|18.00","660 UC|35.00","1800 UC|85.00","3850 UC|168.00"],
-  ww:["60 Lunitas|3.50","330 Lunitas|17.00","1090 Lunitas|50.00","2240 Lunitas|98.00","3880 Lunitas|165.00","Suscripción Lunita|17.00"]
+  ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","6820 Bonos|305.00|610.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
+  bs:["105 Oro|3.20|6.40","320 Oro|9.00|18.00","540 Oro|15.00|30.00","1100 Oro|29.00|58.00","2260 Oro|57.00|114.00","5800 Oro|141.00|282.00","Pase de Nivel|7.00|14.00","Pase Elite|13.00|26.00","Pase Premium|29.00|58.00"],
+  Latam:["110 Diamantes|3.00|6.00","341 Diamantes|9.50|17.00","572 Diamantes|14.50|27.00","1166 Diamantes|28.00|52.00","2398 Diamantes|55.00|102.00","6160 Diamantes|138.00|256.00","Tarjeta Semanal|7.00|14.00","Tarjeta Mensual|28.00|56.00","Pase Booyah|8.50|17.00"],
+  Brasil:["110 Diamantes|3.50|7.00","341 Diamantes|10.00|20.00","572 Diamantes|15.00|30.00","1166 Diamantes|29.00|58.00","2398 Diamantes|58.00|116.00","6160 Diamantes|138.00|276.00","Tarjeta Semanal|7.50|15.00","Tarjeta Mensual|33.00|66.00","Pase Booyah|8.00|16.00","Pase Booyah Plus|21.00|42.00"],
+  Indonesia:["100 Diamantes|3.50|7.00","355 Diamantes|11.00|22.00","720 Diamantes|21.00|42.00","1450 Diamantes|42.00|84.00","2180 Diamantes|62.00|124.00","3640 Diamantes|102.00|204.00","5820 Diamantes|162.00|324.00","Membresía Semanal|8.00|16.00","Membresía Mensual|21.00|42.00"],
+  gi:["60 Cristales|4.00|8.00","330 Cristales|19.00|38.00","1090 Cristales|57.00|114.00","2240 Cristales|112.00|224.00","3880 Cristales|190.00|380.00","Bendición Lunar|19.00|38.00"],
+  hok:["80 Fichas|3.50|7.00","240 Fichas|11.00|22.00","400 Fichas|18.00|36.00","560 Fichas|25.00|50.00","830 Fichas|35.00|70.00","1245 Fichas|52.00|104.00","2508 Fichas|101.00|202.00","4180 Fichas|168.00|336.00","Pase Semanal|4.00|8.00","Pase Semanal Plus|12.00|24.00"],
+  pubg:["60 UC|4.00|8.00","325 UC|18.00|36.00","660 UC|35.00|70.00","1800 UC|85.00|170.00","3850 UC|168.00|336.00"],
+  ww:["60 Lunitas|3.50|7.00","330 Lunitas|17.00|34.00","1090 Lunitas|50.00|100.00","2240 Lunitas|98.00|196.00","3880 Lunitas|165.00|330.00","Suscripción Lunita|17.00|34.00"]
 };
 
 const $ = id => document.getElementById(id);
 const QR_MS=15*60*1000, SUB_MS=15*60*1000;
-const S = {verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0};
+const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0};
 
 function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
 function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
@@ -190,7 +205,7 @@ const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes contin
 function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); S.t1=S.t2=S.t3=null; }
 const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
 function lista(){ if(!S.j) return []; return CAT[S.j.ff ? S.region : S.j.id] || []; }
-function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>1 ? {n:p[0], precio:"S/ "+p[1]} : null; }
+function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>2 ? {n:p[0], precio:MONEDA[S.pais]+" "+(S.pais==="BOLIVIA"?p[2]:p[1])} : null; }
 
 // ---------- animación de espera (estilo gamer) ----------
 const FRASES=["Conectando con la tienda…","Verificando disponibilidad…","Esperando confirmación…"];
@@ -203,7 +218,9 @@ JUEGOS.forEach(j=>{
   b.appendChild(mk("span",null,j.n));
   j.el=b; $("juegos").appendChild(b);
 });
-$("bo").onclick=()=>{ $("bo").querySelector("small").textContent="próximamente"; };
+function setPais(p){ S.pais=p; $("bpe").classList.toggle("on",p==="PERÚ"); $("bbo").classList.toggle("on",p==="BOLIVIA"); S.pi=-1; drawPaq(); }
+$("bpe").onclick=()=>setPais("PERÚ");
+if(BOLIVIA_ACTIVA){ $("bbo").classList.remove("off"); $("bbot").textContent="Bolivia"; $("bbo").onclick=()=>setPais("BOLIVIA"); }
 
 // Prepara la pantalla para un pedido NUEVO (se llama al pulsar Consultar disponibilidad)
 function resetPedido(){
@@ -227,15 +244,15 @@ function pickJuego(j){
 }
 function drawPaq(){
   const box=$("paqs"); box.innerHTML="";
-  const l=lista(); $("s-buy").hidden=true;
+  const l=lista(); if(!S.enCurso) $("s-buy").hidden=true;
   if(!l.length){ $("s-paq").hidden=true; return; }
-  l.forEach((p,i)=>{ const [n,pr]=p.split("|"); const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,"S/ "+pr)); box.appendChild(c); });
+  l.forEach((p,i)=>{ const [n,sol,bs]=p.split("|"), pr=S.pais==="BOLIVIA"?bs:sol; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
   $("s-paq").hidden=false;
   if(S.pi>=0) showBuy();
 }
 function datos(){
   const it=item();
-  return { pais:"PERÚ", juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:$("pid").value.trim(), nombre:S.nombre };
+  return { pais:S.pais, juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:$("pid").value.trim(), nombre:S.nombre };
 }
 function showBuy(){
   const it=item(); if(!it) return;
@@ -317,7 +334,7 @@ function pintarCuentaQR(){ const rem=S.venceEn-Date.now(); $("cdt").textContent=
 function iniciarCuentaQR(){ clearInterval(S.t3); $("cd").hidden=false; pintarCuentaQR(); S.t3=setInterval(pintarCuentaQR,1000); }
 function pararCuenta(){ clearInterval(S.t3); S.t3=null; $("cd").hidden=true; }
 function showPay(){
-  $("qr").src=QR_PERU;
+  $("qr").src=S.ped.pais==="BOLIVIA"?QR_BOLIVIA:QR_PERU;
   $("det").textContent=resumenActual().join("\n");
   $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
   $("pay").hidden=false; iniciarCuentaQR(); $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
