@@ -33,12 +33,19 @@ main{position:relative;z-index:1}
 .sp{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#d77ef5;box-shadow:0 0 9px 2px rgba(215,126,245,.85);opacity:0;will-change:transform,opacity;animation:sube 12s linear infinite}
 .sp.y{background:#fffc02;box-shadow:0 0 9px 2px rgba(255,252,2,.7);width:3px;height:3px}
 @keyframes sube{0%{transform:translateY(0);opacity:0}12%{opacity:.95}55%{opacity:.5}88%{opacity:.85}100%{transform:translateY(-108vh);opacity:0}}
-.ray{position:absolute;top:-8%;width:3px;height:62%;background:linear-gradient(#fffc02,rgba(180,92,240,0));transform-origin:top;box-shadow:0 0 18px 5px rgba(180,92,240,.7);opacity:0;animation:rayo 9s linear infinite}
-.ray.a{left:66%;transform:rotate(18deg)}
-.ray.b{left:20%;height:50%;transform:rotate(-14deg);animation-delay:-4.5s}
-.ray.c{left:88%;height:40%;transform:rotate(10deg);animation-delay:-2s;animation-duration:12s}
-@keyframes rayo{0%,90%,100%{opacity:0}91%{opacity:.8}92.5%{opacity:.15}94%{opacity:.65}97%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.fx .aur,.sp,.ray{animation:none}.sp{opacity:.45}.ray{display:none}}
+.nubes,.nubes-luz{position:absolute;top:-6%;left:-12%;width:124%;height:52%;animation:deriva 70s ease-in-out infinite alternate}
+.nubes{opacity:.7}
+.nubes-luz{opacity:0;-webkit-mask-image:radial-gradient(70% 130% at var(--cx,50%) 0%,#000 0%,rgba(0,0,0,.4) 100%);mask-image:radial-gradient(70% 130% at var(--cx,50%) 0%,#000 0%,rgba(0,0,0,.4) 100%)}
+.nubes canvas,.nubes-luz canvas{display:block;width:100%;height:100%;filter:blur(1.5px)}
+@keyframes deriva{to{transform:translateX(5%)}}
+.luz{position:absolute;inset:0;opacity:0;background:radial-gradient(46% 56% at var(--x,50%) 10%,rgba(235,225,255,.30),rgba(180,92,240,.26) 38%,transparent 72%)}
+.bolt{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(180,110,255,.9))}
+.bolt path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.bolt .b0{stroke:url(#gh);stroke-width:8}
+.bolt .b1{stroke:url(#gb);stroke-width:2.6}
+.bolt .b2{stroke:url(#gb);stroke-width:1.4}
+.bolt .b3{stroke:url(#gb);stroke-width:.9}
+@media(prefers-reduced-motion:reduce){.fx .aur,.sp,.nubes,.nubes-luz{animation:none}.sp{opacity:.45}.bolt,.luz{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 h2{font-size:17px;font-weight:700;margin-bottom:12px}
 .lbl{font-size:13px;color:var(--mut);margin:14px 0 8px}
@@ -78,6 +85,9 @@ input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15
 .bn.live::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--y),var(--pl),var(--line));background-size:200% 100%;animation:flow 1.6s linear infinite}
 @media(prefers-reduced-motion:reduce){.scan-b i{animation:none;left:0;width:100%}.scan-t::after,.bn.live,.bn.live::after{animation:none}}
 #bcap,#bsub{font-size:15px;padding:12px 20px;min-width:170px;border-radius:10px}
+.opc{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.opc .btn,.opc .wa{font-size:15px;padding:12px 18px;border-radius:10px}
+.opc .msg{width:100%}
 .cd{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 .cd b{color:var(--y);font-size:17px;font-variant-numeric:tabular-nums}
 .qr{display:block;width:min(100%,300px);margin:10px auto;border-radius:12px;background:#fff;padding:6px}
@@ -102,7 +112,7 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
 </style>
 </head>
 <body>
-<div class="fx" aria-hidden="true"><div class="aur"></div><span class="sp" style="left:6%;animation-delay:-0s;animation-duration:12s"></span><span class="sp y" style="left:13%;animation-delay:-6s;animation-duration:14s"></span><span class="sp" style="left:21%;animation-delay:-9s;animation-duration:12s"></span><span class="sp" style="left:29%;animation-delay:-3s;animation-duration:15s"></span><span class="sp y" style="left:37%;animation-delay:-11s;animation-duration:13s"></span><span class="sp" style="left:45%;animation-delay:-7s;animation-duration:11s"></span><span class="sp" style="left:52%;animation-delay:-2s;animation-duration:13s"></span><span class="sp y" style="left:59%;animation-delay:-10s;animation-duration:15s"></span><span class="sp" style="left:66%;animation-delay:-5s;animation-duration:12s"></span><span class="sp" style="left:73%;animation-delay:-12s;animation-duration:14s"></span><span class="sp y" style="left:80%;animation-delay:-4s;animation-duration:11s"></span><span class="sp" style="left:87%;animation-delay:-8s;animation-duration:13s"></span><span class="sp" style="left:93%;animation-delay:-1s;animation-duration:14s"></span><span class="sp" style="left:18%;animation-delay:-14s;animation-duration:14s"></span><span class="sp" style="left:48%;animation-delay:-13s;animation-duration:14s"></span><span class="sp" style="left:76%;animation-delay:-15s;animation-duration:12s"></span><div class="ray a"></div><div class="ray b"></div><div class="ray c"></div></div>
+<div class="fx" aria-hidden="true"><div class="aur"></div><div class="nubes"></div><div class="nubes-luz"></div><div class="luz"></div><span class="sp" style="left:6%;animation-delay:-0s;animation-duration:12s"></span><span class="sp y" style="left:13%;animation-delay:-6s;animation-duration:14s"></span><span class="sp" style="left:21%;animation-delay:-9s;animation-duration:12s"></span><span class="sp" style="left:29%;animation-delay:-3s;animation-duration:15s"></span><span class="sp y" style="left:37%;animation-delay:-11s;animation-duration:13s"></span><span class="sp" style="left:45%;animation-delay:-7s;animation-duration:11s"></span><span class="sp" style="left:52%;animation-delay:-2s;animation-duration:13s"></span><span class="sp y" style="left:59%;animation-delay:-10s;animation-duration:15s"></span><span class="sp" style="left:66%;animation-delay:-5s;animation-duration:12s"></span><span class="sp" style="left:73%;animation-delay:-12s;animation-duration:14s"></span><span class="sp y" style="left:80%;animation-delay:-4s;animation-duration:11s"></span><span class="sp" style="left:87%;animation-delay:-8s;animation-duration:13s"></span><span class="sp" style="left:93%;animation-delay:-1s;animation-duration:14s"></span><span class="sp" style="left:18%;animation-delay:-14s;animation-duration:14s"></span><span class="sp" style="left:48%;animation-delay:-13s;animation-duration:14s"></span><span class="sp" style="left:76%;animation-delay:-15s;animation-duration:12s"></span><svg class="bolt" viewBox="0 0 400 800"><defs><linearGradient id="gb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#fffdf2"/><stop offset=".3" stop-color="#f3e9ff"/><stop offset=".72" stop-color="#b45cf0" stop-opacity=".55"/><stop offset="1" stop-color="#8b2be2" stop-opacity="0"/></linearGradient><linearGradient id="gh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#c9a6ff" stop-opacity=".5"/><stop offset=".7" stop-color="#9b5cf0" stop-opacity=".28"/><stop offset="1" stop-color="#8b2be2" stop-opacity="0"/></linearGradient></defs><path class="b0" d=""/><path class="b1" d=""/><path class="b2" d=""/><path class="b3" d=""/></svg></div>
 <main>
 <header>
   <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
@@ -139,6 +149,12 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
   <img class="qr" id="qr" alt="QR de pago">
   <div class="res" id="det"></div>
   <div class="bn" id="bn" hidden><b></b><span></span></div>
+  <div class="opc" id="opc" hidden>
+    <button class="btn main" id="bacep" type="button">Sí, aceptar devolución</button>
+    <button class="btn" id="bespe" type="button">Esperar</button>
+    <a class="wa" id="bwa2" href="#" target="_blank" rel="noopener">Ir al WhatsApp</a>
+    <div class="msg" id="st4" hidden></div>
+  </div>
   <div id="boxcap">
     <input type="file" id="cap" accept="image/*">
     <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
@@ -186,7 +202,8 @@ const JUEGOS = [
   {id:"ww",n:"Wuthering Waves",img:"WUTHERING WAVES.png",srv:1}
 ];
 const SERV = ["AMERICA","EUROPA","ASIA","TW/HK/MO"];
-const FFR = ["Latam","Brasil","Indonesia"];
+const FFR = ["LATAM","BRASIL","INDONESIA"];
+const FFKEY = {LATAM:"Latam",BRASIL:"Brasil",INDONESIA:"Indonesia"};
 // "Paquete|precio en soles|precio en bolivianos"  (edita aquí los precios)
 const CAT = {
   ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","6820 Bonos|305.00|610.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
@@ -214,11 +231,11 @@ function setVerif(v){ S.verif=v; if(v) S.verKey=claveVerif(); $("bver").disabled
 function cambioSel(){ if(!S.enCurso) setVerif(false); }
 // Al terminar el pedido (completado, rechazado, caducado, etc.) se desbloquean los botones
 function liberar(){ S.enCurso=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
-const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="Indonesia"));
+const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="INDONESIA"));
 const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
 function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); S.t1=S.t2=S.t3=null; }
 const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
-function lista(){ if(!S.j) return []; return CAT[S.j.ff ? S.region : S.j.id] || []; }
+function lista(){ if(!S.j) return []; if(S.j.srv&&!S.region) return []; return CAT[S.j.ff ? FFKEY[S.region] : S.j.id] || []; }
 function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>2 ? {n:p[0], precio:MONEDA[S.pais]+" "+(S.pais==="BOLIVIA"?p[2]:p[1])} : null; }
 
 // ---------- animación de espera (estilo gamer) ----------
@@ -240,7 +257,7 @@ if(BOLIVIA_ACTIVA){ $("bbo").classList.remove("off"); $("bbot").textContent="Bol
 function resetPedido(){
   stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null;
   $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); msg("st3","");
-  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
+  $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
 }
 function pickJuego(j){
   S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
@@ -249,7 +266,6 @@ function pickJuego(j){
   const regs=$("regs"); regs.innerHTML="";
   if(j.ff||j.srv){
     const opts=j.ff?FFR:SERV; $("t-reg").textContent=j.ff?"Región de Free Fire":"Servidor";
-    if(j.srv) S.region=SERV[0];
     opts.forEach(o=>{ const c=mk("button","tile"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); cambioSel(); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
     $("s-reg").hidden=false;
   } else $("s-reg").hidden=true;
@@ -334,7 +350,7 @@ $("bcon").onclick=async()=>{
 };
 
 const RE_COD=/^(BS|AB|GI|HOK|PUBG|WW|FFLA|FFBR|FFID|RF)\d{6}$/;
-const GAME_NAME=()=>S.j.ff?"Free Fire ("+S.region+")":S.j.n;
+const GAME_NAME=()=>S.j.ff?"Free Fire ("+FFKEY[S.region]+")":S.j.n;
 function resumenLineas(o){
   const nom=(o.nombre&&o.nombre!=="N/A")?o.nombre:"N/A";
   return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"Global"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
@@ -350,7 +366,7 @@ function pararCuenta(){ clearInterval(S.t3); S.t3=null; $("cd").hidden=true; }
 function showPay(){
   $("qr").src=S.ped.pais==="BOLIVIA"?QR_BOLIVIA:QR_PERU;
   $("det").textContent=resumenActual().join("\n");
-  $("bn").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
+  $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
   $("pay").hidden=false; iniciarCuentaQR(); $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
@@ -377,7 +393,11 @@ function seguirPago(o){
       const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&_t="+Date.now(),{cache:"no-store"})).json();
       switch(e.estado){
         case "procesando_recarga": case "recarga_manual_pendiente": case "error_recarga":
-          banner("ok","Pago aprobado","Recargando… "+NO_CERRAR,true); break;
+          $("opc").hidden=true; banner("ok","Pago aprobado","Recargando… "+NO_CERRAR,true); break;
+        case "recarga_demora":
+          $("opc").hidden=true; banner("ok","Recarga en proceso","Tu recarga sigue en proceso: el proveedor se está demorando un poco. "+NO_CERRAR,true); break;
+        case "recarga_fallida": stopTimers(); mostrarFallo(o); break;
+        case "devolucion_aceptada": stopTimers(); $("opc").hidden=true; banner("ok","Devolución aceptada","Gracias. Procesaremos la devolución al titular del pago."); liberar(); break;
         case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); liberar(); break;
         case "pago_incompleto": stopTimers(); mostrarSub(e); break;
         case "pago_rechazado": stopTimers(); banner("err","Pago rechazado","Tu pago no pudo ser validado."); liberar(); break;
@@ -385,6 +405,32 @@ function seguirPago(o){
     }catch(_){}
   },3000);
 }
+// ---------- la recarga no se pudo realizar: el cliente elige qué hacer ----------
+function mostrarFallo(o){
+  S.fallo=o; msg("st4","");
+  banner("err","No pudimos realizar tu recarga","La devolución se hará al mismo titular que hizo el pago.");
+  $("opc").hidden=false; $("bacep").disabled=false; $("bespe").disabled=false;
+  $("bwa2").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, mi recarga del pedido "+o.code+" no pudo realizarse. Necesito ayuda.");
+  $("opc").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function responder(op){
+  const o=S.fallo; if(!o) return {ok:false};
+  try{ return await post("/respuesta-cliente",{reqId:o.code,playerId:S.ped?S.ped.id:"",opcion:op}); }catch(e){ return {ok:false,error:"Error de conexión. Intenta de nuevo."}; }
+}
+$("bacep").onclick=async()=>{
+  $("bacep").disabled=true; $("bespe").disabled=true;
+  const r=await responder("acepto");
+  if(r.ok){ $("opc").hidden=true; banner("ok","Devolución aceptada","Gracias. Procesaremos la devolución al titular del pago."); liberar(); }
+  else{ $("bacep").disabled=false; $("bespe").disabled=false; msg("st4",r.error||"No se pudo registrar tu respuesta. Intenta de nuevo.","err"); }
+};
+$("bespe").onclick=async()=>{
+  $("bacep").disabled=true; $("bespe").disabled=true;
+  const r=await responder("espero");
+  if(r.ok){ $("opc").hidden=true; banner("ok","Recarga en proceso","Esperaremos a que se complete. "+NO_CERRAR,true); seguirPago(S.fallo); }
+  else{ $("bacep").disabled=false; $("bespe").disabled=false; msg("st4",r.error||"No se pudo registrar tu respuesta. Intenta de nuevo.","err"); }
+};
+$("bwa2").onclick=()=>{ responder("whatsapp"); setTimeout(()=>{ $("opc").hidden=true; banner("ok","Continúa por WhatsApp","Escríbenos con tu número de pedido: "+S.fallo.code); liberar(); },400); };
+
 $("bcap").onclick=()=>{
   const f=$("cap").files[0];
   if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
@@ -464,6 +510,73 @@ $("bpng").onclick=()=>{
   x.fillStyle="#fbbf24"; x.fillRect(0,h-6,w,6);
   const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="Constancia_"+S.cons[0].split(": ")[1]+".png"; a.click();
 };
+</script>
+<script>
+// Fondo de tormenta: nubes dibujadas una sola vez + truenos tipo rayo real (uno a la vez, cada 5 a 10 s).
+(function(){
+  const fx=document.querySelector(".fx"); if(!fx) return;
+  const R=(a,b)=>a+Math.random()*(b-a), f=n=>n.toFixed(1);
+  const sm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  function hash(x,y){ const s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); }
+  function ruido(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+    return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v; }
+  function fbm(x,y){ let s=0,a=.5,fr=1; for(let i=0;i<5;i++){ s+=a*ruido(x*fr+i*17.3,y*fr+i*9.1); a*=.5; fr*=2; } return s; }
+  // Nubes con aspecto de humo: una capa oscura (siempre) y otra clara que se enciende con el trueno (bordes de arriba iluminados, parte baja en sombra)
+  function nubes(){
+    const W=192,H=96,dens=new Float32Array(W*H),seed=R(0,100);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const d=sm(.46,.80,fbm(x/W*5+seed,y/H*2.6+seed*.7));
+      dens[y*W+x]=d*(1-sm(.55,1,y/H))*sm(0,.08,x/W)*sm(0,.08,1-x/W);
+    }
+    const hacer=luz=>{
+      const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext&&c.getContext("2d"); if(!g) return null;
+      const im=g.createImageData(W,H);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+        const i=y*W+x, d=dens[i]; if(d<.01) continue; const o=i*4, arriba=Math.max(0,d-dens[Math.min(H-1,y+4)*W+x]);
+        if(!luz){ im.data[o]=8; im.data[o+1]=3; im.data[o+2]=20; im.data[o+3]=Math.round(255*d*.85); }
+        else{ const l=Math.min(1,.28+2.2*arriba); im.data[o]=Math.round(150+80*l); im.data[o+1]=Math.round(110+90*l); im.data[o+2]=Math.round(220+35*l); im.data[o+3]=Math.round(255*d*(.3+.7*l)); }
+      }
+      g.putImageData(im,0,0); return c;
+    };
+    const a=hacer(false), b=hacer(true);
+    if(a) fx.querySelector(".nubes").appendChild(a);
+    if(b) fx.querySelector(".nubes-luz").appendChild(b);
+  }
+  try{ nubes(); }catch(e){}
+
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const svg=fx.querySelector(".bolt"); if(!svg||!svg.animate) return;
+  const P=n=>svg.querySelector(n), halo=P(".b0"), core=P(".b1"), ram=P(".b2"), sub=P(".b3"), luz=fx.querySelector(".luz"), nl=fx.querySelector(".nubes-luz");
+  // rayo fractal: se parte el tramo por la mitad y se desplaza el punto medio, cada vez menos
+  function canal(a,b,desp,prof){
+    if(prof===0) return [a,b];
+    const m=[(a[0]+b[0])/2+R(-desp,desp),(a[1]+b[1])/2+R(-desp*.35,desp*.35)];
+    return canal(a,m,desp*.55,prof-1).slice(0,-1).concat(canal(m,b,desp*.55,prof-1));
+  }
+  const ruta=p=>p.map((q,i)=>(i?"L":"M")+f(q[0])+" "+f(q[1])).join(" ");
+  const A=(el,v,T)=>el.animate(v.map(([t,o])=>({offset:t/T,opacity:o})),{duration:T});
+  function golpe(){
+    const W=innerWidth, H=innerHeight; svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    const x0=R(.08*W,.92*W), ex=Math.max(.03*W,Math.min(.97*W,x0+R(-.4*W,.4*W))), ey=R(.55*H,.86*H);
+    const main=canal([x0,-6],[ex,ey],Math.min(W,H)*.16,7);
+    let r="", s=""; const nr=3+Math.floor(R(0,3));
+    for(let k=0;k<nr;k++){
+      const i=2+Math.floor(R(0,main.length-10)), p=main[i], q=main[Math.min(main.length-1,i+6)];
+      const ang=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*R(.35,.85), len=R(.08,.24)*H;
+      const br=canal(p,[p[0]+Math.cos(ang)*len,p[1]+Math.sin(ang)*len],len*.28,5); r+=" "+ruta(br);
+      if(Math.random()<.4){ const m=br[Math.floor(br.length/2)], a2=ang+(Math.random()<.5?-1:1)*R(.4,.8), l2=len*R(.3,.5); s+=" "+ruta(canal(m,[m[0]+Math.cos(a2)*l2,m[1]+Math.sin(a2)*l2],l2*.3,4)); }
+    }
+    const dm=ruta(main); halo.setAttribute("d",dm+r+s); core.setAttribute("d",dm); ram.setAttribute("d",r.trim()); sub.setAttribute("d",s.trim());
+    svg.querySelectorAll("linearGradient").forEach(g=>g.setAttribute("y2",f(ey)));
+    fx.style.setProperty("--x",f(x0/W*100)+"%"); fx.style.setProperty("--cx",f(((x0/W*100)+12)/1.24)+"%");
+    // destello principal, un segundo más fuerte y un brillo que se apaga lento (como un rayo real)
+    A(svg,[[0,0],[40,1],[90,.25],[150,1],[230,.45],[380,.3],[1000,0]],1000);
+    A(luz,[[0,0],[40,.55],[90,.15],[150,.8],[300,.35],[1200,0]],1200);
+    A(nl,[[0,0],[60,.7],[120,.25],[170,.9],[400,.5],[1700,0]],1700);
+  }
+  function ciclo(){ if(!document.hidden) golpe(); setTimeout(ciclo,R(5000,10000)); }
+  setTimeout(ciclo,2500);
+})();
 </script>
 </body>
 </html>
