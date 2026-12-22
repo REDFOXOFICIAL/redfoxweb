@@ -85,6 +85,8 @@ input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15
 .bn.live::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--y),var(--pl),var(--line));background-size:200% 100%;animation:flow 1.6s linear infinite}
 @media(prefers-reduced-motion:reduce){.scan-b i{animation:none;left:0;width:100%}.scan-t::after,.bn.live,.bn.live::after{animation:none}}
 #bcap,#bsub{font-size:15px;padding:12px 20px;min-width:170px;border-radius:10px}
+.wablk{display:inline-block;margin-top:12px;padding:12px 18px;font-size:15px;border-radius:10px;text-align:center}
+input[readonly]{opacity:.85;cursor:not-allowed;border-style:dashed}
 .opc{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .opc .btn,.opc .wa{font-size:15px;padding:12px 18px;border-radius:10px}
 .opc .msg{width:100%}
@@ -118,11 +120,12 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
   <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
   </header>
 <div class="brand"><span>R</span>EDFO<span>X</span></div>
-<div class="sub">Recargas solo con ID · Validación previa · Revisión y entrega manual</div>
+<div class="sub">Recargas solo con tu ID - entrega manual</div>
 <div class="sup"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
 
 <button class="pais on" type="button" id="bpe"><b>PE</b> Perú</button>
 <button class="pais off" type="button" id="bbo"><b>BO</b> <span id="bbot">Bolivia (Próximamente)</span></button>
+<button class="pais off" type="button" id="bgl"><b>GL</b> Global (Próximamente)</button>
 
 <div class="card">
   <h2>1. Juego</h2>
@@ -160,6 +163,7 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
     <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
     <div class="msg" id="st2" hidden></div>
   </div>
+  <a class="wa wablk" id="bwa3" href="#" target="_blank" rel="noopener" hidden>Si crees que fue un error, escríbenos por WhatsApp</a>
   <div id="subbox" hidden>
     <div class="lbl">Número de pedido</div>
     <input type="text" id="subcode" placeholder="Ej: FFLA000003" autocomplete="off" maxlength="12">
@@ -206,7 +210,7 @@ const FFR = ["LATAM","BRASIL","INDONESIA"];
 const FFKEY = {LATAM:"Latam",BRASIL:"Brasil",INDONESIA:"Indonesia"};
 // "Paquete|precio en soles|precio en bolivianos"  (edita aquí los precios)
 const CAT = {
-  ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","6820 Bonos|305.00|610.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
+  ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
   bs:["105 Oro|3.20|6.40","320 Oro|9.00|18.00","540 Oro|15.00|30.00","1100 Oro|29.00|58.00","2260 Oro|57.00|114.00","5800 Oro|141.00|282.00","Pase de Nivel|7.00|14.00","Pase Elite|13.00|26.00","Pase Premium|29.00|58.00"],
   Latam:["110 Diamantes|3.00|6.00","341 Diamantes|9.50|17.00","572 Diamantes|14.50|27.00","1166 Diamantes|28.00|52.00","2398 Diamantes|55.00|102.00","6160 Diamantes|138.00|256.00","Tarjeta Semanal|7.00|14.00","Tarjeta Mensual|28.00|56.00","Pase Booyah|8.50|17.00"],
   Brasil:["110 Diamantes|3.50|7.00","341 Diamantes|10.00|20.00","572 Diamantes|15.00|30.00","1166 Diamantes|29.00|58.00","2398 Diamantes|58.00|116.00","6160 Diamantes|138.00|276.00","Tarjeta Semanal|7.50|15.00","Tarjeta Mensual|33.00|66.00","Pase Booyah|8.00|16.00","Pase Booyah Plus|21.00|42.00"],
@@ -219,7 +223,7 @@ const CAT = {
 
 const $ = id => document.getElementById(id);
 const QR_MS=15*60*1000, SUB_MS=15*60*1000;
-const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0};
+const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0, visitId:"", tVisita:null, hizoPedido:false, reenvio:false, venceRe:0};
 
 function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
 function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
@@ -230,7 +234,17 @@ function refrescarHint(){ if(!S.enCurso) msg("st1", S.verif?"":HINT); }
 function setVerif(v){ S.verif=v; if(v) S.verKey=claveVerif(); $("bver").disabled=v||S.enCurso; $("bcon").disabled=!v||S.enCurso; refrescarHint(); }
 function cambioSel(){ if(!S.enCurso) setVerif(false); }
 // Al terminar el pedido (completado, rechazado, caducado, etc.) se desbloquean los botones
-function liberar(){ S.enCurso=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
+// ---------- visitante: validó su ID y no pidió disponibilidad (el Worker lo guarda si pasan 15 min) ----------
+const VISITA_MS=15*60*1000;
+function visita(){
+  if(S.enCurso||S.hizoPedido||!S.verif||!S.j) return;
+  const it=item(); if(!it) return;
+  if(!S.visitId) S.visitId="V"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  // a los 15 minutos la página se actualiza sola (si nunca pidió disponibilidad ni tiene una constancia en pantalla)
+  if(!S.tVisita) S.tVisita=setTimeout(()=>{ if(!S.enCurso&&!S.hizoPedido&&$("cons").hidden) location.reload(); },VISITA_MS);
+  post("/visita",{visitId:S.visitId,juego:S.j.n,region:S.region,playerId:$("pid").value.trim(),nombreJugador:S.nombre,paquete:it.n,costo:it.precio}).catch(()=>{});
+}
+function liberar(){ S.enCurso=false; S.hizoPedido=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
 const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="INDONESIA"));
 const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
 function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); S.t1=S.t2=S.t3=null; }
@@ -258,6 +272,7 @@ function resetPedido(){
   stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null;
   $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); msg("st3","");
   $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
+  S.reenvio=false; $("bwa3").hidden=true;
 }
 function pickJuego(j){
   S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
@@ -276,7 +291,7 @@ function drawPaq(){
   const box=$("paqs"); box.innerHTML="";
   const l=lista(); if(!S.enCurso) $("s-buy").hidden=true;
   if(!l.length){ $("s-paq").hidden=true; return; }
-  l.forEach((p,i)=>{ const [n,sol,bs]=p.split("|"), pr=S.pais==="BOLIVIA"?bs:sol; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
+  l.forEach((p,i)=>{ const [n,sol,bs]=p.split("|"), pr=S.pais==="BOLIVIA"?bs:sol; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); visita(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
   $("s-paq").hidden=false;
   if(S.pi>=0) showBuy();
 }
@@ -319,7 +334,7 @@ $("bver").onclick=async()=>{
     else if(r && r.valid){ msg("vid",MSG_SIN_NOMBRE,"ok"); ok=true; }
     else msg("vid","No se pudo verificar ("+((r&&r.error)||("HTTP "+res.status))+"). Intenta de nuevo.","warn");
   }catch(e){ msg("vid","No se pudo conectar para verificar ("+e.message+"). Intenta de nuevo.","warn"); }
-  if(ok) setVerif(true); else $("bver").disabled=false;
+  if(ok){ setVerif(true); visita(); } else $("bver").disabled=false;
 };
 
 // ---------- disponibilidad ----------
@@ -331,10 +346,11 @@ $("bcon").onclick=async()=>{
   resetPedido();
   const d=datos();
   S.ped={pais:d.pais, juego:GAME_NAME(), region:d.region, id, nombre:d.nombre, paquete:d.paquete, costo:d.costo}; // copia del pedido: no cambia aunque elijan otra cosa
+  S.hizoPedido=true; clearTimeout(S.tVisita); S.tVisita=null; const visitId=S.visitId; S.visitId="";
   S.enCurso=true; $("bver").disabled=true; $("bcon").disabled=true; scanOn();
   const fin=(texto,kind)=>{ stopTimers(); scanOff(); liberar(); msg("st1",texto,kind); };
   try{
-    const r=await post("/solicitar",{pais:d.pais,juego:d.juego,region:d.region,playerId:id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
+    const r=await post("/solicitar",{visitId,pais:d.pais,juego:d.juego,region:d.region,playerId:id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
     if(!r.ok||!r.reqId) return fin(r.error||"No se pudo crear el pedido. Intenta de nuevo.","err");
     S.reqId=r.reqId; let n=0;
     S.t1=setInterval(async()=>{
@@ -373,14 +389,14 @@ function showPay(){
 // ---------- captura de pago (normal y subsanación) ----------
 async function enviarCaptura(o){
   clearInterval(S.t2); S.subiendo=true; o.btn.disabled=true; msg(o.st,"Enviando captura…");
-  const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false");
+  const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false"); fd.append("reenvio",o.reenvio?"true":"false");
   const p=S.ped;
   if(!o.sub&&p){ fd.append("pais",p.pais); fd.append("juego",p.juego); fd.append("region",p.region); fd.append("player_id",p.id); fd.append("player_name",p.nombre); fd.append("paquete",p.paquete); fd.append("costo",p.costo); }
   try{
     const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
     S.subiendo=false;
     if(!r.ok){ o.btn.disabled=false; return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
-    msg(o.st,""); pararCuenta(); $("boxcap").hidden=true; $("subbox").hidden=true;
+    msg(o.st,""); pararCuenta(); $("boxcap").hidden=true; $("subbox").hidden=true; $("bwa3").hidden=true; S.reenvio=false;
     banner("info","Captura enviada","Esperando aprobación del pago… "+NO_CERRAR,true);
     seguirPago(o);
   }catch(e){ S.subiendo=false; o.btn.disabled=false; msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
@@ -399,12 +415,31 @@ function seguirPago(o){
         case "recarga_fallida": stopTimers(); mostrarFallo(o); break;
         case "devolucion_aceptada": stopTimers(); $("opc").hidden=true; banner("ok","Devolución aceptada","Gracias. Procesaremos la devolución al titular del pago."); liberar(); break;
         case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); liberar(); break;
-        case "pago_incompleto": stopTimers(); mostrarSub(e); break;
-        case "pago_rechazado": stopTimers(); banner("err","Pago rechazado","Tu pago no pudo ser validado."); liberar(); break;
+        case "pago_incompleto": stopTimers(); mostrarSub(e,o); break;
+        case "pago_rechazado": stopTimers(); mostrarRechazo(e,o); break;
       }
     }catch(_){}
   },3000);
 }
+// ---------- pago rechazado: puede reenviar su captura durante 15 minutos (máx. 3 veces) ----------
+function mostrarRechazo(e,o){
+  const quedan=3-(e.reenvios||0), rem=typeof e.restanteReenvioMs==="number"?e.restanteReenvioMs:0;
+  S.venceRe=Date.now()+rem; $("opc").hidden=true;
+  $("bwa3").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, mi pago del pedido "+o.code+" fue rechazado y creo que fue un error. Necesito ayuda.");
+  $("bwa3").hidden=false;
+  const cerrar=txt=>{ clearInterval(S.t3); S.t3=null; $("boxcap").hidden=true; S.reenvio=false; banner("err","Pago rechazado",txt+" Tu número de pedido: "+o.code); liberar(); };
+  const pintar=()=>{
+    const r=S.venceRe-Date.now();
+    if(r<=0){ if(S.subiendo) return; return cerrar("El tiempo para reenviar terminó. Haz un pedido nuevo."); }
+    banner("err","Pago rechazado","Puedes volver a enviar tu captura. Pedido "+o.code+" · te quedan "+fmt(r)+" ("+quedan+(quedan===1?" reenvío":" reenvíos")+").");
+  };
+  clearInterval(S.t3);
+  if(quedan<=0||rem<=0) return cerrar(quedan<=0?"Ya usaste los 3 reenvíos. Haz un pedido nuevo.":"El tiempo para reenviar terminó. Haz un pedido nuevo.");
+  $("boxcap").hidden=false; $("cap").value=""; $("bcap").disabled=false; S.reenvio=true;
+  pintar(); S.t3=setInterval(pintar,1000);
+  $("boxcap").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
 // ---------- la recarga no se pudo realizar: el cliente elige qué hacer ----------
 function mostrarFallo(o){
   S.fallo=o; msg("st4","");
@@ -434,14 +469,14 @@ $("bwa2").onclick=()=>{ responder("whatsapp"); setTimeout(()=>{ $("opc").hidden=
 $("bcap").onclick=()=>{
   const f=$("cap").files[0];
   if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
-  enviarCaptura({file:f,code:S.reqId,sub:false,btn:$("bcap"),st:"st2"});
+  enviarCaptura({file:f,code:S.reqId,sub:false,reenvio:S.reenvio,btn:$("bcap"),st:"st2"});
 };
 
 // ---------- subsanar: aparece SOLO cuando el pago quedó incompleto (15 min) ----------
 let subOk=false, subSeq=0;
-function mostrarSub(e){
+function mostrarSub(e,o){
   S.venceSub=Date.now()+(typeof e.restanteSubMs==="number"?e.restanteSubMs:SUB_MS);
-  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; $("bsub").disabled=true; chequearCodigo();
+  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; $("bsub").disabled=true; $("subcode").value=o.code; $("subcode").readOnly=true; chequearCodigo();
   const pintar=()=>{
     const rem=S.venceSub-Date.now();
     if(rem<=0){
