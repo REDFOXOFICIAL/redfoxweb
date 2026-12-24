@@ -212,7 +212,7 @@ const FFKEY = {LATAM:"Latam",BRASIL:"Brasil",INDONESIA:"Indonesia"};
 const CAT = {
   ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
   bs:["105 Oro|3.20|6.40","320 Oro|9.00|18.00","540 Oro|15.00|30.00","1100 Oro|29.00|58.00","2260 Oro|57.00|114.00","5800 Oro|141.00|282.00","Pase de Nivel|7.00|14.00","Pase Elite|13.00|26.00","Pase Premium|29.00|58.00"],
-  Latam:["110 Diamantes|3.00|6.00","341 Diamantes|9.00|17.00","572 Diamantes|14.50|27.00","1166 Diamantes|28.00|52.00","2398 Diamantes|55.00|102.00","6160 Diamantes|135.00|256.00","Tarjeta Semanal|7.00|14.00","Tarjeta Mensual|28.00|56.00","Pase Booyah|8.50|17.00"],
+  Latam:["110 Diamantes|3.00|6.00","341 Diamantes|9.50|17.00","572 Diamantes|14.50|27.00","1166 Diamantes|28.00|52.00","2398 Diamantes|55.00|102.00","6160 Diamantes|138.00|256.00","Tarjeta Semanal|7.00|14.00","Tarjeta Mensual|28.00|56.00","Pase Booyah|8.50|17.00"],
   Brasil:["110 Diamantes|3.50|7.00","341 Diamantes|10.00|20.00","572 Diamantes|15.00|30.00","1166 Diamantes|29.00|58.00","2398 Diamantes|58.00|116.00","6160 Diamantes|138.00|276.00","Tarjeta Semanal|7.50|15.00","Tarjeta Mensual|33.00|66.00","Pase Booyah|8.00|16.00","Pase Booyah Plus|21.00|42.00"],
   Indonesia:["100 Diamantes|3.50|7.00","355 Diamantes|11.00|22.00","720 Diamantes|21.00|42.00","1450 Diamantes|42.00|84.00","2180 Diamantes|62.00|124.00","3640 Diamantes|102.00|204.00","5820 Diamantes|162.00|324.00","Membresía Semanal|8.00|16.00","Membresía Mensual|21.00|42.00"],
   gi:["60 Cristales|4.00|8.00","330 Cristales|19.00|38.00","1090 Cristales|57.00|114.00","2240 Cristales|112.00|224.00","3880 Cristales|190.00|380.00","Bendición Lunar|19.00|38.00"],
@@ -406,7 +406,7 @@ function seguirPago(o){
   S.t2=setInterval(async()=>{
     if(++n>1200){ clearInterval(S.t2); banner("warn","Tu pedido sigue en proceso","Escríbenos por el botón verde de soporte con tu número de pedido: "+o.code); return liberar(); }
     try{
-      const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&_t="+Date.now(),{cache:"no-store"})).json();
+      const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&pid="+encodeURIComponent(S.ped?S.ped.id:"")+"&_t="+Date.now(),{cache:"no-store"})).json();
       switch(e.estado){
         case "procesando_recarga": case "recarga_manual_pendiente": case "error_recarga":
           $("opc").hidden=true; banner("ok","Pago aprobado","Recargando… "+NO_CERRAR,true); break;
