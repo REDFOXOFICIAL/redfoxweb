@@ -6,9 +6,16 @@
      INTERRUPTOR DE BOLIVIA: es la ÚNICA línea que debes cambiar
      false = Bolivia aparece como "Próximamente"
      true  = Bolivia activa (precios en Bs y su QR)
+     GLOBAL_ACTIVO: igual, para Global (precios en USDT)
+       false = Global aparece como "Próximamente"
+       true  = Global activo. Antes de activarlo: pon los precios en USDT (4.ª columna de cada
+               paquete; 0.00 = ese paquete NO se vende en Global) y sube la imagen del QR de USDT.
      ===================================================================== -->
 <script>
 const BOLIVIA_ACTIVA = false;
+const GLOBAL_ACTIVO = false;
+const QR_GLOBAL_ARCHIVO = "QR USDT.png";   // nombre de la imagen del QR de USDT en tu carpeta de imágenes
+const TEXTO_GLOBAL = "Pago en USDT. Escribe aquí la red (por ejemplo TRC20) y la dirección.";   // texto que sale bajo el QR
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RedFox — Recargas de juegos por ID</title>
@@ -74,6 +81,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15
 .msg.ok{color:var(--ok)}.msg.warn{color:var(--y)}.msg.err{color:var(--err)}
 .scan{margin-top:12px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:linear-gradient(90deg,rgba(139,43,226,.2),rgba(251,191,36,.08))}
 .scan-t{font-size:13px;font-weight:700;color:var(--title);letter-spacing:.3px}
+.scan-n{font-size:13px;color:var(--ink);margin-top:8px;font-variant-numeric:tabular-nums}
 .scan-t::after{content:"▌";margin-left:4px;color:var(--y);animation:blink 1s steps(1) infinite}
 .scan-b{position:relative;height:4px;margin-top:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .scan-b i{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pl),var(--y));box-shadow:0 0 10px var(--y);animation:scan 1.1s cubic-bezier(.4,0,.2,1) infinite}
@@ -125,7 +133,7 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
 
 <button class="pais on" type="button" id="bpe"><b>PE</b> Perú</button>
 <button class="pais off" type="button" id="bbo"><b>BO</b> <span id="bbot">Bolivia (Próximamente)</span></button>
-<button class="pais off" type="button" id="bgl"><b>GL</b> Global (Próximamente)</button>
+<button class="pais off" type="button" id="bgl"><b>GL</b> <span id="bglt">Global (Próximamente)</span></button>
 
 <div class="card">
   <h2>1. Juego</h2>
@@ -141,7 +149,7 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
   <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn verif" id="bver" type="button">Verificar</button></div>
   <div class="msg" id="vid" hidden></div>
   <div style="margin-top:14px"><button class="btn main" id="bcon" type="button" disabled>Consultar disponibilidad</button></div>
-  <div class="scan" id="bar" hidden><div class="scan-t" id="scant">Conectando…</div><div class="scan-b"><i></i></div></div>
+  <div class="scan" id="bar" hidden><div class="scan-t" id="scant">Conectando…</div><div class="scan-b"><i></i></div><div class="scan-n" id="scann"></div></div>
   <div class="msg" id="st1"></div>
 </div>
 
@@ -150,6 +158,7 @@ footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
   <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
   <div class="cd" id="cd" hidden>El QR vence en <b id="cdt">15:00</b></div>
   <img class="qr" id="qr" alt="QR de pago">
+  <div class="note" id="gtxt" hidden></div>
   <div class="res" id="det"></div>
   <div class="bn" id="bn" hidden><b></b><span></span></div>
   <div class="opc" id="opc" hidden>
@@ -194,7 +203,9 @@ const WA = "51929570403";
 const IMG = n => "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/" + encodeURIComponent(n) + "?raw=true";
 const QR_PERU = IMG("QR LEMON.png");
 const QR_BOLIVIA = IMG("QR TAKENOS.png");
-const MONEDA = {"PERÚ":"S/","BOLIVIA":"Bs"};
+const QR_GLOBAL = IMG(QR_GLOBAL_ARCHIVO);
+const MONEDA = {"PERÚ":"S/","BOLIVIA":"Bs","GLOBAL":"USDT"};
+const COL_PRECIO = {"PERÚ":1,"BOLIVIA":2,"GLOBAL":3}; // columna del precio en cada línea de paquete
 
 const JUEGOS = [
   {id:"ab",n:"Arena Breakout",img:"ARENA BREAKOUT.png"},
@@ -208,22 +219,22 @@ const JUEGOS = [
 const SERV = ["AMERICA","EUROPA","ASIA","TW/HK/MO"];
 const FFR = ["LATAM","BRASIL","INDONESIA"];
 const FFKEY = {LATAM:"Latam",BRASIL:"Brasil",INDONESIA:"Indonesia"};
-// "Paquete|precio en soles|precio en bolivianos"  (edita aquí los precios)
+// "Paquete|soles|bolivianos|USDT"  (edita aquí los precios; USDT 0.00 = ese paquete no se vende en Global)
 const CAT = {
-  ab:["60 Bonos|3.50|7.00","335 Bonos|17.00|34.00","675 Bonos|33.00|66.00","1690 Bonos|80.00|160.00","3400 Bonos|158.00|316.00","P. Principiante|3.50|7.00","P. Batalla Avanzado|4.00|8.00","P. Batalla Premium|16.00|32.00","P. Batalla Premium Trimestral|43.00|86.00"],
-  bs:["105 Oro|3.20|6.40","320 Oro|9.00|18.00","540 Oro|15.00|30.00","1100 Oro|29.00|58.00","2260 Oro|57.00|114.00","5800 Oro|141.00|282.00","Pase de Nivel|7.00|14.00","Pase Elite|13.00|26.00","Pase Premium|29.00|58.00"],
-  Latam:["110 Diamantes|3.00|6.00","341 Diamantes|9.00|17.00","572 Diamantes|14.50|27.00","1166 Diamantes|28.00|52.00","2398 Diamantes|55.00|102.00","6160 Diamantes|135.00|256.00","Tarjeta Semanal|7.00|14.00","Tarjeta Mensual|28.00|56.00","Pase Booyah|8.50|17.00"],
-  Brasil:["110 Diamantes|3.50|7.00","341 Diamantes|10.00|20.00","572 Diamantes|15.00|30.00","1166 Diamantes|29.00|58.00","2398 Diamantes|58.00|116.00","6160 Diamantes|138.00|276.00","Tarjeta Semanal|7.50|15.00","Tarjeta Mensual|33.00|66.00","Pase Booyah|8.00|16.00","Pase Booyah Plus|21.00|42.00"],
-  Indonesia:["100 Diamantes|3.50|7.00","355 Diamantes|11.00|22.00","720 Diamantes|21.00|42.00","1450 Diamantes|42.00|84.00","2180 Diamantes|62.00|124.00","3640 Diamantes|102.00|204.00","5820 Diamantes|162.00|324.00","Membresía Semanal|8.00|16.00","Membresía Mensual|21.00|42.00"],
-  gi:["60 Cristales|4.00|8.00","330 Cristales|19.00|38.00","1090 Cristales|57.00|114.00","2240 Cristales|112.00|224.00","3880 Cristales|190.00|380.00","Bendición Lunar|19.00|38.00"],
-  hok:["80 Fichas|3.50|7.00","240 Fichas|11.00|22.00","400 Fichas|18.00|36.00","560 Fichas|25.00|50.00","830 Fichas|35.00|70.00","1245 Fichas|52.00|104.00","2508 Fichas|101.00|202.00","4180 Fichas|168.00|336.00","Pase Semanal|4.00|8.00","Pase Semanal Plus|12.00|24.00"],
-  pubg:["60 UC|4.00|8.00","325 UC|18.00|36.00","660 UC|35.00|70.00","1800 UC|85.00|170.00","3850 UC|168.00|336.00"],
-  ww:["60 Lunitas|3.50|7.00","330 Lunitas|17.00|34.00","1090 Lunitas|50.00|100.00","2240 Lunitas|98.00|196.00","3880 Lunitas|165.00|330.00","Suscripción Lunita|17.00|34.00"]
+  ab:["60 Bonos|3.50|7.00|0.00","335 Bonos|17.00|34.00|0.00","675 Bonos|33.00|66.00|0.00","1690 Bonos|80.00|160.00|0.00","3400 Bonos|158.00|316.00|0.00","P. Principiante|3.50|7.00|0.00","P. Batalla Avanzado|4.00|8.00|0.00","P. Batalla Premium|16.00|32.00|0.00","P. Batalla Premium Trimestral|43.00|86.00|0.00"],
+  bs:["105 Oro|3.20|6.40|0.00","320 Oro|9.00|18.00|0.00","540 Oro|15.00|30.00|0.00","1100 Oro|29.00|58.00|0.00","2260 Oro|57.00|114.00|0.00","5800 Oro|141.00|282.00|0.00","Pase de Nivel|7.00|14.00|0.00","Pase Elite|13.00|26.00|0.00","Pase Premium|29.00|58.00|0.00"],
+  Latam:["110 Diamantes|3.00|6.00|0.00","341 Diamantes|9.50|17.00|0.00","572 Diamantes|14.50|27.00|0.00","1166 Diamantes|28.00|52.00|0.00","2398 Diamantes|55.00|102.00|0.00","6160 Diamantes|138.00|256.00|0.00","Tarjeta Semanal|7.00|14.00|0.00","Tarjeta Mensual|28.00|56.00|0.00","Pase Booyah|8.50|17.00|0.00"],
+  Brasil:["110 Diamantes|3.50|7.00|0.00","341 Diamantes|10.00|20.00|0.00","572 Diamantes|15.00|30.00|0.00","1166 Diamantes|29.00|58.00|0.00","2398 Diamantes|58.00|116.00|0.00","6160 Diamantes|138.00|276.00|0.00","Tarjeta Semanal|7.50|15.00|0.00","Tarjeta Mensual|33.00|66.00|0.00","Pase Booyah|8.00|16.00|0.00","Pase Booyah Plus|21.00|42.00|0.00"],
+  Indonesia:["100 Diamantes|3.50|7.00|0.00","355 Diamantes|11.00|22.00|0.00","720 Diamantes|21.00|42.00|0.00","1450 Diamantes|42.00|84.00|0.00","2180 Diamantes|62.00|124.00|0.00","3640 Diamantes|102.00|204.00|0.00","5820 Diamantes|162.00|324.00|0.00","Membresía Semanal|8.00|16.00|0.00","Membresía Mensual|21.00|42.00|0.00"],
+  gi:["60 Cristales|4.00|8.00|0.00","330 Cristales|19.00|38.00|0.00","1090 Cristales|57.00|114.00|0.00","2240 Cristales|112.00|224.00|0.00","3880 Cristales|190.00|380.00|0.00","Bendición Lunar|19.00|38.00|0.00"],
+  hok:["80 Fichas|3.50|7.00|0.00","240 Fichas|11.00|22.00|0.00","400 Fichas|18.00|36.00|0.00","560 Fichas|25.00|50.00|0.00","830 Fichas|35.00|70.00|0.00","1245 Fichas|52.00|104.00|0.00","2508 Fichas|101.00|202.00|0.00","4180 Fichas|168.00|336.00|0.00","Pase Semanal|4.00|8.00|0.00","Pase Semanal Plus|12.00|24.00|0.00"],
+  pubg:["60 UC|4.00|8.00|0.00","325 UC|18.00|36.00|0.00","660 UC|35.00|70.00|0.00","1800 UC|85.00|170.00|0.00","3850 UC|168.00|336.00|0.00"],
+  ww:["60 Lunitas|3.50|7.00|0.00","330 Lunitas|17.00|34.00|0.00","1090 Lunitas|50.00|100.00|0.00","2240 Lunitas|98.00|196.00|0.00","3880 Lunitas|165.00|330.00|0.00","Suscripción Lunita|17.00|34.00|0.00"]
 };
 
 const $ = id => document.getElementById(id);
 const QR_MS=15*60*1000, SUB_MS=15*60*1000;
-const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0, visitId:"", tVisita:null, hizoPedido:false, reenvio:false, venceRe:0};
+const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0, visitId:"", tVisita:null, hizoPedido:false, vivo:null, ventana:false, espEnd:0, ventEnd:0, t4:null, reenvio:false, venceRe:0};
 
 function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
 function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
@@ -247,10 +258,10 @@ function visita(){
 function liberar(){ S.enCurso=false; S.hizoPedido=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
 const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="INDONESIA"));
 const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
-function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); S.t1=S.t2=S.t3=null; }
+function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); clearInterval(S.t4); S.t1=S.t2=S.t3=S.t4=null; }
 const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
-function lista(){ if(!S.j) return []; if(S.j.srv&&!S.region) return []; return CAT[S.j.ff ? FFKEY[S.region] : S.j.id] || []; }
-function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>2 ? {n:p[0], precio:MONEDA[S.pais]+" "+(S.pais==="BOLIVIA"?p[2]:p[1])} : null; }
+function lista(){ if(!S.j) return []; if(S.j.srv&&!S.region) return []; const l=CAT[S.j.ff ? FFKEY[S.region] : S.j.id] || []; return S.pais==="GLOBAL" ? l.filter(p=>parseFloat(p.split("|")[3])>0) : l; }
+function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>3 ? {n:p[0], precio:MONEDA[S.pais]+" "+p[COL_PRECIO[S.pais]]} : null; }
 
 // ---------- animación de espera (estilo gamer) ----------
 const FRASES=["Conectando con la tienda…","Verificando disponibilidad…","Esperando confirmación…"];
@@ -263,13 +274,14 @@ JUEGOS.forEach(j=>{
   b.appendChild(mk("span",null,j.n));
   j.el=b; $("juegos").appendChild(b);
 });
-function setPais(p){ S.pais=p; $("bpe").classList.toggle("on",p==="PERÚ"); $("bbo").classList.toggle("on",p==="BOLIVIA"); S.pi=-1; drawPaq(); }
+function setPais(p){ S.pais=p; $("bpe").classList.toggle("on",p==="PERÚ"); $("bbo").classList.toggle("on",p==="BOLIVIA"); $("bgl").classList.toggle("on",p==="GLOBAL"); S.pi=-1; drawPaq(); }
 $("bpe").onclick=()=>setPais("PERÚ");
+if(GLOBAL_ACTIVO){ $("bgl").classList.remove("off"); $("bglt").textContent="Global"; $("bgl").onclick=()=>setPais("GLOBAL"); }
 if(BOLIVIA_ACTIVA){ $("bbo").classList.remove("off"); $("bbot").textContent="Bolivia"; $("bbo").onclick=()=>setPais("BOLIVIA"); }
 
 // Prepara la pantalla para un pedido NUEVO (se llama al pulsar Consultar disponibilidad)
 function resetPedido(){
-  stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null;
+  stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null; S.vivo=null; S.ventana=false;
   $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); msg("st3","");
   $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
   S.reenvio=false; $("bwa3").hidden=true;
@@ -291,7 +303,7 @@ function drawPaq(){
   const box=$("paqs"); box.innerHTML="";
   const l=lista(); if(!S.enCurso) $("s-buy").hidden=true;
   if(!l.length){ $("s-paq").hidden=true; return; }
-  l.forEach((p,i)=>{ const [n,sol,bs]=p.split("|"), pr=S.pais==="BOLIVIA"?bs:sol; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); visita(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
+  l.forEach((p,i)=>{ const q=p.split("|"), n=q[0], pr=q[COL_PRECIO[S.pais]]; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); visita(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
   $("s-paq").hidden=false;
   if(S.pi>=0) showBuy();
 }
@@ -337,8 +349,37 @@ $("bver").onclick=async()=>{
   if(ok){ setVerif(true); visita(); } else $("bver").disabled=false;
 };
 
-// ---------- disponibilidad ----------
+// ---------- disponibilidad: contador de 2 min; si no respondo, 2 min más para consultar de nuevo (mismo pedido) ----------
+const ESPERA_MS=120000, VENTANA_MS=120000;
+function seleccionActual(){ try{ const d=datos(); return {pais:d.pais,juego:GAME_NAME(),region:d.region,paquete:d.paquete,id:d.id}; }catch(e){ return null; } }
+function mismosDatos(){ const a=S.vivo&&S.vivo.ped, b=seleccionActual(); return !!(a&&b&&a.pais===b.pais&&a.juego===b.juego&&a.region===b.region&&a.paquete===b.paquete&&a.id===b.id); }
+async function cerrarPedidoVivo(){
+  const v=S.vivo; if(!v) return; S.vivo=null; stopTimers(); scanOff();
+  try{ await post("/cancelar-pedido",{reqId:v.code,playerId:v.ped.id,forzar:true}); }catch(e){}
+}
+function refrescar(texto){ msg("st1",texto,"warn"); setTimeout(()=>location.reload(),1200); }
+function pintarEspera(){
+  const v=S.vivo; if(!v) return;
+  const ahora=Date.now(), rEsp=S.espEnd-ahora;
+  if(rEsp>0){ $("scann").textContent="Tiempo de espera: "+fmt(rEsp); return; }
+  if(v.intento>=2){ cerrarPedidoVivo().then(()=>refrescar("No hubo respuesta. Actualizando para que hagas un pedido nuevo…")); return; }
+  const rVen=S.ventEnd-ahora;
+  if(rVen<=0){ cerrarPedidoVivo().then(()=>refrescar("No hubo respuesta. Actualizando para que hagas un pedido nuevo…")); return; }
+  if(!S.ventana){ S.ventana=true; scanOff(); $("bcon").disabled=false; }
+  msg("st1","Sin respuesta todavía. Puedes consultar de nuevo: te quedan "+fmt(rVen)+".","warn");
+}
 $("bcon").onclick=async()=>{
+  const v=S.vivo;
+  if(v){ // segunda consulta del MISMO pedido (o cambio de datos) mientras sigue sin respuesta
+    if(!S.ventana||v.intento>=2) return;
+    if(!mismosDatos()){ await cerrarPedidoVivo(); S.ventana=false; liberar(); msg("st1",S.verif?"Cambiaste tu pedido. Pulsa Consultar disponibilidad de nuevo.":"Cambiaste tus datos. Verifica tu ID y consulta de nuevo.","warn"); return; }
+    $("bcon").disabled=true;
+    const r=await post("/reconsultar",{reqId:v.code,playerId:v.ped.id}).catch(()=>({ok:false,error:"Error de conexión. Intenta de nuevo."}));
+    if(r.ok){ v.intento=2; S.ventana=false; S.espEnd=Date.now()+ESPERA_MS; msg("st1",""); scanOn(); pintarEspera(); }
+    else if(r.vencido){ S.vivo=null; stopTimers(); scanOff(); refrescar("El pedido venció. Actualizando…"); }
+    else{ $("bcon").disabled=false; msg("st1",r.error||"No se pudo consultar de nuevo.","err"); }
+    return;
+  }
   if(S.enCurso) return;
   const id=$("pid").value.trim();
   if(!S.verif) return msg("st1","Verifica tu ID primero.","warn");
@@ -348,18 +389,24 @@ $("bcon").onclick=async()=>{
   S.ped={pais:d.pais, juego:GAME_NAME(), region:d.region, id, nombre:d.nombre, paquete:d.paquete, costo:d.costo}; // copia del pedido: no cambia aunque elijan otra cosa
   S.hizoPedido=true; clearTimeout(S.tVisita); S.tVisita=null; const visitId=S.visitId; S.visitId="";
   S.enCurso=true; $("bver").disabled=true; $("bcon").disabled=true; scanOn();
-  const fin=(texto,kind)=>{ stopTimers(); scanOff(); liberar(); msg("st1",texto,kind); };
+  const fin=(texto,kind)=>{ S.vivo=null; stopTimers(); scanOff(); liberar(); msg("st1",texto,kind); };
   try{
     const r=await post("/solicitar",{visitId,pais:d.pais,juego:d.juego,region:d.region,playerId:id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
     if(!r.ok||!r.reqId) return fin(r.error||"No se pudo crear el pedido. Intenta de nuevo.","err");
-    S.reqId=r.reqId; let n=0;
+    S.reqId=r.reqId; S.vivo={code:r.reqId,intento:1,ped:S.ped}; S.ventana=false;
+    S.espEnd=Date.now()+ESPERA_MS; S.ventEnd=S.espEnd+VENTANA_MS;
+    S.t4=setInterval(pintarEspera,1000); pintarEspera(); let n=0;
     S.t1=setInterval(async()=>{
-      if(++n>150) return fin("Sin respuesta a tiempo. Intenta de nuevo.","warn");
+      if(++n>300) return fin("Sin respuesta. Intenta de nuevo.","warn");
       try{
         const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
-        if(e.estado==="aprobado"){ stopTimers(); scanOff(); msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); S.venceEn=Date.now()+(typeof e.restanteMs==="number"?e.restanteMs:QR_MS); showPay(); }
+        if(e.estado==="aprobado"){ S.vivo=null; stopTimers(); scanOff(); msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); S.venceEn=Date.now()+(typeof e.restanteMs==="number"?e.restanteMs:QR_MS); showPay(); }
         else if(e.estado==="rechazado") fin("No disponible por ahora.","err");
-        else if(e.estado==="caducado_10m") fin("El pedido caducó. Vuelve a consultar.","warn");
+        else if(e.estado==="caducado_10m"){ S.vivo=null; stopTimers(); scanOff(); refrescar("El pedido venció. Actualizando para que hagas uno nuevo…"); }
+        else if(e.estado==="pendiente"&&S.vivo){
+          if(typeof e.restanteEsperaMs==="number") S.espEnd=Date.now()+e.restanteEsperaMs;
+          if(typeof e.restanteVentanaMs==="number") S.ventEnd=Date.now()+e.restanteVentanaMs;
+        }
       }catch(_){}
     },2000);
   }catch(e){ fin("Error de conexión con el sistema.","err"); }
@@ -380,7 +427,8 @@ function pintarCuentaQR(){ const rem=S.venceEn-Date.now(); $("cdt").textContent=
 function iniciarCuentaQR(){ clearInterval(S.t3); $("cd").hidden=false; pintarCuentaQR(); S.t3=setInterval(pintarCuentaQR,1000); }
 function pararCuenta(){ clearInterval(S.t3); S.t3=null; $("cd").hidden=true; }
 function showPay(){
-  $("qr").src=S.ped.pais==="BOLIVIA"?QR_BOLIVIA:QR_PERU;
+  $("qr").src=S.ped.pais==="BOLIVIA"?QR_BOLIVIA:S.ped.pais==="GLOBAL"?QR_GLOBAL:QR_PERU;
+  $("gtxt").textContent=TEXTO_GLOBAL; $("gtxt").hidden=S.ped.pais!=="GLOBAL";
   $("det").textContent=resumenActual().join("\n");
   $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
   $("pay").hidden=false; iniciarCuentaQR(); $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
