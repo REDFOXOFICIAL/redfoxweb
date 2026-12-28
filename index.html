@@ -1,665 +1,1464 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<!-- =====================================================================
-     INTERRUPTOR DE BOLIVIA: es la ÚNICA línea que debes cambiar
-     false = Bolivia aparece como "Próximamente"
-     true  = Bolivia activa (precios en Bs y su QR)
-     GLOBAL_ACTIVO: igual, para Global (precios en USDT)
-       false = Global aparece como "Próximamente"
-       true  = Global activo. Antes de activarlo: pon los precios en USDT (4.ª columna de cada
-               paquete; 0.00 = ese paquete NO se vende en Global) y sube la imagen del QR de USDT.
-     ===================================================================== -->
-<script>
-const BOLIVIA_ACTIVA = false;
-const GLOBAL_ACTIVO = false;
-const QR_GLOBAL_ARCHIVO = "QR USDT.png";   // nombre de la imagen del QR de USDT en tu carpeta de imágenes
-const TEXTO_GLOBAL = "Pago en USDT. Escribe aquí la red (por ejemplo TRC20) y la dirección.";   // texto que sale bajo el QR
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RedFox — Recargas de juegos por ID</title>
-<style>
-:root{--bg:#10081c;--card:#1a1030;--card2:#24153f;--line:#3a2461;--ink:#f3eafc;--mut:#a995c4;--p:#8b2be2;--pl:#b45cf0;--title:#d77ef5;--y:#fbbf24;--ok:#4ade80;--err:#f87171}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-main{width:100%;max-width:1280px;margin:0 auto;padding:16px clamp(12px,3vw,32px) 40px}
-header{display:flex;justify-content:center;margin:4px 0 10px}
-header img{display:block;width:clamp(92px,12vw,116px);height:auto;aspect-ratio:1;border-radius:22px;border:1px solid var(--pl);box-shadow:0 6px 22px rgba(120,10,150,.45)}
-.sub{color:var(--mut);font-size:13px;text-align:center;margin-bottom:14px}
-.pais{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);margin-bottom:8px;cursor:pointer}
-.pais b{font-size:11px;letter-spacing:2px;opacity:.85}
-.pais.on{background:var(--p);border-color:var(--pl);color:#fff}
-.pais.off{cursor:not-allowed;opacity:.8}
-.brand{text-align:center;font-size:30px;font-weight:800;letter-spacing:4px;color:#fff;line-height:1.1;margin:2px 0 4px}
-.brand span{color:#fffc02}
-.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-main{position:relative;z-index:1}
-.fx .aur{position:absolute;inset:-30%;background:radial-gradient(42% 36% at 22% 28%,rgba(139,43,226,.46),transparent 70%),radial-gradient(38% 32% at 80% 72%,rgba(180,92,240,.34),transparent 70%),radial-gradient(26% 22% at 55% 10%,rgba(251,191,36,.10),transparent 70%);animation:resp 9s ease-in-out infinite}
-@keyframes resp{50%{transform:translate(4%,3%) scale(1.1);opacity:.8}}
-.sp{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#d77ef5;box-shadow:0 0 9px 2px rgba(215,126,245,.85);opacity:0;will-change:transform,opacity;animation:sube 12s linear infinite}
-.sp.y{background:#fffc02;box-shadow:0 0 9px 2px rgba(255,252,2,.7);width:3px;height:3px}
-@keyframes sube{0%{transform:translateY(0);opacity:0}12%{opacity:.95}55%{opacity:.5}88%{opacity:.85}100%{transform:translateY(-108vh);opacity:0}}
-.nubes,.nubes-luz{position:absolute;top:-6%;left:-12%;width:124%;height:52%;animation:deriva 70s ease-in-out infinite alternate}
-.nubes{opacity:.7}
-.nubes-luz{opacity:0;-webkit-mask-image:radial-gradient(70% 130% at var(--cx,50%) 0%,#000 0%,rgba(0,0,0,.4) 100%);mask-image:radial-gradient(70% 130% at var(--cx,50%) 0%,#000 0%,rgba(0,0,0,.4) 100%)}
-.nubes canvas,.nubes-luz canvas{display:block;width:100%;height:100%;filter:blur(1.5px)}
-@keyframes deriva{to{transform:translateX(5%)}}
-.luz{position:absolute;inset:0;opacity:0;background:radial-gradient(46% 56% at var(--x,50%) 10%,rgba(235,225,255,.30),rgba(180,92,240,.26) 38%,transparent 72%)}
-.bolt{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(180,110,255,.9))}
-.bolt path{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.bolt .b0{stroke:url(#gh);stroke-width:8}
-.bolt .b1{stroke:url(#gb);stroke-width:2.6}
-.bolt .b2{stroke:url(#gb);stroke-width:1.4}
-.bolt .b3{stroke:url(#gb);stroke-width:.9}
-@media(prefers-reduced-motion:reduce){.fx .aur,.sp,.nubes,.nubes-luz{animation:none}.sp{opacity:.45}.bolt,.luz{display:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
-h2{font-size:17px;font-weight:700;margin-bottom:12px}
-.lbl{font-size:13px;color:var(--mut);margin:14px 0 8px}
-.tiles,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:700px){.tiles,.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-.tile,.chip{min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
-.tile{justify-content:center;text-align:center}
-.chip{justify-content:space-between;text-align:left}
-.chip small{color:var(--y);font-size:15px;font-weight:700;white-space:nowrap}
-.tile:hover,.chip:hover{border-color:var(--pl)}
-.tile.on,.chip.on{background:var(--p);border-color:var(--pl)}
-.chip.on small{color:#fff}
-@media(max-width:430px){.tile,.chip{font-size:14px}.chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px 12px}.chip small{font-size:14px}}
-.sum{font-size:13px;color:var(--mut);margin-bottom:12px}
-input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-input[type=text]:focus{outline:2px solid var(--pl);outline-offset:0}
-input[type=file]{display:block;width:100%;max-width:100%;font:inherit;font-size:14px;margin:10px 0;color:var(--mut)}
-input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:15px;padding:12px 20px;min-width:170px;text-align:center;margin-right:12px;border:1px solid var(--pl);border-radius:10px;background:var(--p);color:#fff;cursor:pointer}
-.line{display:flex;gap:8px}
-.btn{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--title);cursor:pointer}
-.btn.main{background:var(--y);border-color:var(--y);color:#2d1f00}
-.btn.verif{background:var(--p);border-color:var(--pl);color:#fff;box-shadow:0 0 0 3px rgba(139,43,226,.3)}
-.btn.verif:disabled{box-shadow:none}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.msg{font-size:13px;margin-top:10px;color:var(--mut)}
-.msg.ok{color:var(--ok)}.msg.warn{color:var(--y)}.msg.err{color:var(--err)}
-.scan{margin-top:12px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:linear-gradient(90deg,rgba(139,43,226,.2),rgba(251,191,36,.08))}
-.scan-t{font-size:13px;font-weight:700;color:var(--title);letter-spacing:.3px}
-.scan-n{font-size:13px;color:var(--ink);margin-top:8px;font-variant-numeric:tabular-nums}
-.scan-t::after{content:"▌";margin-left:4px;color:var(--y);animation:blink 1s steps(1) infinite}
-.scan-b{position:relative;height:4px;margin-top:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.scan-b i{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pl),var(--y));box-shadow:0 0 10px var(--y);animation:scan 1.1s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes scan{to{left:100%}}
-@keyframes blink{50%{opacity:0}}
-@keyframes flow{to{background-position:-200% 0}}
-@keyframes glow{50%{box-shadow:0 0 16px rgba(180,92,240,.5)}}
-.bn.live{animation:glow 2s ease-in-out infinite}
-.bn.live::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--y),var(--pl),var(--line));background-size:200% 100%;animation:flow 1.6s linear infinite}
-@media(prefers-reduced-motion:reduce){.scan-b i{animation:none;left:0;width:100%}.scan-t::after,.bn.live,.bn.live::after{animation:none}}
-#bcap,#bsub{font-size:15px;padding:12px 20px;min-width:170px;border-radius:10px}
-.wablk{display:inline-block;margin-top:12px;padding:12px 18px;font-size:15px;border-radius:10px;text-align:center}
-input[readonly]{opacity:.85;cursor:not-allowed;border-style:dashed}
-.opc{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.opc .btn,.opc .wa{font-size:15px;padding:12px 18px;border-radius:10px}
-.opc .msg{width:100%}
-.cd{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mut)}
-.cd b{color:var(--y);font-size:17px;font-variant-numeric:tabular-nums}
-.qr{display:block;width:min(100%,300px);margin:10px auto;border-radius:12px;background:#fff;padding:6px}
-.note{font-size:12.5px;color:var(--y);background:rgba(251,191,36,.12);border-radius:10px;padding:8px 10px}
-.res{white-space:pre-line;text-align:left;font-size:13.5px;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
-.cons .t{text-align:center;font-weight:800;color:var(--title);font-size:18px}
-.cons .t2{text-align:center;font-weight:700;color:var(--mut);font-size:13px;letter-spacing:.5px}
-.cons .g{text-align:center;font-weight:700;color:var(--title);font-size:13px}
-.bn{border-radius:12px;padding:12px 14px;margin:12px 0;border:1px solid var(--line);background:var(--card2)}
-.bn b{display:block;font-size:18px;font-weight:800;color:var(--ink)}
-.bn span{font-size:13px;color:var(--ink)}
-.bn.ok{background:rgba(74,222,128,.14);border-color:var(--ok)}.bn.ok b{color:var(--ok)}
-.bn.warn{background:rgba(251,191,36,.14);border-color:var(--y)}.bn.warn b{color:var(--y)}
-.bn.err{background:rgba(248,113,113,.14);border-color:var(--err)}.bn.err b{color:var(--err)}
-.sup{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:var(--mut);text-align:center}
-.wa{background:#22c55e;color:#052e16;font-weight:700;border-radius:8px;padding:7px 16px;text-decoration:none;font-size:13px}
-.wa:hover{background:#4ade80}
-[hidden]{display:none!important}
-pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);margin-top:10px}
-footer{margin-top:26px;font-size:12px;color:var(--mut);text-align:center}
+// ============================================================================
+// ESTE WORKER NO HACE RECARGAS AUTOMÁTICAS. NUNCA.
+// Solo valida el ID del jugador con Central One. "Pago aprobado" únicamente cambia el
+// estado del pedido: la recarga la haces tú manualmente y confirmas con un botón.
+// No existe en este archivo ninguna orden de recarga hacia la API.
+// ============================================================================
 
-</style>
-</head>
-<body>
-<div class="fx" aria-hidden="true"><div class="aur"></div><div class="nubes"></div><div class="nubes-luz"></div><div class="luz"></div><span class="sp" style="left:6%;animation-delay:-0s;animation-duration:12s"></span><span class="sp y" style="left:13%;animation-delay:-6s;animation-duration:14s"></span><span class="sp" style="left:21%;animation-delay:-9s;animation-duration:12s"></span><span class="sp" style="left:29%;animation-delay:-3s;animation-duration:15s"></span><span class="sp y" style="left:37%;animation-delay:-11s;animation-duration:13s"></span><span class="sp" style="left:45%;animation-delay:-7s;animation-duration:11s"></span><span class="sp" style="left:52%;animation-delay:-2s;animation-duration:13s"></span><span class="sp y" style="left:59%;animation-delay:-10s;animation-duration:15s"></span><span class="sp" style="left:66%;animation-delay:-5s;animation-duration:12s"></span><span class="sp" style="left:73%;animation-delay:-12s;animation-duration:14s"></span><span class="sp y" style="left:80%;animation-delay:-4s;animation-duration:11s"></span><span class="sp" style="left:87%;animation-delay:-8s;animation-duration:13s"></span><span class="sp" style="left:93%;animation-delay:-1s;animation-duration:14s"></span><span class="sp" style="left:18%;animation-delay:-14s;animation-duration:14s"></span><span class="sp" style="left:48%;animation-delay:-13s;animation-duration:14s"></span><span class="sp" style="left:76%;animation-delay:-15s;animation-duration:12s"></span><svg class="bolt" viewBox="0 0 400 800"><defs><linearGradient id="gb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#fffdf2"/><stop offset=".3" stop-color="#f3e9ff"/><stop offset=".72" stop-color="#b45cf0" stop-opacity=".55"/><stop offset="1" stop-color="#8b2be2" stop-opacity="0"/></linearGradient><linearGradient id="gh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#c9a6ff" stop-opacity=".5"/><stop offset=".7" stop-color="#9b5cf0" stop-opacity=".28"/><stop offset="1" stop-color="#8b2be2" stop-opacity="0"/></linearGradient></defs><path class="b0" d=""/><path class="b1" d=""/><path class="b2" d=""/><path class="b3" d=""/></svg></div>
-<main>
-<header>
-  <img src="https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/FOX%20ID%20LOGO%20SIN%20TEXTO.png?raw=true" alt="RedFox">
-  </header>
-<div class="brand"><span>R</span>EDFO<span>X</span></div>
-<div class="sub">Recargas solo con tu ID - entrega manual</div>
-<div class="sup"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
+// Ventanas de control (en milisegundos)
+const CADUCIDAD_PEDIDO_MS = 15 * 60 * 1000; // 15 min desde que se muestra el QR sin enviar captura -> caducado
+const VENTANA_SUBSANACION_MS = 15 * 60 * 1000; // 15 min para subsanar pago incompleto
+const VENTANA_REENVIO_MS = 15 * 60 * 1000; // 15 min para reenviar captura tras un pago rechazado
+const ESPERA_MS = 2 * 60 * 1000; // tu tiempo para responder a cada consulta de disponibilidad
+const VENTANA_RECONSULTA_MS = 2 * 60 * 1000; // tras el primer contador, tiempo extra para volver a consultar (mismo pedido)
+const MAX_REENVIOS = 3; // máximo de reenvíos tras rechazo
+// MEDIDOR DE RETRASO: true = cuando respondes en Telegram, te llega un aviso silencioso que dice cuántos
+// segundos tardó la web en enterarse. Ponlo en false cuando ya no lo necesites.
+const MEDIR_RETRASO = false;
+const VENTANA_VISITA_MS = 15 * 60 * 1000; // 15 min: si no piden disponibilidad, quedan como VISITANTE
 
-<button class="pais on" type="button" id="bpe"><b>PE</b> Perú</button>
-<button class="pais off" type="button" id="bbo"><b>BO</b> <span id="bbot">Bolivia (Próximamente)</span></button>
-<button class="pais off" type="button" id="bgl"><b>GL</b> <span id="bglt">Global (Próximamente)</span></button>
-
-<div class="card">
-  <h2>1. Juego</h2>
-  <div class="tiles" id="juegos"></div>
-  <div id="s-reg" hidden><div class="lbl" id="t-reg">Región</div><div class="grid" id="regs"></div></div>
-</div>
-
-<div class="card" id="s-paq" hidden><h2>2. Paquete</h2><div class="grid" id="paqs"></div></div>
-
-<div class="card" id="s-buy" hidden>
-  <h2>3. Tu ID y disponibilidad</h2>
-  <div class="sum" id="sum"></div>
-  <div class="line"><input type="text" id="pid" placeholder="ID del jugador. Ej: 123456789" inputmode="numeric" autocomplete="off"><button class="btn verif" id="bver" type="button">Verificar</button></div>
-  <div class="msg" id="vid" hidden></div>
-  <div style="margin-top:14px"><button class="btn main" id="bcon" type="button" disabled>Consultar disponibilidad</button></div>
-  <div class="scan" id="bar" hidden><div class="scan-t" id="scant">Conectando…</div><div class="scan-b"><i></i></div><div class="scan-n" id="scann"></div></div>
-  <div class="msg" id="st1"></div>
-</div>
-
-<div class="card" id="pay" hidden>
-  <h2>4. Pago</h2>
-  <div class="note">Envía el monto exacto del paquete para evitar demoras.</div>
-  <div class="cd" id="cd" hidden>El QR vence en <b id="cdt">15:00</b></div>
-  <img class="qr" id="qr" alt="QR de pago">
-  <div class="note" id="gtxt" hidden></div>
-  <div class="res" id="det"></div>
-  <div class="bn" id="bn" hidden><b></b><span></span></div>
-  <div class="opc" id="opc" hidden>
-    <button class="btn main" id="bacep" type="button">Sí, aceptar devolución</button>
-    <button class="btn" id="bespe" type="button">Esperar</button>
-    <a class="wa" id="bwa2" href="#" target="_blank" rel="noopener">Ir al WhatsApp</a>
-    <div class="msg" id="st4" hidden></div>
-  </div>
-  <div id="boxcap">
-    <input type="file" id="cap" accept="image/*">
-    <div><button class="btn main" id="bcap" type="button">Enviar captura</button></div>
-    <div class="msg" id="st2" hidden></div>
-  </div>
-  <a class="wa wablk" id="bwa3" href="#" target="_blank" rel="noopener" hidden>Si crees que fue un error, escríbenos por WhatsApp</a>
-  <div id="subbox" hidden>
-    <div class="lbl">Número de pedido</div>
-    <input type="text" id="subcode" placeholder="Ej: FFLA000003" autocomplete="off" maxlength="12">
-    <div class="msg" id="subv" hidden></div>
-    <input type="file" id="subcap" accept="image/*">
-    <div><button class="btn main" id="bsub" type="button" disabled>Subsanar</button></div>
-    <div class="msg" id="st3" hidden></div>
-  </div>
-</div>
-
-<div class="card cons" id="cons" hidden>
-  <div class="t">REDFOX</div>
-  <div class="t2">CONSTANCIA DE RECARGA</div>
-  <div class="res" id="cl"></div>
-  <div class="g">GRACIAS POR LA PREFERENCIA</div>
-  <div class="line" style="margin-top:12px"><button class="btn" id="bcp" type="button">Copiar</button><button class="btn" id="bpng" type="button">Descargar como imagen</button></div>
-</div>
-
-<div class="card" id="diag" hidden><h2>Diagnóstico (solo administrador)</h2><button class="btn main" id="bdiag" type="button">Probar conexión con el Worker</button><pre id="dout"></pre></div>
-
-<div class="sup" style="margin-top:26px"><span>Soporte, recarga manual y consultas</span><a class="wa" href="https://wa.me/51929570403" target="_blank" rel="noopener">WhatsApp</a></div>
-<footer>Nunca te pedimos contraseñas. · © 2026 RedFox</footer>
-</main>
-<script>
-// ===== CONFIGURACIÓN (cambia aquí si tu Worker tiene otra URL) =====
-const API = "https://redfoxoficial.fulltransferencias.workers.dev";
-const WA = "51929570403";
-const IMG = n => "https://github.com/REDFOXOFICIAL/IMAGENES-DE-JUEGOS/blob/main/" + encodeURIComponent(n) + "?raw=true";
-const QR_PERU = IMG("QR LEMON.png");
-const QR_BOLIVIA = IMG("QR TAKENOS.png");
-const QR_GLOBAL = IMG(QR_GLOBAL_ARCHIVO);
-const MONEDA = {"PERÚ":"S/","BOLIVIA":"Bs","GLOBAL":"USDT"};
-const COL_PRECIO = {"PERÚ":1,"BOLIVIA":2,"GLOBAL":3}; // columna del precio en cada línea de paquete
-
-const JUEGOS = [
-  {id:"ab",n:"Arena Breakout",img:"ARENA BREAKOUT.png"},
-  {id:"bs",n:"Blood Strike",img:"BLOOD STRIKE.png"},
-  {id:"ff",n:"Free Fire",img:"FREE FIRE.png",ff:1},
-  {id:"gi",n:"Genshin Impact",img:"GENSHIN IMPACT.png",srv:1},
-  {id:"hok",n:"Honor of Kings",img:"HONOR OF KING.png"},
-  {id:"pubg",n:"PUBG Mobile",img:"PUBG.png"},
-  {id:"ww",n:"Wuthering Waves",img:"WUTHERING WAVES.png",srv:1}
-];
-const SERV = ["AMERICA","EUROPA","ASIA","TW/HK/MO"];
-const FFR = ["LATAM","BRASIL","INDONESIA"];
-const FFKEY = {LATAM:"Latam",BRASIL:"Brasil",INDONESIA:"Indonesia"};
-// "Paquete|soles|bolivianos|USDT"  (edita aquí los precios; USDT 0.00 = ese paquete no se vende en Global)
-const CAT = {
-  ab:["60 Bonos|3.50|7.00|0.00","335 Bonos|17.00|34.00|0.00","675 Bonos|33.00|66.00|0.00","1690 Bonos|80.00|160.00|0.00","3400 Bonos|158.00|316.00|0.00","P. Principiante|3.50|7.00|0.00","P. Batalla Avanzado|4.00|8.00|0.00","P. Batalla Premium|16.00|32.00|0.00","P. Batalla Premium Trimestral|43.00|86.00|0.00"],
-  bs:["105 Oro|3.20|6.40|0.00","320 Oro|9.00|18.00|0.00","540 Oro|15.00|30.00|0.00","1100 Oro|29.00|58.00|0.00","2260 Oro|57.00|114.00|0.00","5800 Oro|141.00|282.00|0.00","Pase de Nivel|7.00|14.00|0.00","Pase Elite|13.00|26.00|0.00","Pase Premium|29.00|58.00|0.00"],
-  Latam:["110 Diamantes|3.00|6.00|0.00","341 Diamantes|9.50|17.00|0.00","572 Diamantes|14.50|27.00|0.00","1166 Diamantes|28.00|52.00|0.00","2398 Diamantes|55.00|102.00|0.00","6160 Diamantes|138.00|256.00|0.00","Tarjeta Semanal|7.00|14.00|0.00","Tarjeta Mensual|28.00|56.00|0.00","Pase Booyah|8.50|17.00|0.00"],
-  Brasil:["110 Diamantes|3.50|7.00|0.00","341 Diamantes|10.00|20.00|0.00","572 Diamantes|15.00|30.00|0.00","1166 Diamantes|29.00|58.00|0.00","2398 Diamantes|58.00|116.00|0.00","6160 Diamantes|138.00|276.00|0.00","Tarjeta Semanal|7.50|15.00|0.00","Tarjeta Mensual|33.00|66.00|0.00","Pase Booyah|8.00|16.00|0.00","Pase Booyah Plus|21.00|42.00|0.00"],
-  Indonesia:["100 Diamantes|3.50|7.00|0.00","355 Diamantes|11.00|22.00|0.00","720 Diamantes|21.00|42.00|0.00","1450 Diamantes|42.00|84.00|0.00","2180 Diamantes|62.00|124.00|0.00","3640 Diamantes|102.00|204.00|0.00","5820 Diamantes|162.00|324.00|0.00","Membresía Semanal|8.00|16.00|0.00","Membresía Mensual|21.00|42.00|0.00"],
-  gi:["60 Cristales|4.00|8.00|0.00","330 Cristales|19.00|38.00|0.00","1090 Cristales|57.00|114.00|0.00","2240 Cristales|112.00|224.00|0.00","3880 Cristales|190.00|380.00|0.00","Bendición Lunar|19.00|38.00|0.00"],
-  hok:["80 Fichas|3.50|7.00|0.00","240 Fichas|11.00|22.00|0.00","400 Fichas|18.00|36.00|0.00","560 Fichas|25.00|50.00|0.00","830 Fichas|35.00|70.00|0.00","1245 Fichas|52.00|104.00|0.00","2508 Fichas|101.00|202.00|0.00","4180 Fichas|168.00|336.00|0.00","Pase Semanal|4.00|8.00|0.00","Pase Semanal Plus|12.00|24.00|0.00"],
-  pubg:["60 UC|4.00|8.00|0.00","325 UC|18.00|36.00|0.00","660 UC|35.00|70.00|0.00","1800 UC|85.00|170.00|0.00","3850 UC|168.00|336.00|0.00"],
-  ww:["60 Lunitas|3.50|7.00|0.00","330 Lunitas|17.00|34.00|0.00","1090 Lunitas|50.00|100.00|0.00","2240 Lunitas|98.00|196.00|0.00","3880 Lunitas|165.00|330.00|0.00","Suscripción Lunita|17.00|34.00|0.00"]
+const SERVIDORES_GI = {
+  "america": "america",
+  "américa": "america",
+  "europa": "europe",
+  "europe": "europe",
+  "asia": "asia",
+  "tw / hk / mo": "tw_hk_mo",
+  "tw/hk/mo": "tw_hk_mo",
+  "tw": "tw_hk_mo"
 };
 
-const $ = id => document.getElementById(id);
-const QR_MS=15*60*1000, SUB_MS=15*60*1000;
-const S = {pais:"PERÚ", verif:false, verKey:"", enCurso:false, ped:null, j:null, region:"", pi:-1, nombre:"", reqId:"", t1:null, t2:null, t3:null, tm:null, cons:null, subiendo:false, venceEn:0, venceSub:0, visitId:"", tVisita:null, hizoPedido:false, vivo:null, ventana:false, espEnd:0, ventEnd:0, t4:null, reenvio:false, venceRe:0};
-
-function mk(tag, cls, txt, fn){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(fn) e.onclick=fn; return e; }
-function msg(id, txt, kind){ const e=$(id); e.hidden=!txt; e.textContent=txt||""; e.className="msg"+(kind?" "+kind:""); }
-async function post(path, body){ const r = await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); return r.json(); }
-const HINT="Verifica tu ID para consultar disponibilidad.";
-const claveVerif=()=>(S.j?S.j.id:"")+"|"+S.region+"|"+$("pid").value.trim();
-function refrescarHint(){ if(!S.enCurso) msg("st1", S.verif?"":HINT); }
-function setVerif(v){ S.verif=v; if(v) S.verKey=claveVerif(); $("bver").disabled=v||S.enCurso; $("bcon").disabled=!v||S.enCurso; refrescarHint(); }
-function cambioSel(){ if(!S.enCurso) setVerif(false); }
-// Al terminar el pedido (completado, rechazado, caducado, etc.) se desbloquean los botones
-// ---------- visitante: validó su ID y no pidió disponibilidad (el Worker lo guarda si pasan 15 min) ----------
-const VISITA_MS=15*60*1000;
-function visita(){
-  if(S.enCurso||S.hizoPedido||!S.verif||!S.j) return;
-  const it=item(); if(!it) return;
-  if(!S.visitId) S.visitId="V"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  // a los 15 minutos la página se actualiza sola (si nunca pidió disponibilidad ni tiene una constancia en pantalla)
-  if(!S.tVisita) S.tVisita=setTimeout(()=>{ if(!S.enCurso&&!S.hizoPedido&&$("cons").hidden) location.reload(); },VISITA_MS);
-  post("/visita",{visitId:S.visitId,juego:S.j.n,region:S.region,playerId:$("pid").value.trim(),nombreJugador:S.nombre,paquete:it.n,costo:it.precio}).catch(()=>{});
-}
-function liberar(){ S.enCurso=false; S.hizoPedido=false; const ok=S.verif&&S.verKey===claveVerif(); S.verif=ok; $("bver").disabled=ok; $("bcon").disabled=!ok; }
-const SIN_NOMBRE=()=>S.j&&(S.j.id==="gi"||S.j.id==="hok"||(S.j.id==="ff"&&S.region==="INDONESIA"));
-const MSG_SIN_NOMBRE="Este juego no muestra el nombre del jugador. Puedes continuar con tu recarga con confianza; revisa que tu ID esté bien escrito.";
-function stopTimers(){ clearInterval(S.t1); clearInterval(S.t2); clearInterval(S.t3); clearInterval(S.t4); S.t1=S.t2=S.t3=S.t4=null; }
-const fmt=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
-function lista(){ if(!S.j) return []; if(S.j.srv&&!S.region) return []; const l=CAT[S.j.ff ? FFKEY[S.region] : S.j.id] || []; return S.pais==="GLOBAL" ? l.filter(p=>parseFloat(p.split("|")[3])>0) : l; }
-function item(){ const p=(lista()[S.pi]||"").split("|"); return p.length>3 ? {n:p[0], precio:MONEDA[S.pais]+" "+p[COL_PRECIO[S.pais]]} : null; }
-
-// ---------- animación de espera (estilo gamer) ----------
-const FRASES=["Conectando con la tienda…","Verificando disponibilidad…","Esperando confirmación…"];
-function scanOn(){ $("bar").hidden=false; let i=0; $("scant").textContent=FRASES[0]; clearInterval(S.tm); S.tm=setInterval(()=>{ i=(i+1)%FRASES.length; $("scant").textContent=FRASES[i]; },1800); }
-function scanOff(){ clearInterval(S.tm); S.tm=null; $("bar").hidden=true; }
-
-// ---------- pasos ----------
-JUEGOS.forEach(j=>{
-  const b=mk("button","tile",null,()=>pickJuego(j)); b.type="button"; b.title=j.n;
-  b.appendChild(mk("span",null,j.n));
-  j.el=b; $("juegos").appendChild(b);
-});
-function setPais(p){ S.pais=p; $("bpe").classList.toggle("on",p==="PERÚ"); $("bbo").classList.toggle("on",p==="BOLIVIA"); $("bgl").classList.toggle("on",p==="GLOBAL"); S.pi=-1; drawPaq(); }
-$("bpe").onclick=()=>setPais("PERÚ");
-if(GLOBAL_ACTIVO){ $("bgl").classList.remove("off"); $("bglt").textContent="Global"; $("bgl").onclick=()=>setPais("GLOBAL"); }
-if(BOLIVIA_ACTIVA){ $("bbo").classList.remove("off"); $("bbot").textContent="Bolivia"; $("bbo").onclick=()=>setPais("BOLIVIA"); }
-
-// Prepara la pantalla para un pedido NUEVO (se llama al pulsar Consultar disponibilidad)
-function resetPedido(){
-  stopTimers(); scanOff(); S.reqId=""; S.cons=null; S.subiendo=false; S.ped=null; S.vivo=null; S.ventana=false;
-  $("pay").hidden=true; $("cons").hidden=true; msg("st1",""); msg("st2",""); msg("st3","");
-  $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("cd").hidden=true; $("bcap").disabled=false; $("cap").value="";
-  S.reenvio=false; $("bwa3").hidden=true;
-}
-function pickJuego(j){
-  S.j=j; S.region=""; S.pi=-1; S.nombre=""; msg("vid","");
-  JUEGOS.forEach(x=>x.el.classList.toggle("on",x===j));
-  cambioSel();
-  const regs=$("regs"); regs.innerHTML="";
-  if(j.ff||j.srv){
-    const opts=j.ff?FFR:SERV; $("t-reg").textContent=j.ff?"Región de Free Fire":"Servidor";
-    opts.forEach(o=>{ const c=mk("button","tile"+(o===S.region?" on":""),o,()=>{ S.region=o; S.pi=-1; S.nombre=""; msg("vid",""); cambioSel(); [...regs.children].forEach(k=>k.classList.toggle("on",k===c)); drawPaq(); $("s-paq").scrollIntoView({behavior:"smooth",block:"nearest"}); }); c.type="button"; regs.appendChild(c); });
-    $("s-reg").hidden=false;
-  } else $("s-reg").hidden=true;
-  drawPaq();
-  (j.ff||j.srv?$("s-reg"):$("s-paq")).scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-function drawPaq(){
-  const box=$("paqs"); box.innerHTML="";
-  const l=lista(); if(!S.enCurso) $("s-buy").hidden=true;
-  if(!l.length){ $("s-paq").hidden=true; return; }
-  l.forEach((p,i)=>{ const q=p.split("|"), n=q[0], pr=q[COL_PRECIO[S.pais]]; const c=mk("button","chip"+(i===S.pi?" on":""),n,()=>{ S.pi=i; refrescarHint(); drawPaq(); showBuy(); visita(); }); c.type="button"; c.appendChild(mk("small",null,MONEDA[S.pais]+" "+pr)); box.appendChild(c); });
-  $("s-paq").hidden=false;
-  if(S.pi>=0) showBuy();
-}
-function datos(){
-  const it=item();
-  return { pais:S.pais, juego:S.j.n, region:S.region, paquete:it.n, costo:it.precio, id:$("pid").value.trim(), nombre:S.nombre };
-}
-function showBuy(){
-  const it=item(); if(!it) return;
-  $("sum").textContent=S.j.n+(S.region?" · "+S.region:"")+" · "+it.n+" · "+it.precio;
-  $("s-buy").hidden=false;
-  refrescarHint();
-  $("s-buy").scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-// La casilla del ID siempre se puede editar; el pedido en curso conserva su ID original
-$("pid").oninput=()=>{ if(S.enCurso) return; S.nombre=""; msg("vid",""); if(S.verif) setVerif(false); };
-
-// ---------- diagnóstico: abrir la web con #diag al final de la URL ----------
-if(location.hash==="#diag") $("diag").hidden=false;
-$("bdiag").onclick=async()=>{
-  const out=[]; $("dout").textContent="Probando…";
-  const t=async(n,fn)=>{ try{ out.push(n+": "+await fn()); }catch(e){ out.push(n+": FALLÓ → "+e.message); } $("dout").textContent=out.join("\n\n"); };
-  await t("1) Worker en línea",async()=>{const r=await fetch(API+"/");return r.status+" "+await r.text();});
-  await t("2) Variables del Worker",async()=>{const r=await fetch(API+"/debug-env");return r.status+" "+await r.text();});
-  await t("3) Verificar ID (Free Fire Latam)",async()=>{const r=await fetch(API+"/validar-id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({juego:"Free Fire",region:"Latam",playerId:$("pid").value.trim()||"123456789"})});return r.status+" "+await r.text();});
+const SERVIDORES_WW = {
+  "america": "os_usa",
+  "américa": "os_usa",
+  "europa": "os_euro",
+  "europe": "os_euro",
+  "asia": "os_asia",
+  "tw / hk / mo": "os_cht",
+  "tw/hk/mo": "os_cht",
+  "tw": "os_cht",
+  "sea": "os_sea"
 };
 
-// ---------- verificar ID ----------
-$("bver").onclick=async()=>{
-  if(S.enCurso) return;
-  const id=$("pid").value.trim();
-  if(!id) return msg("vid","Escribe tu ID del jugador.","warn");
-  $("bver").disabled=true; msg("vid","Verificando…"); let ok=false;
-  try{
-    const res=await fetch(API+"/validar-id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({juego:S.j.n,region:S.region,playerId:id})});
-    const r=await res.json().catch(()=>null);
-    if(r && r.valid && r.name){ S.nombre=r.name; msg("vid","Jugador: "+r.name,"ok"); ok=true; }
-    else if(r && SIN_NOMBRE()){ msg("vid",MSG_SIN_NOMBRE,"ok"); ok=true; }
-    else if(r && r.status==="invalid") msg("vid","ID inválido o no encontrado. Revísalo.","warn");
-    else if(r && r.valid){ msg("vid",MSG_SIN_NOMBRE,"ok"); ok=true; }
-    else msg("vid","No se pudo verificar ("+((r&&r.error)||("HTTP "+res.status))+"). Intenta de nuevo.","warn");
-  }catch(e){ msg("vid","No se pudo conectar para verificar ("+e.message+"). Intenta de nuevo.","warn"); }
-  if(ok){ setVerif(true); visita(); } else $("bver").disabled=false;
+const VARIANTES_SERVIDOR_WW = {
+  "america": ["America", "os_usa", "AMERICA", "america", "NA", "US"],
+  "américa": ["America", "os_usa", "AMERICA", "america", "NA", "US"],
+  "europa": ["Europe", "os_euro", "EUROPE", "europe", "EU"],
+  "europe": ["Europe", "os_euro", "EUROPE", "europe", "EU"],
+  "asia": ["Asia", "os_asia", "ASIA", "asia"],
+  "tw / hk / mo": ["HMT", "os_cht", "TW/HK/MO", "TW", "HK", "MO"],
+  "tw/hk/mo": ["HMT", "os_cht", "TW/HK/MO", "TW", "HK", "MO"],
+  "tw": ["HMT", "os_cht", "TW"],
+  "sea": ["SEA", "os_sea", "sea"]
 };
 
-// ---------- disponibilidad: contador de 2 min; si no respondo, 2 min más para consultar de nuevo (mismo pedido) ----------
-const ESPERA_MS=120000, VENTANA_MS=120000;
-function seleccionActual(){ try{ const d=datos(); return {pais:d.pais,juego:GAME_NAME(),region:d.region,paquete:d.paquete,id:d.id}; }catch(e){ return null; } }
-function mismosDatos(){ const a=S.vivo&&S.vivo.ped, b=seleccionActual(); return !!(a&&b&&a.pais===b.pais&&a.juego===b.juego&&a.region===b.region&&a.paquete===b.paquete&&a.id===b.id); }
-async function cerrarPedidoVivo(){
-  const v=S.vivo; if(!v) return; S.vivo=null; stopTimers(); scanOff();
-  try{ await post("/cancelar-pedido",{reqId:v.code,playerId:v.ped.id,forzar:true}); }catch(e){}
+// Un solo ID de producto por juego, SOLO para validar el ID del jugador. No existen IDs por paquete.
+const CATALOGO_REDFOX = {
+  juego_bs: { prefijo: "BS", nombre: "Blood Strike", productoValidacion: "ebc6b685-9d50-4d42-9aae-48e8c089a793" },
+  juego_ab: { prefijo: "AB", nombre: "Arena Breakout", productoValidacion: "4717ed5f-1a53-402d-b300-eca115c4b93a" },
+  juego_gi: { prefijo: "GI", nombre: "Genshin Impact", productoValidacion: "e78bf1de-7aec-43b3-a6b4-03ad4b3b5664" },
+  juego_hok: { prefijo: "HOK", nombre: "Honor of Kings", productoValidacion: "91c1ebc0-35d9-46c8-bd81-32e4e139beaa" },
+  juego_pubg: { prefijo: "PUBG", nombre: "PUBG Mobile", productoValidacion: "8bedca14-2c9e-4aeb-a8ea-cd414246abe0" },
+  juego_ww: { prefijo: "WW", nombre: "Wuthering Waves", productoValidacion: "377ff78a-454d-4577-8485-6364f638c3c1" },
+  ff_latam: { prefijo: "FFLA", nombre: "Free Fire (Latam)", productoValidacion: "e7d8be5d-de17-4731-a3a0-9c6554c5ca78" },
+  ff_br: { prefijo: "FFBR", nombre: "Free Fire (Brasil)", productoValidacion: "9c637ffc-d52a-4c8e-ba12-d3366d3ecef8" },
+  ff_id: { prefijo: "FFID", nombre: "Free Fire (Indonesia)", productoValidacion: "d043930a-9d4d-4da8-87a4-abdfd05cebe3" },
+};
+
+// ============================================================================
+// ALMACÉN DE DATOS
+// Con el enlace D1 llamado "DB": todo se guarda y se lee en D1, que NO tiene el retraso de ~1 minuto de KV.
+// El KV anterior (REDFOX_KV) queda solo de respaldo de lectura para conservar tu historial y la numeración.
+// Sin el enlace DB: funciona como antes, solo con KV.
+// ============================================================================
+const LEGADO_KV = /^(ORDEN:|ESTADO:|REG:|VIS:|REDFOX_CONTADOR_)/;
+
+function crearAlmacen(env) {
+  const kvViejo = env.REDFOX_KV || null;
+  const db = env.DB || env.REDFOX_DB || null; // acepta el enlace D1 llamado DB o REDFOX_DB
+  if (!db) return kvViejo;
+  let listo = null;
+  const iniciar = () =>
+    listo ||
+    (listo = db
+      .prepare("CREATE TABLE IF NOT EXISTS almacen (k TEXT PRIMARY KEY, v TEXT, m TEXT, e INTEGER)")
+      .run());
+  return {
+    async getWithMetadata(k) {
+      await iniciar();
+      const f = await db.prepare("SELECT v, m, e FROM almacen WHERE k = ?1").bind(k).first();
+      if (f) {
+        if (f.e && f.e < Date.now()) return { value: null, metadata: null };
+        return { value: f.v, metadata: f.m ? JSON.parse(f.m) : null };
+      }
+      if (kvViejo && LEGADO_KV.test(k)) {
+        try {
+          return await kvViejo.getWithMetadata(k);
+        } catch (_) {}
+      }
+      return { value: null, metadata: null };
+    },
+    async get(k) {
+      return (await this.getWithMetadata(k)).value;
+    },
+    async delete(k) {
+      await iniciar();
+      await db.prepare("DELETE FROM almacen WHERE k = ?1").bind(k).run();
+    },
+    async put(k, v, o = {}) {
+      await iniciar();
+      const e = o.expirationTtl ? Date.now() + o.expirationTtl * 1000 : null;
+      const m = o.metadata ? JSON.stringify(o.metadata) : null;
+      await db
+        .prepare(
+          "INSERT INTO almacen (k, v, m, e) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(k) DO UPDATE SET v = excluded.v, m = excluded.m, e = excluded.e"
+        )
+        .bind(k, String(v), m, e)
+        .run();
+    },
+    async list({ prefix = "" } = {}) {
+      await iniciar();
+      const mapa = new Map();
+      if (kvViejo && LEGADO_KV.test(prefix)) {
+        let cursor;
+        do {
+          const r = await kvViejo.list({ prefix, cursor });
+          for (const x of r.keys) mapa.set(x.name, x.metadata || null);
+          cursor = r.list_complete ? undefined : r.cursor;
+        } while (cursor);
+      }
+      const like = prefix.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
+      const { results } = await db.prepare("SELECT k, m, e FROM almacen WHERE k LIKE ?1 ESCAPE '\\'").bind(like).all();
+      for (const f of results || []) {
+        if (f.e && f.e < Date.now()) continue;
+        mapa.set(f.k, f.m ? JSON.parse(f.m) : null);
+      }
+      return { keys: [...mapa].map(([name, metadata]) => ({ name, metadata })), list_complete: true };
+    },
+  };
 }
-function refrescar(texto){ msg("st1",texto,"warn"); setTimeout(()=>location.reload(),1200); }
-function pintarEspera(){
-  const v=S.vivo; if(!v) return;
-  const ahora=Date.now(), rEsp=S.espEnd-ahora;
-  if(rEsp>0){ $("scann").textContent="Tiempo de espera: "+fmt(rEsp); return; }
-  if(v.intento>=2){ cerrarPedidoVivo().then(()=>refrescar("No hubo respuesta. Actualizando para que hagas un pedido nuevo…")); return; }
-  const rVen=S.ventEnd-ahora;
-  if(rVen<=0){ cerrarPedidoVivo().then(()=>refrescar("No hubo respuesta. Actualizando para que hagas un pedido nuevo…")); return; }
-  if(!S.ventana){ S.ventana=true; scanOff(); $("bcon").disabled=false; }
-  msg("st1","Sin respuesta todavía. Puedes consultar de nuevo: te quedan "+fmt(rVen)+".","warn");
+
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      return await manejar(request, env, ctx);
+    } catch (e) {
+      console.error("Error no controlado:", e && e.stack ? e.stack : e);
+      return jsonResponse({ ok: false, error: "Error interno: " + (e && e.message ? e.message : String(e)) }, 500);
+    }
+  },
+};
+
+async function manejar(request, env, ctx) {
+    const url = new URL(request.url);
+    const kv = crearAlmacen(env);
+    if (kv && url.pathname !== "/webhook") ctx.waitUntil(barrerVencidos(env, kv));
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+
+    if (request.method === "GET" && url.pathname === "/") {
+      return jsonResponse({ ok: true, service: "redfoxoficial", recargaAutomatica: false, almacen: env.DB || env.REDFOX_DB ? "D1" : "KV" });
+    }
+
+    if (request.method === "GET" && url.pathname === "/debug-env") {
+      return jsonResponse({
+        ok: true,
+        recargaAutomatica: false,
+        hasKV: Boolean(env.REDFOX_KV),
+        hasDB: Boolean(env.DB || env.REDFOX_DB),
+        hasBotToken: Boolean(env.BOT_TOKEN),
+        hasChatId: Boolean(env.CHAT_ID),
+        hasApiKey: Boolean(env.API_KEY),
+        apiUrl: env.API_URL || null,
+      });
+    }
+
+    // Prueba real del almacén: escribe y lee un dato. Abre /prueba-almacen para ver si D1 responde.
+    if (request.method === "GET" && url.pathname === "/prueba-almacen") {
+      const t0 = Date.now();
+      try {
+        const clave = `PRUEBA:${t0}`;
+        await kv.put(clave, "ok", { expirationTtl: 60 });
+        const leido = await kv.get(clave);
+        return jsonResponse({ ok: leido === "ok", almacen: env.DB || env.REDFOX_DB ? "D1" : "KV", ms: Date.now() - t0, leido });
+      } catch (e) {
+        return jsonResponse({ ok: false, error: String((e && e.message) || e) }, 500);
+      }
+    }
+
+    if (request.method === "GET" && url.pathname === "/set-webhook") {
+      if (!env.BOT_TOKEN) return jsonResponse({ ok: false, error: "Falta BOT_TOKEN" }, 400);
+      const webhookUrl = `${url.origin}/webhook`;
+      const secreto = await secretoWebhook(env);
+      const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/setWebhook?url=${encodeURIComponent(webhookUrl)}&secret_token=${secreto}`);
+      return jsonResponse({ ok: r.ok, webhookUrl, telegram: await r.json().catch(() => ({})) });
+    }
+
+    if (request.method === "GET" && url.pathname === "/webhook-info") {
+      if (!env.BOT_TOKEN) return jsonResponse({ ok: false, error: "Falta BOT_TOKEN" }, 400);
+      const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getWebhookInfo`);
+      return jsonResponse({ ok: r.ok, telegram: await r.json().catch(() => ({})) });
+    }
+
+    if (request.method === "GET" && url.pathname === "/estado") {
+      const id = String(url.searchParams.get("id") || "").trim().toUpperCase();
+      if (!id) return jsonResponse({ ok: false, error: "Falta id" }, 400);
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV" }, 500);
+
+      const rawEstado = await kv.get(`ESTADO:${id}`);
+      const rawOrden = await kv.get(`ORDEN:${id}`);
+      if (!rawEstado && !rawOrden) return jsonResponse({ ok: true, id, estado: "pendiente", existe: false });
+
+      let estadoData = rawEstado ? JSON.parse(rawEstado) : { ordenId: id, estado: "pendiente" };
+      const ordenData = rawOrden ? JSON.parse(rawOrden) : null;
+
+      // Pedido sin respuesta que ya venció: se cierra aquí mismo
+      if (ordenData && pedidoVencido(ordenData, Date.now(), 3000)) {
+        await cerrarSinRespuesta(env, kv, id);
+        const e2 = await kv.get(`ESTADO:${id}`);
+        if (e2) estadoData = JSON.parse(e2);
+        ordenData.estado = "caducado_10m";
+      }
+
+      // Caducidad: solo si el cliente no llegó a enviar la captura de pago.
+      // Una vez enviada la captura (esperando_pago) el pedido ya no caduca.
+      if (
+        ordenData &&
+        ordenData.creadoEn &&
+        ordenData.recargaEstado === "NO_EJECUTADA" &&
+        estadoData.estado !== "esperando_pago" &&
+        estadoData.estado !== "pago_incompleto" &&
+        estadoData.estado !== "pago_rechazado" &&
+        estadoData.estado !== "rechazado" &&
+        estadoData.estado !== "caducado_10m" &&
+        Date.now() - (ordenData.disponibleEn || ordenData.creadoEn) > CADUCIDAD_PEDIDO_MS
+      ) {
+        ordenData.estado = "caducado_10m";
+        estadoData.estado = "caducado_10m";
+        estadoData.caducado = true;
+        await kv.put(`ORDEN:${id}`, JSON.stringify(ordenData));
+        await kv.put(`ESTADO:${id}`, JSON.stringify(estadoData));
+      }
+
+      // Medidor: cuántos segundos tardó la web en enterarse de tu respuesta (solo si MEDIR_RETRASO = true)
+      const ESTADOS_OPERADOR = ["aprobado", "rechazado", "pago_incompleto", "pago_rechazado", "procesando_recarga", "recarga_demora", "recarga_fallida", "recarga_realizada"];
+      if (MEDIR_RETRASO && estadoData.escritoEn && !estadoData.vistoEn && ESTADOS_OPERADOR.includes(estadoData.estado)) {
+        const lag = Math.max(0, Math.round((Date.now() - estadoData.escritoEn) / 1000));
+        estadoData.vistoEn = Date.now();
+        await kv.put(`ESTADO:${id}`, JSON.stringify(estadoData));
+        ctx.waitUntil(
+          enviarTextoTelegram(env, `MEDIDA: la web recibió "${estadoData.estado}" del pedido ${id} ${lag} s después de tu respuesta.`, undefined, true).catch(() => {})
+        );
+      }
+
+      // La subsanación NO borra el pedido; solo informa si ya pasó 1 hora para sugerir WhatsApp
+      const subsanacionVencida = Boolean(
+        estadoData.estado === "pago_incompleto" &&
+        estadoData.expiraSubsanacion &&
+        Date.now() > estadoData.expiraSubsanacion
+      );
+
+      // Los datos de la constancia solo se entregan a quien conoce el ID del jugador de ese pedido
+      const pendiente = Boolean(ordenData) && ordenData.estado === "PENDIENTE_DISPONIBILIDAD";
+      const baseConsulta = ordenData ? ordenData.consultaEn || ordenData.creadoEn || 0 : 0;
+      const intentos = ordenData ? ordenData.intentos || 1 : 1;
+      const pidOk = Boolean(ordenData) && String(url.searchParams.get("pid") || "").trim() === String(ordenData.playerId || "");
+      const estadoPublico = pidOk ? estadoData : (({ constancia, ...resto }) => resto)(estadoData);
+      return jsonResponse({
+        ok: true,
+        ...estadoPublico,
+        existe: true,
+        intentos,
+        restanteEsperaMs: pendiente ? Math.max(0, baseConsulta + ESPERA_MS - Date.now()) : null,
+        restanteVentanaMs: pendiente && intentos < 2 ? Math.max(0, baseConsulta + ESPERA_MS + VENTANA_RECONSULTA_MS - Date.now()) : null,
+        restanteMs: estadoData.estado === "aprobado" && ordenData
+          ? Math.max(0, (ordenData.disponibleEn || ordenData.creadoEn) + CADUCIDAD_PEDIDO_MS - Date.now())
+          : null,
+        restanteSubMs: estadoData.estado === "pago_incompleto" && estadoData.expiraSubsanacion
+          ? Math.max(0, estadoData.expiraSubsanacion - Date.now())
+          : null,
+        restanteReenvioMs: estadoData.estado === "pago_rechazado" && estadoData.expiraReenvio
+          ? Math.max(0, estadoData.expiraReenvio - Date.now())
+          : null,
+        reenvios: estadoData.reenvios || 0,
+        subsanacionHabilitada: estadoData.estado === "pago_incompleto",
+        subsanacionVencida,
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/webhook") {
+      // Solo Telegram conoce esta clave secreta: cualquier otro que llame a /webhook es rechazado
+      if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== (await secretoWebhook(env))) {
+        return jsonResponse({ ok: false, error: "No autorizado" }, 401);
+      }
+      const update = await request.json().catch(() => null);
+      if (update?.callback_query && String(update.callback_query.message?.chat?.id) === String(env.CHAT_ID)) {
+        ctx.waitUntil(
+          handleCallback(update.callback_query, env, kv).catch((e) => {
+            console.error("Error en handleCallback:", e && e.stack ? e.stack : e);
+          })
+        );
+      }
+      const texto = String(update?.message?.text || "").trim();
+      if (/^\/excel(@\w+)?\b/i.test(texto) && String(update.message.chat?.id) === String(env.CHAT_ID)) {
+        ctx.waitUntil(
+          enviarExcel(env, kv).catch((e) => console.error("Error en /excel:", e && e.stack ? e.stack : e))
+        );
+      }
+      return jsonResponse({ ok: true });
+    }
+
+    if (request.method === "POST" && url.pathname === "/validar-id") {
+      if (!(await permitir(kv, request, "validar", 40, 3600))) return limiteExcedido();
+      const body = await request.json().catch(() => ({}));
+      const playerId = String(body.playerId || body.player_id || body.id || "").trim();
+      const juego = String(body.juego || body.game || "").trim();
+      const region = String(body.region || "").trim();
+
+      if (!playerId) return jsonResponse({ ok: false, error: "Falta el ID del jugador." }, 400);
+      const res = await validarJugadorCentralOne(env, juego, region, playerId);
+      return jsonResponse(res, res.ok ? 200 : 400);
+    }
+
+    if (request.method === "POST" && url.pathname === "/visita") {
+      if (!(await permitir(kv, request, "visita", 80, 3600))) return limiteExcedido();
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+      const body = await request.json().catch(() => ({}));
+      const visitId = String(body.visitId || "").trim();
+      const playerId = String(body.playerId || "").trim();
+      if (!/^V[a-z0-9]{8,24}$/.test(visitId) || !playerId) return jsonResponse({ ok: false, error: "Datos de visita inválidos." }, 400);
+      const juego = String(body.juego || "").trim();
+      const region = String(body.region || "").trim();
+      const claveCat = resolverClaveCatalogo(juego, region);
+      const datos = {
+        j: corto(CATALOGO_REDFOX[claveCat]?.nombre || juego || "N/A"),
+        r: corto(region || "Global"),
+        i: corto(playerId),
+        n: corto(String(body.nombreJugador || "").trim() || "N/A"),
+        q: corto(String(body.paquete || "").trim() || "N/A"),
+        c: corto(String(body.costo || "").trim() || "N/A"),
+      };
+      const key = `VIS:${visitId}`;
+      const previo = await kv.getWithMetadata(key);
+      const ahora = Date.now();
+      if (previo && previo.metadata) {
+        const m = previo.metadata;
+        // Pasados los 15 minutos (o si ya pidió disponibilidad) el registro queda congelado
+        if (m.e !== "VISITANTE" || ahora - m.t > VENTANA_VISITA_MS) return jsonResponse({ ok: true, congelado: true });
+        await kv.put(key, "1", { metadata: { ...m, ...datos } }); // guarda lo último que dejó
+        return jsonResponse({ ok: true, actualizado: true });
+      }
+      const fh = fechaHoraLima();
+      const mid = await avisarVisitante(env, kv, datos);
+      await kv.put(key, "1", { metadata: { ...datos, e: "VISITANTE", f: fh.fecha, h: fh.hora, t: ahora, ...(mid ? { a: mid } : {}) } });
+      return jsonResponse({ ok: true, nuevo: true });
+    }
+
+    // Segunda consulta del MISMO pedido (misma alerta): solo después del primer contador y dentro de la ventana
+    if (request.method === "POST" && url.pathname === "/reconsultar") {
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+      if (!(await permitir(kv, request, "reconsultar", 30, 3600))) return limiteExcedido();
+      const body = await request.json().catch(() => ({}));
+      const id = String(body.reqId || "").trim().toUpperCase();
+      const playerId = String(body.playerId || "").trim();
+      if (!validarCodigoCorrelativo(id)) return jsonResponse({ ok: false, error: "Código de pedido inválido." }, 400);
+      const raw = await kv.get(`ORDEN:${id}`);
+      if (!raw) return jsonResponse({ ok: false, error: "Ese número de pedido no existe en el sistema." }, 404);
+      const orden = JSON.parse(raw);
+      if (playerId !== String(orden.playerId)) return jsonResponse({ ok: false, error: "Los datos del pedido no coinciden." }, 403);
+      if (orden.estado === "caducado_10m") return jsonResponse({ ok: false, vencido: true, error: "El pedido venció. Haz uno nuevo." }, 400);
+      if (orden.estado !== "PENDIENTE_DISPONIBILIDAD") return jsonResponse({ ok: false, error: "Este pedido ya no está en espera.", estado: orden.estado }, 400);
+      const ahora = Date.now();
+      if (pedidoVencido(orden, ahora, 3000)) {
+        await cerrarSinRespuesta(env, kv, id);
+        return jsonResponse({ ok: false, vencido: true, error: "El pedido venció. Haz uno nuevo." }, 400);
+      }
+      if ((orden.intentos || 1) >= 2) return jsonResponse({ ok: false, error: "Ya consultaste dos veces." }, 400);
+      if (ahora < (orden.consultaEn || orden.creadoEn) + ESPERA_MS - 3000) return jsonResponse({ ok: false, error: "Espera a que termine el contador." }, 400);
+      orden.intentos = 2;
+      orden.consultaEn = ahora;
+      await kv.put(`ORDEN:${id}`, JSON.stringify(orden));
+      await kv.put(`PEND:${id}`, "1", { metadata: { t: ahora, n: 2 } });
+      // Aviso nuevo (con sonido) y se borra el anterior: siempre queda UNA sola alerta de este pedido
+      const nuevo = await enviarTelegramDisponibilidad(env, orden, true);
+      if (nuevo.mid) {
+        const viejo = orden.mDisp;
+        await patchOrden(kv, id, { mDisp: nuevo.mid });
+        if (viejo) await borrarMensajesTelegram(env, [viejo]);
+      }
+      return jsonResponse({ ok: true, reqId: id, intentos: 2 });
+    }
+
+    // Cierra un pedido sin respuesta: lo pide la web al vencer el tiempo o cuando el cliente cambia sus datos
+    if (request.method === "POST" && url.pathname === "/cancelar-pedido") {
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+      if (!(await permitir(kv, request, "cancelar", 40, 3600))) return limiteExcedido();
+      const body = await request.json().catch(() => ({}));
+      const id = String(body.reqId || "").trim().toUpperCase();
+      const playerId = String(body.playerId || "").trim();
+      if (!validarCodigoCorrelativo(id)) return jsonResponse({ ok: false, error: "Código de pedido inválido." }, 400);
+      const raw = await kv.get(`ORDEN:${id}`);
+      if (!raw) return jsonResponse({ ok: false, error: "Ese número de pedido no existe en el sistema." }, 404);
+      const orden = JSON.parse(raw);
+      if (playerId !== String(orden.playerId)) return jsonResponse({ ok: false, error: "Los datos del pedido no coinciden." }, 403);
+      if (orden.estado !== "PENDIENTE_DISPONIBILIDAD") return jsonResponse({ ok: true, cerrado: false });
+      if (body.forzar === true || pedidoVencido(orden, Date.now(), 3000)) {
+        await cerrarSinRespuesta(env, kv, id);
+        return jsonResponse({ ok: true, cerrado: true });
+      }
+      return jsonResponse({ ok: true, cerrado: false });
+    }
+
+    if (request.method === "POST" && url.pathname === "/solicitar") {
+      if (!(await permitir(kv, request, "solicitar", 12, 3600))) return limiteExcedido();
+      const body = await request.json().catch(() => ({}));
+      const playerId = String(body.playerId || body.player_id || body.id || "").trim();
+      const juego = String(body.juego || body.game || "").trim();
+      const region = String(body.region || "").trim();
+      const pais = String(body.pais || "PERÚ").trim();
+      const paquete = String(body.paquete || body.monto || "").trim();
+      const costo = String(body.costo || body.precio || extraerCosto(paquete) || "N/A").trim();
+      const nombreJugador = String(body.nombreJugador || body.player_name || "").trim();
+
+      if (!playerId) return jsonResponse({ ok: false, error: "Falta el ID del jugador." }, 400);
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+
+      const claveCat = resolverClaveCatalogo(juego, region);
+      const prefijo = CATALOGO_REDFOX[claveCat]?.prefijo || "RF";
+      const contador = await siguienteNumero(kv);
+      const pedidoId = `${prefijo}${String(contador).padStart(6, "0")}`;
+
+      const orden = {
+        pedidoId,
+        prefijo,
+        pais,
+        juego: CATALOGO_REDFOX[claveCat]?.nombre || juego || "N/A",
+        region: region || "Global",
+        playerId,
+        nombreJugador: nombreJugador || "N/A",
+        paquete: paquete || "N/A",
+        costo,
+        creadoEn: Date.now(),
+        estado: "PENDIENTE_DISPONIBILIDAD",
+        intentos: 1,
+        consultaEn: Date.now(),
+        recargaEstado: "NO_EJECUTADA",
+        disponible: false,
+      };
+
+      await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+      await registrar(kv, orden, "PENDIENTE");
+      await kv.put(`PEND:${pedidoId}`, "1", { metadata: { t: orden.consultaEn, n: 1 } });
+      const visitId = String(body.visitId || "").trim();
+      if (visitId) await convertirVisita(env, kv, visitId); // pidió disponibilidad a tiempo: ya no es visitante
+      await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+        pedidoId,
+        estado: "pendiente",
+        recargaEstado: "NO_EJECUTADA",
+      }));
+
+      const tg = await enviarTelegramDisponibilidad(env, orden);
+      if (tg.mid) await patchOrden(kv, pedidoId, { mDisp: tg.mid });
+      return jsonResponse({
+        ok: true,
+        reqId: pedidoId,
+        pedidoId,
+        estado: "pendiente",
+        telegramEnviado: tg.ok,
+        telegramError: tg.error || null,
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/enviar-captura") {
+      if (!(await permitir(kv, request, "captura", 20, 3600))) return limiteExcedido();
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+      const ct = request.headers.get("content-type") || "";
+      if (!ct.includes("multipart/form-data")) {
+        return jsonResponse({ ok: false, error: "Se esperaba multipart/form-data" }, 400);
+      }
+
+      const fd = await request.formData();
+      const archivo = fd.get("captura");
+      const pedidoId = String(fd.get("reqId") || fd.get("pedidoId") || fd.get("codigo") || "").trim().toUpperCase();
+      const esSubsanacion = String(fd.get("subsanacion") || "false") === "true";
+      const esReenvio = String(fd.get("reenvio") || "false") === "true";
+
+      if (!archivo || typeof archivo.arrayBuffer !== "function") {
+        return jsonResponse({ ok: false, error: "Falta la imagen de captura." }, 400);
+      }
+
+      if (!validarCodigoCorrelativo(pedidoId)) {
+        return jsonResponse({
+          ok: false,
+          error: "Código de pedido inválido. Debe iniciar por letras de juego/región + 6 dígitos.",
+        }, 400);
+      }
+
+      const rawOrden = await kv.get(`ORDEN:${pedidoId}`);
+      if (!rawOrden) {
+        return jsonResponse({ ok: false, error: "Ese número de pedido no existe en el sistema." }, 404);
+      }
+      const baseOrden = JSON.parse(rawOrden);
+
+      // Protección: no se acepta pago si el pedido no fue aprobado por disponibilidad
+      if (!baseOrden.disponible) {
+        return jsonResponse({ ok: false, error: "El pedido aún no fue aprobado por disponibilidad." }, 400);
+      }
+
+      // Reenvío tras un pago rechazado: solo dentro de los 15 minutos y hasta 3 veces
+      if (baseOrden.estado === "pago_rechazado") {
+        if (!esReenvio) {
+          return jsonResponse({ ok: false, error: "Tu pago fue rechazado. Usa el botón de reenviar captura dentro del tiempo." }, 400);
+        }
+        if ((baseOrden.reenvios || 0) >= MAX_REENVIOS) {
+          return jsonResponse({ ok: false, error: "Ya usaste los 3 reenvíos. Haz un pedido nuevo." }, 400);
+        }
+        if (!baseOrden.expiraReenvio || Date.now() > baseOrden.expiraReenvio) {
+          return jsonResponse({ ok: false, error: "El tiempo para reenviar terminó. Haz un pedido nuevo." }, 400);
+        }
+      } else if (esReenvio) {
+        return jsonResponse({ ok: false, error: "Este pedido no está rechazado." }, 400);
+      }
+
+      // Protección: el QR vence a los 15 minutos si no se envió captura
+      if (!esSubsanacion && !esReenvio && Date.now() - (baseOrden.disponibleEn || baseOrden.creadoEn || 0) > CADUCIDAD_PEDIDO_MS) {
+        return jsonResponse({ ok: false, error: "El pedido ya caducó." }, 400);
+      }
+
+      // Protección: no se acepta captura en pedidos ya procesados o cancelados
+      if (["COMPLETADA_MANUAL", "PROCESANDO", "FALLIDA", "CANCELADA"].includes(baseOrden.recargaEstado)) {
+        return jsonResponse({ ok: false, error: "Este pedido ya fue procesado o cancelado. Genera uno nuevo." }, 400);
+      }
+
+      // Solo se permite subsanación si el operador marcó pago_incompleto
+      if (esSubsanacion && baseOrden.estado !== "pago_incompleto") {
+        return jsonResponse({
+          ok: false,
+          error: "La subsanación solo está habilitada para pedidos marcados como Pago incompleto.",
+        }, 400);
+      }
+      if (esSubsanacion && baseOrden.expiraSubsanacion && Date.now() > baseOrden.expiraSubsanacion) {
+        return jsonResponse({ ok: false, error: "El plazo de 15 minutos para subsanar venció." }, 400);
+      }
+
+      const orden = {
+        pedidoId,
+        prefijo: baseOrden.prefijo || pedidoId.replace(/\d+$/, ""),
+        pais: String(baseOrden.pais || fd.get("pais") || "PERÚ").trim(),
+        juego: String(baseOrden.juego || fd.get("juego") || "N/A").trim(),
+        region: String(baseOrden.region || fd.get("region") || "Global").trim(),
+        playerId: String(baseOrden.playerId || fd.get("player_id") || "").trim(),
+        nombreJugador: String(baseOrden.nombreJugador || fd.get("player_name") || "N/A").trim(),
+        paquete: String(baseOrden.paquete || fd.get("paquete") || "N/A").trim(),
+        costo: String(baseOrden.costo || fd.get("costo") || fd.get("precio") || "N/A").trim(),
+        creadoEn: baseOrden.creadoEn || Date.now(),
+        estado: "esperando_pago",
+        recargaEstado: esReenvio ? "NO_EJECUTADA" : (baseOrden.recargaEstado || "NO_EJECUTADA"),
+        disponible: true,
+        disponibleEn: baseOrden.disponibleEn,
+        reenvios: (baseOrden.reenvios || 0) + (esReenvio ? 1 : 0),
+        mDisp: baseOrden.mDisp,
+        caps: baseOrden.caps,
+        subsanacion: esSubsanacion,
+      };
+
+      await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+      await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+        pedidoId,
+        estado: "esperando_pago",
+        recargaEstado: orden.recargaEstado,
+      }));
+
+      await registrar(kv, orden, "EN_REVISION");
+      const tg = await enviarTelegramCaptura(env, orden, archivo, esSubsanacion, esReenvio);
+      if (tg.ok && tg.mid) {
+        // el comprobante ya trae el mismo resumen: se borra el mensaje de disponibilidad. Las capturas NUNCA se borran.
+        await patchOrden(kv, pedidoId, { mDisp: null, caps: [...(baseOrden.caps || []), tg.mid] });
+        if (baseOrden.mDisp) await borrarMensajesTelegram(env, [baseOrden.mDisp]);
+      }
+      return jsonResponse({
+        ok: tg.ok,
+        pedidoId,
+        estado: "esperando_pago",
+        telegramEnviado: tg.ok,
+        error: tg.ok ? null : (tg.error || "No se pudo enviar a Telegram."),
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/respuesta-cliente") {
+      if (!(await permitir(kv, request, "respuesta", 20, 3600))) return limiteExcedido();
+      if (!kv) return jsonResponse({ ok: false, error: "Falta REDFOX_KV." }, 500);
+      const body = await request.json().catch(() => ({}));
+      const id = String(body.reqId || "").trim().toUpperCase();
+      const opcion = String(body.opcion || "");
+      const playerId = String(body.playerId || "").trim();
+      if (!validarCodigoCorrelativo(id)) return jsonResponse({ ok: false, error: "Código de pedido inválido." }, 400);
+      const raw = await kv.get(`ORDEN:${id}`);
+      if (!raw) return jsonResponse({ ok: false, error: "Ese número de pedido no existe en el sistema." }, 404);
+      const orden = JSON.parse(raw);
+      if (playerId !== String(orden.playerId)) return jsonResponse({ ok: false, error: "Los datos del pedido no coinciden." }, 403);
+      if (orden.estado !== "recarga_fallida") return jsonResponse({ ok: false, error: "Este pedido no tiene una respuesta pendiente." }, 400);
+
+      if (opcion === "acepto") {
+        orden.estado = "devolucion_aceptada";
+        await kv.put(`ORDEN:${id}`, JSON.stringify(orden));
+        await kv.put(`ESTADO:${id}`, JSON.stringify({ escritoEn: Date.now(), pedidoId: id, estado: "devolucion_aceptada", recargaEstado: "FALLIDA" }));
+        await enviarTextoTelegram(env, `EL CLIENTE ACEPTÓ LA DEVOLUCIÓN\n${formatearResumenPrevio(orden)}\nDevuelve el dinero al mismo titular que hizo el pago.`);
+        return jsonResponse({ ok: true, estado: "devolucion_aceptada" });
+      }
+      if (opcion === "espero") {
+        orden.estado = "procesando_recarga";
+        orden.recargaEstado = "PROCESANDO";
+        await kv.put(`ORDEN:${id}`, JSON.stringify(orden));
+        await kv.put(`ESTADO:${id}`, JSON.stringify({ escritoEn: Date.now(), pedidoId: id, estado: "procesando_recarga", recargaEstado: "PROCESANDO" }));
+        await registrar(kv, orden, "PROCESANDO");
+        const mid = await enviarTextoTelegram(env, `EL CLIENTE ELIGIÓ ESPERAR LA RECARGA\n${formatearResumenPrevio(orden)}`, botonesRecarga(id));
+        if (mid) await patchOrden(kv, id, { mExtra: [...(orden.mExtra || []), mid] });
+        return jsonResponse({ ok: true, estado: "procesando_recarga" });
+      }
+      if (opcion === "whatsapp") {
+        if (!orden.clienteWhatsapp) {
+          orden.clienteWhatsapp = true;
+          await kv.put(`ORDEN:${id}`, JSON.stringify(orden));
+          await enviarTextoTelegram(env, `EL CLIENTE PASÓ A WHATSAPP\n${formatearResumenPrevio(orden)}`);
+        }
+        return jsonResponse({ ok: true, estado: "recarga_fallida" });
+      }
+      return jsonResponse({ ok: false, error: "Opción no válida." }, 400);
+    }
+
+    return jsonResponse({ ok: false, error: "Ruta no encontrada" }, 404);
 }
-$("bcon").onclick=async()=>{
-  const v=S.vivo;
-  if(v){ // segunda consulta del MISMO pedido (o cambio de datos) mientras sigue sin respuesta
-    if(!S.ventana||v.intento>=2) return;
-    if(!mismosDatos()){ await cerrarPedidoVivo(); S.ventana=false; liberar(); msg("st1",S.verif?"Cambiaste tu pedido. Pulsa Consultar disponibilidad de nuevo.":"Cambiaste tus datos. Verifica tu ID y consulta de nuevo.","warn"); return; }
-    $("bcon").disabled=true;
-    const r=await post("/reconsultar",{reqId:v.code,playerId:v.ped.id}).catch(()=>({ok:false,error:"Error de conexión. Intenta de nuevo."}));
-    if(r.ok){ v.intento=2; S.ventana=false; S.espEnd=Date.now()+ESPERA_MS; msg("st1",""); scanOn(); pintarEspera(); }
-    else if(r.vencido){ S.vivo=null; stopTimers(); scanOff(); refrescar("El pedido venció. Actualizando…"); }
-    else{ $("bcon").disabled=false; msg("st1",r.error||"No se pudo consultar de nuevo.","err"); }
+
+function validarCodigoCorrelativo(codigo) {
+  return /^(BS|AB|GI|HOK|PUBG|WW|FFLA|FFBR|FFID|RF)\d{6}$/.test(String(codigo || "").trim().toUpperCase());
+}
+
+function extraerCosto(texto = "") {
+  const m = String(texto).match(/S\/\s*\d+(?:\.\d+)?/i);
+  return m ? m[0].replace(/\s+/g, " ") : "";
+}
+
+function fechaHoraLima() {
+  const now = new Date();
+  const fecha = now.toLocaleDateString("es-PE", {
+    timeZone: "America/Lima",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  const hora = now.toLocaleTimeString("es-PE", {
+    timeZone: "America/Lima",
+    hour12: true,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  return { fecha, hora, completa: `${fecha}, ${hora}` };
+}
+
+function formatearResumenPrevio(orden) {
+  return [
+    `PEDIDO N°: ${orden.pedidoId}`,
+    `JUEGO: ${orden.juego || "N/A"}`,
+    `REGION: ${orden.region || "Global"}`,
+    `ID: ${orden.playerId || "N/A"}`,
+    `NOMBRE DE JUGADOR: ${orden.nombreJugador || "N/A"}`,
+    `PAQUETE: ${orden.paquete || "N/A"}`,
+    `COSTO: ${orden.costo || "N/A"}`,
+  ].join("\n");
+}
+
+function formatearConstanciaTexto(orden, fecha, hora) {
+  return [
+    "REDFOX",
+    "CONSTANCIA DE RECARGA",
+    formatearResumenPrevio(orden),
+    "ESTADO: COMPLETADO",
+    `FECHA: ${fecha}`,
+    `HORA: ${hora}`,
+    "GRACIAS POR LA PREFERENCIA",
+  ].join("\n");
+}
+
+function norm(s = "") {
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+}
+
+function resolverClaveCatalogo(juego, region) {
+  const j = norm(juego);
+  const r = norm(region);
+  if (j.includes("blood strike")) return "juego_bs";
+  if (j.includes("arena breakout")) return "juego_ab";
+  if (j.includes("genshin")) return "juego_gi";
+  if (j.includes("honor of kings")) return "juego_hok";
+  if (j.includes("pubg")) return "juego_pubg";
+  if (j.includes("wuthering")) return "juego_ww";
+  if (j.includes("free fire")) {
+    if (r.includes("brasil") || r.includes("brazil")) return "ff_br";
+    if (r.includes("indonesia")) return "ff_id";
+    return "ff_latam";
+  }
+  return null;
+}
+
+function apiBase(env) {
+  const base = String(env.API_URL || "https://portal.centraloneglobal.com").replace(/\/+$/, "");
+  return base.endsWith("/api/v1") ? base : `${base}/api/v1`;
+}
+
+async function obtenerCatalogoCO(env) {
+  if (!env.API_KEY) return [];
+  const r = await fetch(`${apiBase(env)}/catalog`, {
+    headers: { Authorization: `Bearer ${env.API_KEY}`, Accept: "application/json" },
+  });
+  if (!r.ok) return [];
+  const d = await r.json().catch(() => ({}));
+  return Array.isArray(d.items) ? d.items : [];
+}
+
+function buscarNombre(obj) {
+  if (!obj || typeof obj !== "object") return "";
+  for (const k of ["name", "player_name", "nickname", "username", "ign", "account_name"]) {
+    if (typeof obj[k] === "string" && obj[k].trim()) return obj[k].trim();
+  }
+  for (const v of Object.values(obj)) {
+    const n = buscarNombre(v);
+    if (n) return n;
+  }
+  return "";
+}
+
+function construirPayload(item, clave, region, playerId) {
+  const fields = Array.isArray(item?.target_fields) ? item.target_fields : [];
+  const fId = (fields[0]?.name || fields[0] || "game_user_id").toString();
+  const payload = { [fId]: String(playerId) };
+  const r = norm(region);
+  if (r && r !== "global" && r !== "n/a") {
+    const fSrv = (fields[1]?.name || fields[1] || "server").toString();
+    const srv = clave === "juego_gi" ? (SERVIDORES_GI[r] || r) : clave === "juego_ww" ? (SERVIDORES_WW[r] || r) : r;
+    payload[fSrv] = srv;
+  }
+  return payload;
+}
+
+async function validarJugadorCentralOne(env, juego, region, playerId) {
+  if (!env.API_KEY) return { ok: false, valid: false, error: "Falta API_KEY" };
+  const clave = resolverClaveCatalogo(juego, region);
+  const entry = clave ? CATALOGO_REDFOX[clave] : null;
+  const pid = entry?.productoValidacion;
+  if (!pid) return { ok: true, valid: true, status: "unverified", name: null };
+
+  const items = await obtenerCatalogoCO(env);
+  const item = items.find((i) => i.product_id === pid) || null;
+  const targetPayload = construirPayload(item, clave, region, playerId);
+
+  const r = await fetch(`${apiBase(env)}/player/validate`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.API_KEY}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ product_id: pid, target_payload: targetPayload }),
+  });
+  const d = await r.json().catch(() => ({}));
+  const name = buscarNombre(d);
+  if (!r.ok || d.valid === false) return { ok: false, valid: false, status: "invalid", error: d.error || "ID inválido" };
+  return { ok: true, valid: true, status: name ? "valid" : "unverified", name: name || null };
+}
+
+// ============================================================================
+// CONTADOR ÚNICO Y REGISTRO PARA EXCEL
+// ============================================================================
+const PREFIJOS = ["BS", "AB", "GI", "HOK", "PUBG", "WW", "FFLA", "FFBR", "FFID", "RF"];
+
+async function siguienteNumero(kv) {
+  let n = parseInt((await kv.get("REDFOX_CONTADOR_GLOBAL")) || "", 10);
+  if (!Number.isFinite(n)) {
+    // Primera vez: continúa desde el mayor contador por juego que ya exista
+    n = 0;
+    for (const p of PREFIJOS) {
+      const v = parseInt((await kv.get(`REDFOX_CONTADOR_${p}`)) || "0", 10) || 0;
+      if (v > n) n = v;
+    }
+  }
+  n += 1;
+  await kv.put("REDFOX_CONTADOR_GLOBAL", String(n));
+  return n;
+}
+
+function corto(v, max = 80) {
+  return String(v == null ? "" : v).slice(0, max);
+}
+
+// Guarda/actualiza una línea del registro (los datos van en la "metadata" de la clave)
+async function registrar(kv, orden, estado, extra = {}) {
+  try {
+    const fh = fechaHoraLima();
+    const meta = {
+      p: orden.pedidoId,
+      j: corto(orden.juego),
+      r: corto(orden.region),
+      i: corto(orden.playerId),
+      n: corto(orden.nombreJugador),
+      q: corto(orden.paquete),
+      c: corto(orden.costo),
+      e: estado,
+      f: fh.fecha,
+      h: fh.hora,
+      t: orden.creadoEn || Date.now(),
+      ...extra,
+    };
+    await kv.put(`REG:${orden.pedidoId}`, "1", { metadata: meta });
+  } catch (e) {
+    console.error("registrar:", e && e.message);
+  }
+}
+
+// Estado final que se muestra en el Excel (null = no se guarda todavía / nunca se guarda)
+function etiquetaRegistro(m, ahora) {
+  const venceQR = (m.d || m.t || 0) + CADUCIDAD_PEDIDO_MS;
+  switch (m.e) {
+    case "COMPLETADO":
+    case "FALLIDO":
+      return m.e;
+    case "RECHAZADO":
+      // mientras puede reenviar su captura no aparece; al vencer los 15 min queda RECHAZADO
+      return ahora > (m.x || 0) ? "RECHAZADO" : null;
+    case "INCOMPLETO":
+      // mientras puede subsanar no aparece; al vencer los 15 min queda INCOMPLETO
+      return ahora > (m.x || 0) ? "INCOMPLETO" : null;
+    case "DISPONIBLE":
+      // vio el QR y pasaron 15 min sin enviar captura -> FALLIDO
+      return ahora > venceQR ? "FALLIDO" : null;
+    default:
+      // PENDIENTE, NO_DISPONIBLE, EN_REVISION, PROCESANDO, MANUAL_PENDIENTE: aún no son un resultado final
+      return null;
+  }
+}
+
+const EXCEL_COLUMNAS = ["PEDIDO N°", "JUEGO", "REGION", "ID", "NOMBRE DE JUGADOR", "PAQUETE", "COSTO", "ESTADO", "FECHA", "HORA"];
+
+async function filasExcel(kv) {
+  const filas = [];
+  const ahora = Date.now();
+  let cursor;
+  do {
+    const r = await kv.list({ prefix: "REG:", cursor });
+    for (const k of r.keys) {
+      const m = k.metadata;
+      if (!m) continue;
+      const est = etiquetaRegistro(m, ahora);
+      if (!est) continue;
+      filas.push({ t: m.t || 0, fila: [m.p, m.j, m.r || "Global", m.i, m.n || "N/A", m.q, m.c, est, m.f, m.h] });
+    }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  // Visitantes: validaron su ID y en 15 minutos no pidieron disponibilidad (el registro ya quedó congelado)
+  cursor = undefined;
+  do {
+    const r = await kv.list({ prefix: "VIS:", cursor });
+    for (const k of r.keys) {
+      const m = k.metadata;
+      if (!m || m.e !== "VISITANTE" || ahora - m.t <= VENTANA_VISITA_MS) continue;
+      filas.push({ t: m.t, fila: ["-", m.j, m.r || "Global", m.i, m.n || "N/A", m.q, m.c, "VISITANTE", m.f, m.h] });
+    }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  const num = (f) => parseInt(String(f[0]).replace(/\D/g, ""), 10) || 0;
+  filas.sort((a, b) => b.t - a.t || num(b.fila) - num(a.fila)); // lo más reciente arriba
+  return filas.map((f) => f.fila);
+}
+
+// ---- Generador mínimo de .xlsx (sin librerías) ----
+function crc32(buf) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    let c = (crc ^ buf[i]) & 0xff;
+    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    crc = (crc >>> 8) ^ c;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function zipSinComprimir(archivos) {
+  const enc = new TextEncoder();
+  const partes = [];
+  const central = [];
+  let offset = 0;
+  for (const f of archivos) {
+    const nombre = enc.encode(f.name);
+    const datos = enc.encode(f.text);
+    const crc = crc32(datos);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 33, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, datos.length, true); lh.setUint32(22, datos.length, true);
+    lh.setUint16(26, nombre.length, true); lh.setUint16(28, 0, true);
+    partes.push(new Uint8Array(lh.buffer), nombre, datos);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, datos.length, true); ch.setUint32(24, datos.length, true);
+    ch.setUint16(28, nombre.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nombre);
+    offset += 30 + nombre.length + datos.length;
+  }
+  const tamCentral = central.reduce((s, p) => s + p.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamCentral, true); fin.setUint32(16, offset, true);
+  const todo = [...partes, ...central, new Uint8Array(fin.buffer)];
+  const out = new Uint8Array(todo.reduce((s, p) => s + p.length, 0));
+  let pos = 0;
+  for (const p of todo) { out.set(p, pos); pos += p.length; }
+  return out;
+}
+
+function xmlEsc(s) {
+  return String(s)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function construirXlsx(encabezados, filas) {
+  const col = (i) => String.fromCharCode(65 + i);
+  const celda = (r, c, v, s) =>
+    `<c r="${col(c)}${r}" t="inlineStr"${s ? ` s="${s}"` : ""}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  // Colores de la columna ESTADO (columna H): 2 verde, 3 rojo, 4 naranja, 5 amarillo, 6 gris azulado
+  const ESTILO_ESTADO = { COMPLETADO: 2, FALLIDO: 3, RECHAZADO: 4, INCOMPLETO: 5, VISITANTE: 6 };
+  const fila = (r, vals, s, conEstado) => `<row r="${r}">${vals.map((v, c) => celda(r, c, v, conEstado && c === 7 ? (ESTILO_ESTADO[v] || 0) : s)).join("")}</row>`;
+  const anchos = [14, 24, 12, 16, 24, 30, 12, 14, 12, 14];
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const hoja = `${cab}<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${anchos
+    .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${fila(1, encabezados, 1)}${filas
+    .map((f, i) => fila(i + 2, f, 0, true)).join("")}</sheetData></worksheet>`;
+  const estilos = `${cab}<styleSheet ${NS}><fonts count="7"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF006100"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9C0006"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF7F3F00"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF7F6000"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF1F3864"/><name val="Calibri"/></font></fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5B21B6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFCC99"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="5" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="6" fillId="7" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const libro = `${cab}<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Pedidos" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const relLibro = `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const relRaiz = `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const tipos = `${cab}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  return zipSinComprimir([
+    { name: "[Content_Types].xml", text: tipos },
+    { name: "_rels/.rels", text: relRaiz },
+    { name: "xl/workbook.xml", text: libro },
+    { name: "xl/_rels/workbook.xml.rels", text: relLibro },
+    { name: "xl/styles.xml", text: estilos },
+    { name: "xl/worksheets/sheet1.xml", text: hoja },
+  ]);
+}
+
+// ---------- Consulta de disponibilidad sin respuesta ----------
+// 1.ª consulta: contador de 2 min. Si no respondes, el cliente tiene 2 min más para volver a consultar (mismo pedido y misma alerta).
+// 2.ª consulta: otro contador de 2 min. Si tampoco respondes, o no vuelve a consultar, el pedido queda FALLIDO.
+function vencimientoPedido(orden) {
+  const base = orden.consultaEn || orden.creadoEn || 0;
+  return (orden.intentos || 1) >= 2 ? base + ESPERA_MS : base + ESPERA_MS + VENTANA_RECONSULTA_MS;
+}
+function pedidoVencido(orden, ahora = Date.now(), holgura = 0) {
+  return orden.estado === "PENDIENTE_DISPONIBILIDAD" && ahora > vencimientoPedido(orden) + holgura;
+}
+
+async function cerrarSinRespuesta(env, kv, pedidoId) {
+  const raw = await kv.get(`ORDEN:${pedidoId}`);
+  if (!raw) {
+    await kv.delete(`PEND:${pedidoId}`);
+    return false;
+  }
+  const orden = JSON.parse(raw);
+  if (orden.estado !== "PENDIENTE_DISPONIBILIDAD") {
+    await kv.delete(`PEND:${pedidoId}`);
+    return false;
+  }
+  const mid = orden.mDisp;
+  orden.estado = "caducado_10m";
+  orden.disponible = false;
+  orden.mDisp = null;
+  await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+  await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(), pedidoId, estado: "caducado_10m", recargaEstado: "NO_EJECUTADA", caducado: true }));
+  await registrar(kv, orden, "FALLIDO"); // sin respuesta: queda guardado como FALLIDO
+  await kv.delete(`PEND:${pedidoId}`);
+  if (mid) await borrarMensajesTelegram(env, [mid]); // tu alerta ya no sirve
+  return true;
+}
+
+// Cierra los pedidos sin respuesta aunque el cliente ya se haya ido. Se ejecuta cuando entra cualquier cliente (máx. cada 15 s).
+async function barrerVencidos(env, kv) {
+  try {
+    const ultimo = parseInt((await kv.get("BARRIDO")) || "0", 10) || 0;
+    if (Date.now() - ultimo < 15000) return;
+    await kv.put("BARRIDO", String(Date.now()));
+    const r = await kv.list({ prefix: "PEND:" });
+    let n = 0;
+    for (const k of r.keys) {
+      const m = k.metadata || {};
+      if (pedidoVencido({ estado: "PENDIENTE_DISPONIBILIDAD", consultaEn: m.t, intentos: m.n }, Date.now(), 3000)) {
+        await cerrarSinRespuesta(env, kv, k.name.slice(5));
+        if (++n >= 10) break;
+      }
+    }
+  } catch (e) {
+    console.error("barrerVencidos:", e && e.message);
+  }
+}
+
+// Clave secreta del webhook: se calcula a partir de tu BOT_TOKEN, no tienes que guardar nada nuevo.
+async function secretoWebhook(env) {
+  const datos = new TextEncoder().encode(String(env.BOT_TOKEN || "") + ":redfox-webhook");
+  const h = await crypto.subtle.digest("SHA-256", datos);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+
+// ---------- 2) Límite de intentos por conexión (IP) ----------
+async function permitir(kv, request, ruta, max, segundos) {
+  if (!kv) return true;
+  try {
+    const ip = request.headers.get("CF-Connecting-IP") || "local";
+    const clave = `RL:${ruta}:${ip}:${Math.floor(Date.now() / 1000 / segundos)}`;
+    const n = parseInt((await kv.get(clave)) || "0", 10) || 0;
+    if (n >= max) return false;
+    await kv.put(clave, String(n + 1), { expirationTtl: Math.max(60, segundos * 2) });
+    return true;
+  } catch (_) {
+    return true; // si el contador falla, no se bloquea a un cliente real
+  }
+}
+const limiteExcedido = () => jsonResponse({ ok: false, error: "Demasiados intentos. Espera un momento e inténtalo de nuevo." }, 429);
+
+// Alerta silenciosa de visitante: una por ID (por hora) y máximo 20 por hora para no llenarte Telegram
+async function avisarVisitante(env, kv, d) {
+  try {
+    const dedupe = `VISID:${d.i}`;
+    if (await kv.get(dedupe)) return;
+    const contador = `VISCUENTA:${Math.floor(Date.now() / 3600000)}`;
+    const n = parseInt((await kv.get(contador)) || "0", 10) || 0;
+    if (n >= 20) return;
+    await kv.put(contador, String(n + 1), { expirationTtl: 7200 });
+    await kv.put(dedupe, "1", { expirationTtl: 3600 });
+    return await enviarTextoTelegram(
+      env,
+      [
+        "VISITANTE (validó su ID, aún no pide disponibilidad)",
+        `JUEGO: ${d.j}`,
+        `REGION: ${d.r}`,
+        `ID: ${d.i}`,
+        `NOMBRE DE JUGADOR: ${d.n}`,
+        `PAQUETE: ${d.q}`,
+        `COSTO: ${d.c}`,
+      ].join("\n"),
+      undefined,
+      true
+    );
+  } catch (e) {
+    console.error("avisarVisitante:", e && e.message);
+  }
+}
+
+// Si pidió disponibilidad dentro de los 15 minutos, deja de ser visitante
+async function convertirVisita(env, kv, visitId) {
+  try {
+    if (!/^V[a-z0-9]{8,24}$/.test(visitId)) return;
+    const key = `VIS:${visitId}`;
+    const previo = await kv.getWithMetadata(key);
+    const m = previo && previo.metadata;
+    if (m && m.e === "VISITANTE" && Date.now() - m.t <= VENTANA_VISITA_MS) {
+      const { a, ...resto } = m;
+      await kv.put(key, "1", { metadata: { ...resto, e: "CONVERTIDO" } });
+      if (a) await borrarMensajesTelegram(env, [a]); // la alerta de "visitante" ya no hace falta
+    }
+  } catch (e) {
+    console.error("convertirVisita:", e && e.message);
+  }
+}
+
+async function enviarExcel(env, kv) {
+  if (!env.BOT_TOKEN || !env.CHAT_ID || !kv) return;
+  const filas = await filasExcel(kv);
+  if (!filas.length) {
+    await enviarTextoTelegram(env, "Todavía no hay pedidos registrados para el Excel.");
     return;
   }
-  if(S.enCurso) return;
-  const id=$("pid").value.trim();
-  if(!S.verif) return msg("st1","Verifica tu ID primero.","warn");
-  if(!id) return msg("st1","Escribe tu ID del jugador primero.","warn");
-  resetPedido();
-  const d=datos();
-  S.ped={pais:d.pais, juego:GAME_NAME(), region:d.region, id, nombre:d.nombre, paquete:d.paquete, costo:d.costo}; // copia del pedido: no cambia aunque elijan otra cosa
-  S.hizoPedido=true; clearTimeout(S.tVisita); S.tVisita=null; const visitId=S.visitId; S.visitId="";
-  S.enCurso=true; $("bver").disabled=true; $("bcon").disabled=true; scanOn();
-  const fin=(texto,kind)=>{ S.vivo=null; stopTimers(); scanOff(); liberar(); msg("st1",texto,kind); };
-  try{
-    const r=await post("/solicitar",{visitId,pais:d.pais,juego:d.juego,region:d.region,playerId:id,nombreJugador:d.nombre,paquete:d.paquete,costo:d.costo});
-    if(!r.ok||!r.reqId) return fin(r.error||"No se pudo crear el pedido. Intenta de nuevo.","err");
-    S.reqId=r.reqId; S.vivo={code:r.reqId,intento:1,ped:S.ped}; S.ventana=false;
-    S.espEnd=Date.now()+ESPERA_MS; S.ventEnd=S.espEnd+VENTANA_MS;
-    S.t4=setInterval(pintarEspera,1000); pintarEspera(); let n=0;
-    S.t1=setInterval(async()=>{
-      if(++n>300) return fin("Sin respuesta. Intenta de nuevo.","warn");
-      try{
-        const e=await (await fetch(API+"/estado?id="+encodeURIComponent(S.reqId)+"&_t="+Date.now(),{cache:"no-store"})).json();
-        if(e.estado==="aprobado"){ S.vivo=null; stopTimers(); scanOff(); msg("st1","Disponible. Realiza el pago y sube tu captura.","ok"); S.venceEn=Date.now()+(typeof e.restanteMs==="number"?e.restanteMs:QR_MS); showPay(); }
-        else if(e.estado==="rechazado") fin("No disponible por ahora.","err");
-        else if(e.estado==="caducado_10m"){ S.vivo=null; stopTimers(); scanOff(); refrescar("El pedido venció. Actualizando para que hagas uno nuevo…"); }
-        else if(e.estado==="pendiente"&&S.vivo){
-          if(typeof e.restanteEsperaMs==="number") S.espEnd=Date.now()+e.restanteEsperaMs;
-          if(typeof e.restanteVentanaMs==="number") S.ventEnd=Date.now()+e.restanteVentanaMs;
-        }
-      }catch(_){}
-    },2000);
-  }catch(e){ fin("Error de conexión con el sistema.","err"); }
-};
-
-const RE_COD=/^(BS|AB|GI|HOK|PUBG|WW|FFLA|FFBR|FFID|RF)\d{6}$/;
-const GAME_NAME=()=>S.j.ff?"Free Fire ("+FFKEY[S.region]+")":S.j.n;
-function resumenLineas(o){
-  const nom=(o.nombre&&o.nombre!=="N/A")?o.nombre:"N/A";
-  return ["PEDIDO N°: "+o.pedido,"JUEGO: "+o.juego,"REGION: "+(o.region||"Global"),"ID: "+o.id,"NOMBRE DE JUGADOR: "+nom,"PAQUETE: "+o.paquete,"COSTO: "+o.costo];
-}
-function resumenActual(){ const p=S.ped; return resumenLineas({pedido:S.reqId,juego:p.juego,region:p.region,id:p.id,nombre:p.nombre,paquete:p.paquete,costo:p.costo}); }
-function banner(t,titulo,sub,live){ const e=$("bn"); e.className="bn "+t+(live?" live":""); e.hidden=false; e.querySelector("b").textContent=titulo; e.querySelector("span").textContent=sub||""; }
-const NO_CERRAR="No cierres ni actualices esta página para evitar errores.";
-
-// ---------- cuenta regresiva del QR (si no envían captura, la página se refresca sola) ----------
-function pintarCuentaQR(){ const rem=S.venceEn-Date.now(); $("cdt").textContent=fmt(rem); if(rem<=0&&!S.subiendo){ clearInterval(S.t3); location.reload(); } }
-function iniciarCuentaQR(){ clearInterval(S.t3); $("cd").hidden=false; pintarCuentaQR(); S.t3=setInterval(pintarCuentaQR,1000); }
-function pararCuenta(){ clearInterval(S.t3); S.t3=null; $("cd").hidden=true; }
-function showPay(){
-  $("qr").src=S.ped.pais==="BOLIVIA"?QR_BOLIVIA:S.ped.pais==="GLOBAL"?QR_GLOBAL:QR_PERU;
-  $("gtxt").textContent=TEXTO_GLOBAL; $("gtxt").hidden=S.ped.pais!=="GLOBAL";
-  $("det").textContent=resumenActual().join("\n");
-  $("bn").hidden=true; $("opc").hidden=true; $("boxcap").hidden=false; $("subbox").hidden=true; $("bcap").disabled=false;
-  $("pay").hidden=false; iniciarCuentaQR(); $("pay").scrollIntoView({behavior:"smooth",block:"nearest"});
+  const bytes = construirXlsx(EXCEL_COLUMNAS, filas);
+  const hoy = fechaHoraLima().fecha.replace(/\//g, "-");
+  const fd = new FormData();
+  fd.append("chat_id", env.CHAT_ID);
+  fd.append("caption", `Registro de pedidos RedFox: ${filas.length} filas`);
+  fd.append("document", new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `RedFox_pedidos_${hoy}.xlsx`);
+  await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, { method: "POST", body: fd });
 }
 
-// ---------- captura de pago (normal y subsanación) ----------
-async function enviarCaptura(o){
-  clearInterval(S.t2); S.subiendo=true; o.btn.disabled=true; msg(o.st,"Enviando captura…");
-  const fd=new FormData(); fd.append("captura",o.file); fd.append("reqId",o.code); fd.append("subsanacion",o.sub?"true":"false"); fd.append("reenvio",o.reenvio?"true":"false");
-  const p=S.ped;
-  if(!o.sub&&p){ fd.append("pais",p.pais); fd.append("juego",p.juego); fd.append("region",p.region); fd.append("player_id",p.id); fd.append("player_name",p.nombre); fd.append("paquete",p.paquete); fd.append("costo",p.costo); }
-  try{
-    const r=await (await fetch(API+"/enviar-captura",{method:"POST",body:fd})).json();
-    S.subiendo=false;
-    if(!r.ok){ o.btn.disabled=false; return msg(o.st,r.error||"No se pudo enviar la captura. Intenta de nuevo.","err"); }
-    msg(o.st,""); pararCuenta(); $("boxcap").hidden=true; $("subbox").hidden=true; $("bwa3").hidden=true; S.reenvio=false;
-    banner("info","Captura enviada","Esperando aprobación del pago… "+NO_CERRAR,true);
-    seguirPago(o);
-  }catch(e){ S.subiendo=false; o.btn.disabled=false; msg(o.st,"Error al subir la captura. Intenta nuevamente.","err"); }
+const REC_FINAL = ["COMPLETADA_MANUAL"];
+// estados en los que la recarga manual está pendiente (incluye los antiguos por compatibilidad)
+const ESTADOS_ESPERA_REC = ["procesando_recarga", "recarga_demora", "recarga_manual_pendiente", "error_recarga"];
+
+async function patchOrden(kv, id, cambios) {
+  const raw = await kv.get(`ORDEN:${id}`);
+  if (!raw) return null;
+  const o = Object.assign(JSON.parse(raw), cambios);
+  await kv.put(`ORDEN:${id}`, JSON.stringify(o));
+  return o;
 }
-function seguirPago(o){
-  let n=0;
-  S.t2=setInterval(async()=>{
-    if(++n>1200){ clearInterval(S.t2); banner("warn","Tu pedido sigue en proceso","Escríbenos por el botón verde de soporte con tu número de pedido: "+o.code); return liberar(); }
-    try{
-      const e=await (await fetch(API+"/estado?id="+encodeURIComponent(o.code)+"&pid="+encodeURIComponent(S.ped?S.ped.id:"")+"&_t="+Date.now(),{cache:"no-store"})).json();
-      switch(e.estado){
-        case "procesando_recarga": case "recarga_manual_pendiente": case "error_recarga":
-          $("opc").hidden=true; banner("ok","Pago aprobado","Recargando… "+NO_CERRAR,true); break;
-        case "recarga_demora":
-          $("opc").hidden=true; banner("ok","Recarga en proceso","Tu recarga sigue en proceso: el proveedor se está demorando un poco. "+NO_CERRAR,true); break;
-        case "recarga_fallida": stopTimers(); mostrarFallo(o); break;
-        case "devolucion_aceptada": stopTimers(); $("opc").hidden=true; banner("ok","Devolución aceptada","Gracias. Procesaremos la devolución al titular del pago."); liberar(); break;
-        case "recarga_realizada": stopTimers(); banner("ok","Pago aprobado","Recarga completada."); showCons(e.constancia||null); liberar(); break;
-        case "pago_incompleto": stopTimers(); mostrarSub(e,o); break;
-        case "pago_rechazado": stopTimers(); mostrarRechazo(e,o); break;
-      }
-    }catch(_){}
-  },3000);
+
+function botonesRecarga(pedidoId) {
+  return [
+    [
+      { text: "Recarga realizada", callback_data: `rec_ok:${pedidoId}` },
+      { text: "Sigue en proceso", callback_data: `rec_wait:${pedidoId}` },
+    ],
+    [{ text: "No se pudo realizar", callback_data: `rec_fail:${pedidoId}` }],
+  ];
 }
-// ---------- pago rechazado: puede reenviar su captura durante 15 minutos (máx. 3 veces) ----------
-function mostrarRechazo(e,o){
-  const quedan=3-(e.reenvios||0), rem=typeof e.restanteReenvioMs==="number"?e.restanteReenvioMs:0;
-  S.venceRe=Date.now()+rem; $("opc").hidden=true;
-  $("bwa3").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, mi pago del pedido "+o.code+" fue rechazado y creo que fue un error. Necesito ayuda.");
-  $("bwa3").hidden=false;
-  const cerrar=txt=>{ clearInterval(S.t3); S.t3=null; $("boxcap").hidden=true; S.reenvio=false; banner("err","Pago rechazado",txt+" Tu número de pedido: "+o.code); liberar(); };
-  const pintar=()=>{
-    const r=S.venceRe-Date.now();
-    if(r<=0){ if(S.subiendo) return; return cerrar("El tiempo para reenviar terminó. Haz un pedido nuevo."); }
-    banner("err","Pago rechazado","Puedes volver a enviar tu captura. Pedido "+o.code+" · te quedan "+fmt(r)+" ("+quedan+(quedan===1?" reenvío":" reenvíos")+").");
+
+// La constancia SOLO se genera aquí, cuando tú pulsas "Recarga realizada".
+async function finalizarRecarga(env, kv, pedidoId) {
+  const lock = `LOCK:fin:${pedidoId}`;
+  if (await kv.get(lock)) return false;
+  await kv.put(lock, "1", { expirationTtl: 120 });
+  const raw = await kv.get(`ORDEN:${pedidoId}`);
+  if (!raw) return false;
+  const orden = JSON.parse(raw);
+  if (REC_FINAL.includes(orden.recargaEstado)) return false;
+
+  const fh = fechaHoraLima();
+  orden.estado = "recarga_realizada";
+  orden.recargaEstado = "COMPLETADA_MANUAL";
+  orden.fechaHora = fh.completa;
+  orden.horaCompletado = fh.hora;
+  const aBorrar = [orden.mRec, ...(orden.mExtra || [])]; // mensajes de trabajo; la captura y la constancia se quedan
+  orden.mRec = null;
+  orden.mExtra = [];
+
+  const constancia = {
+    pedidoId: orden.pedidoId,
+    fecha: fh.fecha,
+    hora: fh.hora,
+    pais: orden.pais || "PERÚ",
+    juego: orden.juego,
+    region: orden.region,
+    id: orden.playerId,
+    nombreJugador: orden.nombreJugador,
+    paquete: orden.paquete,
+    costo: orden.costo,
+    estadoRecarga: "COMPLETADO",
   };
-  clearInterval(S.t3);
-  if(quedan<=0||rem<=0) return cerrar(quedan<=0?"Ya usaste los 3 reenvíos. Haz un pedido nuevo.":"El tiempo para reenviar terminó. Haz un pedido nuevo.");
-  $("boxcap").hidden=false; $("cap").value=""; $("bcap").disabled=false; S.reenvio=true;
-  pintar(); S.t3=setInterval(pintar,1000);
-  $("boxcap").scrollIntoView({behavior:"smooth",block:"nearest"});
+
+  await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+  await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+    pedidoId,
+    estado: "recarga_realizada",
+    recargaEstado: "COMPLETADA_MANUAL",
+    estadoRecargaTexto: "COMPLETADO",
+    constancia,
+  }));
+  await registrar(kv, orden, "COMPLETADO");
+  await enviarTextoTelegram(env, formatearConstanciaTexto(orden, fh.fecha, fh.hora));
+  await borrarMensajesTelegram(env, aBorrar);
+  return true;
 }
 
-// ---------- la recarga no se pudo realizar: el cliente elige qué hacer ----------
-function mostrarFallo(o){
-  S.fallo=o; msg("st4","");
-  banner("err","No pudimos realizar tu recarga","La devolución se hará al mismo titular que hizo el pago.");
-  $("opc").hidden=false; $("bacep").disabled=false; $("bespe").disabled=false;
-  $("bwa2").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola RedFox, mi recarga del pedido "+o.code+" no pudo realizarse. Necesito ayuda.");
-  $("opc").scrollIntoView({behavior:"smooth",block:"nearest"});
+async function soloToast(env, cb, texto) {
+  if (!env.BOT_TOKEN) return;
+  await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/answerCallbackQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ callback_query_id: cb.id, text: String(texto).slice(0, 180) }),
+  });
 }
-async function responder(op){
-  const o=S.fallo; if(!o) return {ok:false};
-  try{ return await post("/respuesta-cliente",{reqId:o.code,playerId:S.ped?S.ped.id:"",opcion:op}); }catch(e){ return {ok:false,error:"Error de conexión. Intenta de nuevo."}; }
-}
-$("bacep").onclick=async()=>{
-  $("bacep").disabled=true; $("bespe").disabled=true;
-  const r=await responder("acepto");
-  if(r.ok){ $("opc").hidden=true; banner("ok","Devolución aceptada","Gracias. Procesaremos la devolución al titular del pago."); liberar(); }
-  else{ $("bacep").disabled=false; $("bespe").disabled=false; msg("st4",r.error||"No se pudo registrar tu respuesta. Intenta de nuevo.","err"); }
-};
-$("bespe").onclick=async()=>{
-  $("bacep").disabled=true; $("bespe").disabled=true;
-  const r=await responder("espero");
-  if(r.ok){ $("opc").hidden=true; banner("ok","Recarga en proceso","Esperaremos a que se complete. "+NO_CERRAR,true); seguirPago(S.fallo); }
-  else{ $("bacep").disabled=false; $("bespe").disabled=false; msg("st4",r.error||"No se pudo registrar tu respuesta. Intenta de nuevo.","err"); }
-};
-$("bwa2").onclick=()=>{ responder("whatsapp"); setTimeout(()=>{ $("opc").hidden=true; banner("ok","Continúa por WhatsApp","Escríbenos con tu número de pedido: "+S.fallo.code); liberar(); },400); };
 
-$("bcap").onclick=()=>{
-  const f=$("cap").files[0];
-  if(!f) return msg("st2","Selecciona primero la captura de tu pago.","warn");
-  enviarCaptura({file:f,code:S.reqId,sub:false,reenvio:S.reenvio,btn:$("bcap"),st:"st2"});
-};
+async function handleCallback(cb, env, kv) {
+  const [accion, pedidoId] = String(cb.data || "").split(":");
+  if (!pedidoId || !kv) return;
 
-// ---------- subsanar: aparece SOLO cuando el pago quedó incompleto (15 min) ----------
-let subOk=false, subSeq=0;
-function mostrarSub(e,o){
-  S.venceSub=Date.now()+(typeof e.restanteSubMs==="number"?e.restanteSubMs:SUB_MS);
-  $("boxcap").hidden=true; $("subbox").hidden=false; $("subcap").value=""; $("bsub").disabled=true; $("subcode").value=o.code; $("subcode").readOnly=true; chequearCodigo();
-  const pintar=()=>{
-    const rem=S.venceSub-Date.now();
-    if(rem<=0){
-      if(S.subiendo) return;
-      clearInterval(S.t3); S.t3=null; $("subbox").hidden=true; banner("warn","Pago incompleto","El tiempo para subsanar terminó."); liberar(); return;
+  const raw = await kv.get(`ORDEN:${pedidoId}`);
+  if (!raw) return;
+  const orden = JSON.parse(raw);
+
+  // ---- Recarga manual: estos botones se manejan por el estado del pedido ----
+  // "Sigue en proceso": se puede pulsar varias veces y no borra los botones
+  if (accion === "rec_wait") {
+    if (!ESTADOS_ESPERA_REC.includes(orden.estado)) {
+      await soloToast(env, cb, "Este pedido ya no está en proceso de recarga.");
+      return;
     }
-    banner("warn","Pago incompleto","Envía la captura con la diferencia. Te quedan "+fmt(rem)+".");
+    orden.estado = "recarga_demora";
+    orden.recargaEstado = "PROCESANDO";
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(), pedidoId, estado: "recarga_demora", recargaEstado: "PROCESANDO" }));
+    await registrar(kv, orden, "PROCESANDO");
+    await soloToast(env, cb, "El cliente ve: la recarga sigue en proceso.");
+    return;
+  }
+
+  if (accion === "rec_ok") {
+    if (REC_FINAL.includes(orden.recargaEstado)) {
+      await responderTelegram(env, cb, "Esta recarga ya fue completada.");
+      return;
+    }
+    if (!ESTADOS_ESPERA_REC.includes(orden.estado)) {
+      await responderTelegram(env, cb, "Este pedido no está esperando la recarga.");
+      return;
+    }
+    const ok = await finalizarRecarga(env, kv, pedidoId);
+    if (ok) await soloToast(env, cb, "Recarga completada. Constancia enviada al cliente.");
+    else await responderTelegram(env, cb, "Ya se estaba procesando.");
+    return;
+  }
+
+  if (accion === "rec_fail") {
+    if (!ESTADOS_ESPERA_REC.includes(orden.estado)) {
+      await responderTelegram(env, cb, "Este pedido no está esperando la recarga.");
+      return;
+    }
+    orden.estado = "recarga_fallida";
+    orden.recargaEstado = "FALLIDA";
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(), pedidoId, estado: "recarga_fallida", recargaEstado: "FALLIDA" }));
+    await registrar(kv, orden, "FALLIDO");
+    await responderTelegram(env, cb, "Recarga NO realizada. El cliente ya vio sus opciones (aceptar devolución, esperar o WhatsApp).");
+    return;
+  }
+
+  // Candado anti-doble clic por acción (Cloudflare KV exige un mínimo de 60 segundos)
+  // El candado es por mensaje de Telegram: un reenvío trae un mensaje nuevo y no queda bloqueado por el anterior
+  const lockKey = `LOCK:${accion}:${pedidoId}:${(cb.message && cb.message.message_id) || ""}`;
+  if (await kv.get(lockKey)) {
+    await responderTelegram(env, cb, "Acción ya en proceso.");
+    return;
+  }
+  await kv.put(lockKey, "1", { expirationTtl: 60 });
+
+  if (accion === "disp_ok" || accion === "disp_no") {
+    // Si el pedido ya venció (el cliente no lo consultó a tiempo), no se acepta la respuesta
+    if (pedidoVencido(orden)) {
+      await cerrarSinRespuesta(env, kv, pedidoId);
+      await soloToast(env, cb, "Este pedido ya venció.");
+      return;
+    }
+    // Solo se responde disponibilidad si el pedido sigue pendiente de esa respuesta
+    if (orden.estado !== "PENDIENTE_DISPONIBILIDAD") {
+      await responderTelegram(env, cb, "Este pedido ya no está pendiente de disponibilidad.");
+      return;
+    }
+    const disponible = accion === "disp_ok";
+    orden.estado = disponible ? "DISPONIBLE" : "NO_DISPONIBLE";
+    orden.disponible = disponible;
+    if (disponible) orden.disponibleEn = Date.now();
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+      pedidoId,
+      estado: disponible ? "aprobado" : "rechazado",
+      recargaEstado: "NO_EJECUTADA",
+    }));
+    await registrar(kv, orden, disponible ? "DISPONIBLE" : "NO_DISPONIBLE", disponible ? { d: orden.disponibleEn } : {});
+    await kv.delete(`PEND:${pedidoId}`);
+    await responderTelegram(env, cb, disponible ? "Disponible. QR y captura habilitados." : "No disponible.");
+    return;
+  }
+
+  // Pago incompleto resuelto por WhatsApp: solo cambia el registro del Excel a COMPLETADO
+  if (accion === "inc_ok") {
+    if (orden.estado !== "pago_incompleto") {
+      await responderTelegram(env, cb, "Este pedido ya no está como pago incompleto.");
+      return;
+    }
+    orden.recargaEstado = "COMPLETADA_MANUAL";
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await registrar(kv, orden, "COMPLETADO");
+    await responderTelegram(env, cb, "Marcado como COMPLETADO en el Excel.");
+    return;
+  }
+
+  // Acciones de pago: solo valen si hay una captura de pago esperando revisión
+  if (accion === "pago_ok" || accion === "pago_inc" || accion === "pago_rech") {
+    if (REC_FINAL.includes(orden.recargaEstado) || orden.recargaEstado === "PROCESANDO") {
+      await responderTelegram(env, cb, "Recarga ya procesada o en curso.");
+      return;
+    }
+    if (orden.estado !== "esperando_pago") {
+      await responderTelegram(env, cb, "No hay una captura de pago pendiente para este pedido.");
+      return;
+    }
+  }
+
+  if (accion === "pago_rech") {
+    const expiraReenvio = Date.now() + VENTANA_REENVIO_MS;
+    orden.estado = "pago_rechazado";
+    orden.recargaEstado = "RECHAZADA";
+    orden.expiraReenvio = expiraReenvio;
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+      pedidoId,
+      estado: "pago_rechazado",
+      recargaEstado: "RECHAZADA",
+      expiraReenvio,
+      reenvios: orden.reenvios || 0,
+    }));
+    await registrar(kv, orden, "RECHAZADO", { x: expiraReenvio });
+    await responderTelegram(env, cb, `Pago rechazado. El cliente puede reenviar su captura por 15 min (máx. ${MAX_REENVIOS}).`);
+    return;
+  }
+
+  if (accion === "pago_inc") {
+    const expiraSubsanacion = Date.now() + VENTANA_SUBSANACION_MS;
+    orden.estado = "pago_incompleto";
+    orden.expiraSubsanacion = expiraSubsanacion;
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+      pedidoId,
+      estado: "pago_incompleto",
+      expiraSubsanacion,
+      recargaEstado: "NO_EJECUTADA",
+    }));
+    await registrar(kv, orden, "INCOMPLETO", { x: expiraSubsanacion });
+    await responderTelegram(env, cb, "Pago incompleto. Subsanación habilitada por 15 min (código conservado).", [
+      [{ text: "Marcar completado (Excel)", callback_data: `inc_ok:${pedidoId}` }],
+    ]);
+    return;
+  }
+
+  // PAGO APROBADO: solo cambia el estado y te avisa. NO se envía nada a ninguna API de recargas.
+  if (accion === "pago_ok") {
+    orden.estado = "procesando_recarga";
+    orden.recargaEstado = "PROCESANDO";
+    await kv.put(`ORDEN:${pedidoId}`, JSON.stringify(orden));
+    await kv.put(`ESTADO:${pedidoId}`, JSON.stringify({ escritoEn: Date.now(),
+      pedidoId,
+      estado: "procesando_recarga",
+      recargaEstado: "PROCESANDO",
+    }));
+    await registrar(kv, orden, "PROCESANDO");
+    await responderTelegram(env, cb, "Pago aprobado.");
+    const mid = await enviarTextoTelegram(
+      env,
+      `RECARGA MANUAL REQUERIDA\n${formatearResumenPrevio(orden)}`,
+      botonesRecarga(pedidoId)
+    );
+    if (mid) await patchOrden(kv, pedidoId, { mRec: mid });
+  }
+}
+
+async function enviarTextoTelegram(env, texto, botones, silencioso) {
+  if (!env.BOT_TOKEN || !env.CHAT_ID) return;
+  const body = { chat_id: env.CHAT_ID, text: String(texto).slice(0, 4000) };
+  if (botones) body.reply_markup = { inline_keyboard: botones };
+  if (silencioso) body.disable_notification = true;
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const d = await r.json().catch(() => ({}));
+  return d && d.ok && d.result ? d.result.message_id : null;
+}
+
+// Borra mensajes del bot en tu chat (los repetidos). Si alguno ya no existe, se ignora.
+async function borrarMensajesTelegram(env, ids) {
+  if (!env.BOT_TOKEN || !env.CHAT_ID) return;
+  for (const id of ids || []) {
+    if (!id) continue;
+    try {
+      await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/deleteMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: env.CHAT_ID, message_id: id }),
+      });
+    } catch (_) {}
+  }
+}
+
+async function responderTelegram(env, cb, nota, botones) {
+  if (!env.BOT_TOKEN || !cb.message?.chat?.id) return;
+  await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/answerCallbackQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ callback_query_id: cb.id, text: nota.slice(0, 180) }),
+  });
+  const baseText = cb.message.text || cb.message.caption || "";
+  const method = cb.message.photo ? "editMessageCaption" : "editMessageText";
+  const field = cb.message.photo ? "caption" : "text";
+  await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: cb.message.chat.id,
+      message_id: cb.message.message_id,
+      [field]: `${baseText}\n${nota}`.slice(0, 1020),
+      ...(botones ? { reply_markup: { inline_keyboard: botones } } : {}),
+    }),
+  });
+}
+
+async function enviarTelegramDisponibilidad(env, orden, segunda) {
+  if (!env.BOT_TOKEN || !env.CHAT_ID) return { ok: false, error: "Falta BOT_TOKEN o CHAT_ID." };
+  const hasta = new Date(vencimientoPedido(orden)).toLocaleTimeString("es-PE", {
+    timeZone: "America/Lima",
+    hour12: true,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const texto = [
+    ...(segunda ? ["2.ª CONSULTA: el cliente sigue esperando"] : []),
+    "Consulta disponibilidad RedFox",
+    formatearResumenPrevio(orden),
+    `Puedes responder hasta las ${hasta}`,
+  ].join("\n");
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: env.CHAT_ID,
+      text: texto,
+      reply_markup: {
+        inline_keyboard: [[
+          { text: "Disponible", callback_data: `disp_ok:${orden.pedidoId}` },
+          { text: "No disponible", callback_data: `disp_no:${orden.pedidoId}` },
+        ]],
+      },
+    }),
+  });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok && Boolean(d.ok), error: d.description || null, mid: d && d.result ? d.result.message_id : null };
+}
+
+async function enviarTelegramCaptura(env, orden, archivo, esSubsanacion, esReenvio) {
+  if (!env.BOT_TOKEN || !env.CHAT_ID) return { ok: false, error: "Falta BOT_TOKEN o CHAT_ID." };
+  const caption = [
+    esSubsanacion ? "Subsanación de pago RedFox" : esReenvio ? `REENVÍO TRAS RECHAZO (${orden.reenvios}/${MAX_REENVIOS}) - RedFox` : "Comprobante de pago RedFox",
+    formatearResumenPrevio(orden),
+  ].join("\n");
+
+  const fd = new FormData();
+  fd.append("chat_id", env.CHAT_ID);
+  fd.append("caption", caption);
+  fd.append("photo", archivo, archivo.name || "captura.png");
+  fd.append("reply_markup", JSON.stringify({
+    inline_keyboard: [[
+      { text: "Pago aprobado", callback_data: `pago_ok:${orden.pedidoId}` },
+      { text: "Pago incompleto", callback_data: `pago_inc:${orden.pedidoId}` },
+      { text: "Pago rechazado", callback_data: `pago_rech:${orden.pedidoId}` },
+    ]],
+  }));
+
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, {
+    method: "POST",
+    body: fd,
+  });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok && Boolean(d.ok), error: d.description || null, mid: d && d.result ? d.result.message_id : null };
+}
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
   };
-  clearInterval(S.t3); pintar(); S.t3=setInterval(pintar,1000);
-  $("subbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-async function chequearCodigo(){
-  const code=$("subcode").value.trim().toUpperCase(), seq=++subSeq;
-  subOk=false; $("bsub").disabled=true;
-  if(!code){ msg("subv",""); return; }
-  if(!RE_COD.test(code)){ msg("subv","El número debe verse así: FFLA000003 (letras y 6 números)."); return; }
-  msg("subv","Verificando pedido…");
-  try{
-    const e=await (await fetch(API+"/estado?id="+encodeURIComponent(code)+"&_t="+Date.now(),{cache:"no-store"})).json();
-    if(seq!==subSeq) return;
-    if(e.existe===false) msg("subv","Ese número de pedido no existe en el sistema.","err");
-    else if(e.estado!=="pago_incompleto") msg("subv","Este pedido no tiene un pago incompleto pendiente.","warn");
-    else if(e.subsanacionVencida) msg("subv","El tiempo para subsanar terminó.","warn");
-    else{ subOk=true; $("bsub").disabled=false; msg("subv","Pedido válido. Sube la captura con la diferencia.","ok"); }
-  }catch(_){ if(seq===subSeq) msg("subv","No se pudo verificar el pedido. Intenta de nuevo.","err"); }
-}
-$("subcode").oninput=()=>{ $("subcode").value=$("subcode").value.toUpperCase().replace(/[^A-Z0-9]/g,""); chequearCodigo(); };
-$("bsub").onclick=()=>{
-  const f=$("subcap").files[0], code=$("subcode").value.trim().toUpperCase();
-  if(!subOk||!RE_COD.test(code)) return msg("st3","Escribe un número de pedido válido.","warn");
-  if(!f) return msg("st3","Selecciona primero la captura de la diferencia.","warn");
-  enviarCaptura({file:f,code,sub:true,btn:$("bsub"),st:"st3"});
-};
 
-// ---------- constancia (mismo formato que el resumen y que Telegram) ----------
-function showCons(c){
-  c=c||{}; const p=S.ped||{};
-  const lima=o=>new Date().toLocaleString("es-PE",Object.assign({timeZone:"America/Lima"},o));
-  const fecha=String(c.fecha||"").split(",")[0].trim()||lima({day:"2-digit",month:"2-digit",year:"numeric"});
-  const hora=c.hora||lima({hour12:true,hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  const pedido=c.pedidoId||S.reqId;
-  S.cons=resumenLineas({pedido,juego:c.juego||p.juego||"N/A",region:c.region||p.region,id:c.id||p.id,nombre:c.nombreJugador||p.nombre,paquete:c.paquete||p.paquete,costo:c.costo||p.costo})
-    .concat(["ESTADO: COMPLETADO","FECHA: "+fecha,"HORA: "+hora]);
-  $("cl").textContent=S.cons.join("\n");
-  if(!$("pay").hidden&&pedido===S.reqId) $("det").textContent=S.cons.join("\n"); // el resumen de arriba se actualiza a COMPLETADO
-  $("cons").hidden=false; $("cons").scrollIntoView({behavior:"smooth",block:"nearest"});
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders() },
+  });
 }
-$("bcp").onclick=async()=>{
-  if(!S.cons) return;
-  const t="REDFOX\nCONSTANCIA DE RECARGA\n"+S.cons.join("\n")+"\nGRACIAS POR LA PREFERENCIA";
-  try{ await navigator.clipboard.writeText(t); $("bcp").textContent="Copiado"; setTimeout(()=>$("bcp").textContent="Copiar",1500); }catch(e){}
-};
-$("bpng").onclick=()=>{
-  if(!S.cons) return;
-  const n=S.cons.length, w=420, y0=206, paso=38, h=y0+(n-1)*paso+102, cv=document.createElement("canvas"); cv.width=w; cv.height=h;
-  const x=cv.getContext("2d"), f="system-ui,Segoe UI,sans-serif";
-  x.fillStyle="#1a1030"; x.fillRect(0,0,w,h);
-  x.fillStyle="#8b2be2"; x.fillRect(0,0,w,10); x.fillStyle="#fbbf24"; x.fillRect(0,10,w,3);
-  x.textAlign="center"; x.font="800 36px "+f; x.fillStyle="#d77ef5"; x.fillText("REDFOX",w/2,96);
-  x.font="700 15px "+f; x.fillStyle="#a995c4"; x.fillText("CONSTANCIA DE RECARGA",w/2,130);
-  x.fillStyle="#3a2461"; x.fillRect(32,154,w-64,1);
-  x.textAlign="left"; x.fillStyle="#f3eafc"; let y=y0;
-  S.cons.forEach(l=>{ let fs=16; x.font="600 "+fs+"px "+f; while(x.measureText(l).width>w-64&&fs>10){ fs--; x.font="600 "+fs+"px "+f; } x.fillText(l,32,y); y+=paso; });
-  x.fillStyle="#3a2461"; x.fillRect(32,h-86,w-64,1);
-  x.textAlign="center"; x.font="700 14px "+f; x.fillStyle="#d77ef5"; x.fillText("GRACIAS POR LA PREFERENCIA",w/2,h-46);
-  x.fillStyle="#fbbf24"; x.fillRect(0,h-6,w,6);
-  const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="Constancia_"+S.cons[0].split(": ")[1]+".png"; a.click();
-};
-</script>
-<script>
-// Fondo de tormenta: nubes dibujadas una sola vez + truenos tipo rayo real (uno a la vez, cada 5 a 10 s).
-(function(){
-  const fx=document.querySelector(".fx"); if(!fx) return;
-  const R=(a,b)=>a+Math.random()*(b-a), f=n=>n.toFixed(1);
-  const sm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
-  function hash(x,y){ const s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); }
-  function ruido(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
-    return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v; }
-  function fbm(x,y){ let s=0,a=.5,fr=1; for(let i=0;i<5;i++){ s+=a*ruido(x*fr+i*17.3,y*fr+i*9.1); a*=.5; fr*=2; } return s; }
-  // Nubes con aspecto de humo: una capa oscura (siempre) y otra clara que se enciende con el trueno (bordes de arriba iluminados, parte baja en sombra)
-  function nubes(){
-    const W=192,H=96,dens=new Float32Array(W*H),seed=R(0,100);
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-      const d=sm(.46,.80,fbm(x/W*5+seed,y/H*2.6+seed*.7));
-      dens[y*W+x]=d*(1-sm(.55,1,y/H))*sm(0,.08,x/W)*sm(0,.08,1-x/W);
-    }
-    const hacer=luz=>{
-      const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext&&c.getContext("2d"); if(!g) return null;
-      const im=g.createImageData(W,H);
-      for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-        const i=y*W+x, d=dens[i]; if(d<.01) continue; const o=i*4, arriba=Math.max(0,d-dens[Math.min(H-1,y+4)*W+x]);
-        if(!luz){ im.data[o]=8; im.data[o+1]=3; im.data[o+2]=20; im.data[o+3]=Math.round(255*d*.85); }
-        else{ const l=Math.min(1,.28+2.2*arriba); im.data[o]=Math.round(150+80*l); im.data[o+1]=Math.round(110+90*l); im.data[o+2]=Math.round(220+35*l); im.data[o+3]=Math.round(255*d*(.3+.7*l)); }
-      }
-      g.putImageData(im,0,0); return c;
-    };
-    const a=hacer(false), b=hacer(true);
-    if(a) fx.querySelector(".nubes").appendChild(a);
-    if(b) fx.querySelector(".nubes-luz").appendChild(b);
-  }
-  try{ nubes(); }catch(e){}
-
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const svg=fx.querySelector(".bolt"); if(!svg||!svg.animate) return;
-  const P=n=>svg.querySelector(n), halo=P(".b0"), core=P(".b1"), ram=P(".b2"), sub=P(".b3"), luz=fx.querySelector(".luz"), nl=fx.querySelector(".nubes-luz");
-  // rayo fractal: se parte el tramo por la mitad y se desplaza el punto medio, cada vez menos
-  function canal(a,b,desp,prof){
-    if(prof===0) return [a,b];
-    const m=[(a[0]+b[0])/2+R(-desp,desp),(a[1]+b[1])/2+R(-desp*.35,desp*.35)];
-    return canal(a,m,desp*.55,prof-1).slice(0,-1).concat(canal(m,b,desp*.55,prof-1));
-  }
-  const ruta=p=>p.map((q,i)=>(i?"L":"M")+f(q[0])+" "+f(q[1])).join(" ");
-  const A=(el,v,T)=>el.animate(v.map(([t,o])=>({offset:t/T,opacity:o})),{duration:T});
-  function golpe(){
-    const W=innerWidth, H=innerHeight; svg.setAttribute("viewBox","0 0 "+W+" "+H);
-    const x0=R(.08*W,.92*W), ex=Math.max(.03*W,Math.min(.97*W,x0+R(-.4*W,.4*W))), ey=R(.55*H,.86*H);
-    const main=canal([x0,-6],[ex,ey],Math.min(W,H)*.16,7);
-    let r="", s=""; const nr=3+Math.floor(R(0,3));
-    for(let k=0;k<nr;k++){
-      const i=2+Math.floor(R(0,main.length-10)), p=main[i], q=main[Math.min(main.length-1,i+6)];
-      const ang=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*R(.35,.85), len=R(.08,.24)*H;
-      const br=canal(p,[p[0]+Math.cos(ang)*len,p[1]+Math.sin(ang)*len],len*.28,5); r+=" "+ruta(br);
-      if(Math.random()<.4){ const m=br[Math.floor(br.length/2)], a2=ang+(Math.random()<.5?-1:1)*R(.4,.8), l2=len*R(.3,.5); s+=" "+ruta(canal(m,[m[0]+Math.cos(a2)*l2,m[1]+Math.sin(a2)*l2],l2*.3,4)); }
-    }
-    const dm=ruta(main); halo.setAttribute("d",dm+r+s); core.setAttribute("d",dm); ram.setAttribute("d",r.trim()); sub.setAttribute("d",s.trim());
-    svg.querySelectorAll("linearGradient").forEach(g=>g.setAttribute("y2",f(ey)));
-    fx.style.setProperty("--x",f(x0/W*100)+"%"); fx.style.setProperty("--cx",f(((x0/W*100)+12)/1.24)+"%");
-    // destello principal, un segundo más fuerte y un brillo que se apaga lento (como un rayo real)
-    A(svg,[[0,0],[40,1],[90,.25],[150,1],[230,.45],[380,.3],[1000,0]],1000);
-    A(luz,[[0,0],[40,.55],[90,.15],[150,.8],[300,.35],[1200,0]],1200);
-    A(nl,[[0,0],[60,.7],[120,.25],[170,.9],[400,.5],[1700,0]],1700);
-  }
-  function ciclo(){ if(!document.hidden) golpe(); setTimeout(ciclo,R(5000,10000)); }
-  setTimeout(ciclo,2500);
-})();
-</script>
-</body>
-</html>
